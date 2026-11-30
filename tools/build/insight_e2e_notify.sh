@@ -1,11 +1,12 @@
 #!/usr/bin/env bash
-# รัน desktop e2e ของ takra-insight → สร้างรายงาน HTML ต่อรอบ → push สรุป + ลิงก์เข้ากลุ่ม LINE "Bot Insight"
+# รัน desktop e2e ของ takra-insight → สร้างรายงาน HTML ต่อรอบ → ส่งสรุป + ลิงก์เข้ากลุ่ม Telegram "Bot Insight"
+# (@rf_bot_insight_bot · ย้ายจาก LINE 30 พ.ย. 2026 เพราะโควตา push 300/เดือนหมด)
 #
 # ใช้:
-#   tools/build/insight_e2e_notify.sh [--tier smoke|regression] [--results <json>] [--no-push] [--no-line]
+#   tools/build/insight_e2e_notify.sh [--tier smoke|regression] [--results <json>] [--no-push] [--no-notify]
 #   --results = ข้ามการรัน ใช้ results.json ที่มีอยู่ (ไว้ทดสอบตัวรายงาน/แจ้งเตือน)
 #   --no-push = ไม่ commit/push repo รายงาน (ลิงก์ Pages จะยังไม่ขึ้น)
-#   --no-line = ไม่ส่ง LINE (dry run)
+#   --no-notify = ไม่ส่งเข้ากลุ่ม (dry run) · --no-line ยังใช้ได้ (ชื่อเดิม)
 #
 # สูตรรันมาจากบทเรียน 2026-10-22: ต้อง (1) npm run build ก่อนเสมอ (2) blank MAIN_VITE_* ทุกตัว
 # ใน .env.development (main อ่าน process.env ตอน runtime → ถ้าไม่ล้าง แอปวิ่ง cloud consent แล้ว
@@ -17,12 +18,12 @@ REPORTS_ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 INSIGHT="/Users/ice/Documents/rf/takra-insight/apps/desktop/desktop"
 PAGES_BASE="https://wanlee-tankunnatam.github.io/qa-test-reports"
 
-TIER=smoke; RESULTS=""; DO_PUSH=1; DO_LINE=1; DO_PULL=1
+TIER=smoke; RESULTS=""; DO_PUSH=1; DO_NOTIFY=1; DO_PULL=1
 while [ $# -gt 0 ]; do case "$1" in
   --tier) TIER="$2"; shift 2;;
   --results) RESULTS="$2"; shift 2;;
   --no-push) DO_PUSH=0; shift;;
-  --no-line) DO_LINE=0; shift;;
+  --no-notify|--no-line) DO_NOTIFY=0; shift;;
   --no-pull) DO_PULL=0; shift;;
   *) echo "unknown arg: $1" >&2; exit 2;;
 esac; done
@@ -111,8 +112,8 @@ if [ "$DO_PUSH" = 1 ]; then
   echo "pushed: $URL"
 fi
 
-# ── 4. สรุป + ส่ง LINE ───────────────────────────────────────────────────────
-# ข้อความ LINE ประกอบด้วยตัวเดียวกับที่ CI ใช้ (scripts/qa/e2e-nightly-summary.mjs ใน repo insight) — การ์ด Flex layout เดียวกันทุกช่องทาง:
+# ── 4. สรุป + ส่ง Telegram ───────────────────────────────────────────────────
+# ข้อความประกอบด้วยตัวเดียวกับที่ CI ใช้ (scripts/qa/e2e-nightly-summary.mjs ใน repo insight) — layout เดียวกันทุกช่องทาง:
 #   🧪 E2E Test Report | UAT/LOCAL · Project · Tag · Commit <branch @ sha7> / GATE / 📊 ผ่าน-ไม่ผ่าน-Flaky-ข้าม / ⏱ เวลา / ปุ่ม 🔗 Run · 📄 Test Report
 COMPOSER="$INSIGHT/scripts/qa/e2e-nightly-summary.mjs"
 if [ "$TIER" = uat ]; then ENV_LABEL=uat; GREP="@regression"; else ENV_LABEL=local; fi   # UAT suite = the unattended regression tier (Tag: @regression, QA 27 ต.ค.)
@@ -121,33 +122,28 @@ COMPOSE_ARGS=(--results "$RESULTS" --env "$ENV_LABEL" --tier "$GREP" --report "$
 [ -n "${GITHUB_RUN_URL:-}" ] && COMPOSE_ARGS+=(--run-url "$GITHUB_RUN_URL")
 SUMMARY=$(cd "$INSIGHT" && node "$COMPOSER" "${COMPOSE_ARGS[@]}")
 
-# เครื่อง QA: ค่า LINE อยู่ใน .env.development · CI: inject มาเป็น env ตรงๆ (GitHub Secrets) ไม่มีไฟล์นี้
-if [ "$DO_LINE" = 1 ] && [ -f "$INSIGHT/.env.development" ]; then
+# เครื่อง QA: ค่าอยู่ใน .env.development · CI: inject มาเป็น env ตรงๆ (GitHub Secrets) ไม่มีไฟล์นี้
+if [ "$DO_NOTIFY" = 1 ] && [ -f "$INSIGHT/.env.development" ]; then
   while IFS= read -r line; do export "$line"; done \
-    < <(grep "^E2E_INS_LINE" "$INSIGHT/.env.development")
+    < <(grep "^E2E_INS_TG_" "$INSIGHT/.env.development")
 fi
-if [ "$DO_LINE" = 1 ] && { [ -z "${E2E_INS_LINE_TOKEN:-}" ] || [ -z "${E2E_INS_LINE_GROUP_ID:-}" ]; }; then
-  echo "⚠️ ไม่มี E2E_INS_LINE_TOKEN/GROUP_ID (ทั้งในไฟล์ env และ environment) — ข้ามการส่ง LINE" >&2
-  DO_LINE=0
+if [ "$DO_NOTIFY" = 1 ] && { [ -z "${E2E_INS_TG_TOKEN:-}" ] || [ -z "${E2E_INS_TG_CHAT_ID:-}" ]; }; then
+  echo "⚠️ ไม่มี E2E_INS_TG_TOKEN/E2E_INS_TG_CHAT_ID (ทั้งในไฟล์ env และ environment) — ข้ามการส่ง" >&2
+  DO_NOTIFY=0
+fi
+# checkout insight ที่ยังไม่มี PR #978 (composer รุ่น LINE) ไม่รู้จัก --format telegram — ข้ามแทนการส่งของเสีย
+if [ "$DO_NOTIFY" = 1 ] && ! grep -q 'composeTelegram' "$COMPOSER"; then
+  echo "⚠️ $COMPOSER ยังไม่มี --format telegram (รอ PR #978 เข้า develop แล้ว pull) — ข้ามการส่ง" >&2
+  DO_NOTIFY=0
 fi
 
-if [ "$DO_LINE" = 1 ]; then
-  # เฝ้าโควตา push (แพลนฟรี 300/เดือน) — เกิน 80% เตือนในข้อความเลย จะได้เห็นก่อนโดนตัด
-  QUOTA_LINE=""
-  USED=$(curl -s https://api.line.me/v2/bot/message/quota/consumption \
-           -H "Authorization: Bearer $E2E_INS_LINE_TOKEN" | grep -oE '[0-9]+' | head -1 || echo "")
-  LIMIT=$(curl -s https://api.line.me/v2/bot/message/quota \
-           -H "Authorization: Bearer $E2E_INS_LINE_TOKEN" | grep -oE '"value":[0-9]+' | grep -oE '[0-9]+' || echo "")
-  if [ -n "$USED" ] && [ -n "$LIMIT" ] && [ "$USED" -ge $((LIMIT * 80 / 100)) ]; then
-    QUOTA_LINE="
-⚠️ โควตา LINE เดือนนี้ใกล้เต็ม: $USED/$LIMIT — พิจารณาแจ้งเฉพาะ FAIL หรืออัปแพลน"
-  fi
-  EXTRA_FILE=$(mktemp); printf '%s\n' "${QUOTA_LINE#$'\n'}" > "$EXTRA_FILE"
-  PAYLOAD=$(mktemp)
-  # Flex bubble (ตัวหนาจริง สี GATE ปุ่มเปิด Run/Report) — altText = ข้อความธรรมดาด้านบน · composer เขียน body ทั้งก้อน
-  (cd "$INSIGHT" && node "$COMPOSER" "${COMPOSE_ARGS[@]}" --extra "$EXTRA_FILE" --format push --to "$E2E_INS_LINE_GROUP_ID") > "$PAYLOAD"
-  CODE=$(curl -sS --retry 2 -o /dev/null -w '%{http_code}' -X POST https://api.line.me/v2/bot/message/push \
-    -H "Authorization: Bearer $E2E_INS_LINE_TOKEN" -H 'Content-Type: application/json' --data-binary @"$PAYLOAD")
-  rm -f "$EXTRA_FILE" "$PAYLOAD"
-  echo "LINE push: HTTP $CODE"
+if [ "$DO_NOTIFY" = 1 ]; then
+  PAYLOAD=$(mktemp); RESP=$(mktemp)
+  # ตัวหนาจริง (HTML) + ปุ่มเปิด Run/Report · composer เขียน body sendMessage ทั้งก้อน · token อยู่ใน URL ของ Bot API ห้าม echo
+  (cd "$INSIGHT" && node "$COMPOSER" "${COMPOSE_ARGS[@]}" --format telegram --to "$E2E_INS_TG_CHAT_ID") > "$PAYLOAD"
+  CODE=$(curl -sS --retry 2 -o "$RESP" -w '%{http_code}' -X POST "https://api.telegram.org/bot${E2E_INS_TG_TOKEN}/sendMessage" \
+    -H 'Content-Type: application/json' --data-binary @"$PAYLOAD")
+  [ "$CODE" = 200 ] || echo "⚠️ Telegram ตอบ: $(head -c 300 "$RESP")" >&2
+  rm -f "$PAYLOAD" "$RESP"
+  echo "Telegram sendMessage: HTTP $CODE"
 fi
