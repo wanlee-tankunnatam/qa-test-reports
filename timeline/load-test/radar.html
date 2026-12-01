@@ -46,6 +46,7 @@ tr.done td{opacity:.5}
 .tag{display:inline-block;border:1px solid var(--bd);border-radius:99px;padding:0 8px;font-size:.78rem;background:var(--card)}
 .ok{color:#15803d;font-weight:600}.wait{color:#b45309;font-weight:600}
 h2{scroll-margin-top:120px}
+td ol,.card ol{margin:.2em 0;padding-left:1.4em}td ol li,.card ol li{margin:.2em 0}
 th.idc{min-width:72px;width:72px}
 th.dw1{min-width:120px}th.dw2{min-width:130px}th.dw3{min-width:120px}th.dw4{min-width:150px}
 html{scroll-behavior:smooth}
@@ -85,8 +86,8 @@ B6 ระบบเสริมล่มแล้วงานหลักยั�
 ยืนยันโดย QA: ______  สคริปต์รุ่น (Dev): ______</pre></section></div></div></main><script>(function(){
 var n=document.querySelector(".menu");function f(){if(n)document.documentElement.style.setProperty("--menuh",n.offsetHeight+"px")}f();addEventListener("resize",f);
 var key="loadplan.ba."+location.pathname.split("/").pop();var d={};try{d=JSON.parse(localStorage.getItem(key)||"{}")}catch(e){}
-document.querySelectorAll("tr[data-id]").forEach(function(tr){var c=tr.querySelector("input");if(d[tr.dataset.id]){c.checked=true;tr.classList.add("done")}});
-document.addEventListener("change",function(e){var c=e.target;if(c.type!=="checkbox")return;var tr=c.closest("tr");if(!tr||!tr.dataset.id)return;if(c.checked){d[tr.dataset.id]=1;tr.classList.add("done")}else{delete d[tr.dataset.id];tr.classList.remove("done")}try{localStorage.setItem(key,JSON.stringify(d))}catch(x){}});
+document.querySelectorAll("tr[data-id]").forEach(function(tr){var c=tr.querySelector("input"),v=d[tr.dataset.id];if(v!==undefined)c.checked=!!v;tr.classList.toggle("done",c.checked)});
+document.addEventListener("change",function(e){var c=e.target;if(c.type!=="checkbox")return;var tr=c.closest("tr");if(!tr||!tr.dataset.id)return;if(c.checked){d[tr.dataset.id]=1;tr.classList.add("done")}else{if(c.defaultChecked)d[tr.dataset.id]=0;else delete d[tr.dataset.id];tr.classList.remove("done")}try{localStorage.setItem(key,JSON.stringify(d))}catch(x){}});
 var L=[].slice.call(document.querySelectorAll(".side a")),S=L.map(function(a){return document.getElementById(a.getAttribute("href").slice(1))});
 function spy(){var y=(parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--menuh"))||56)+60,c=0;S.forEach(function(x,i){if(x&&x.getBoundingClientRect().top<=y)c=i});if(innerHeight+scrollY>=document.documentElement.scrollHeight-2)c=S.length-1;L.forEach(function(a,i){a.classList.toggle("on",i===c)})}
 addEventListener("scroll",spy,{passive:true});addEventListener("resize",spy);spy();
