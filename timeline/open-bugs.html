@@ -124,7 +124,7 @@ footer{margin-top:40px;padding-top:14px;border-top:1px solid var(--line);color:v
 <body>
 <div class="wrap">
   <h1>บั๊กค้างรอบส่งงาน</h1>
-  <p class="sub">บั๊กที่ยังไม่ปิดจากทุกโปรเจกต์ใน Jira แยกตามรอบส่ง แล้วแยกตามผู้รับผิดชอบ · ในแต่ละคนเรียงตามขั้นที่ลูกค้าเจอใน user journey · ข้อมูล ณ 1 ธ.ค. 2026 09:00 น. (อัปเดตอัตโนมัติ 09:00 / 13:00 หรือกดปุ่มดึงข้อมูลจาก Jira)</p>
+  <p class="sub">บั๊กที่ยังไม่ปิดจากทุกโปรเจกต์ใน Jira แยกตามรอบส่ง แล้วแยกตามผู้รับผิดชอบ · ในแต่ละคนเรียงตามขั้นที่ลูกค้าเจอใน user journey · ข้อมูล ณ 1 ธ.ค. 2026 13:00 น. (อัปเดตอัตโนมัติ 09:00 / 13:00 หรือกดปุ่มดึงข้อมูลจาก Jira)</p>
   <div class="sync"><button type="button" class="f" id="sync">ดึงข้อมูลจาก Jira</button><span id="syncat"></span><span id="syncmsg" role="status"></span></div>
   <div class="proj" id="fj" role="group" aria-label="โปรเจกต์"></div>
   <div class="tot" id="tot"></div>
@@ -274,7 +274,7 @@ const ROWS = [
 ["15-OCT", "Berm", "TKRD-377", "Medium", "[Trendora] ปรับ UI Admin › แพคเกจที่ขาย", "To Do"],
 ["15-OCT", "Berm", "TKRD-379", "Medium", "[Trendora] ปรับ UI Admin › สิทธิ์ลูกค้า", "To Do"],
 ["15-OCT", "Berm", "TKRD-380", "Medium", "[Trendora] ปรับ UI Admin › สรุปรายรับ", "To Do"],
-["15-OCT", "Berm", "TKRD-381", "Medium", "[Trendora] ปรับ UI Admin › รางวัลชวนเพื่อน", "To Do"],
+["15-OCT", "Berm", "TKRD-381", "Medium", "[Trendora] ปรับ UI Admin › รางวัลชวนเพื่อน", "In Progress"],
 ["15-OCT", "Berm", "TKRD-382", "Medium", "[Trendora] ปรับ UI Admin › โปรโมชั่น", "To Do"],
 ["15-OCT", "Berm", "TKRD-383", "Medium", "[Trendora] ปรับ UI Admin › ช่วยเหลือ", "IN REVIEW"],
 ["15-OCT", "Hope", "TAK-758", "Medium", "[BE][Test] data race ใน TestClock_MachineZoneDoesNotMatter — เทสเขียน time.Local ขณะ goroutine อื่นอ่านอยู่", "To Do"],
@@ -434,6 +434,8 @@ const ROWS = [
 ["ยังไม่มีรอบ", "Mae", "TAK-1049", "High", "[BE] พรีวิว 30 วิค้าง 99% ไม่จบ เมื่อป้ายบนจอเป็น GIF — ffmpeg วิ่งไม่หยุด ไฟล์ชั่วคราวโต ~500 MB/นาที", "To Do"],
 ["ยังไม่มีรอบ", "James", "TI-806", "Low", "[Defect][FE] หน้า \"เสียงที่อัดไว้\": กล่องยืนยันลบบอกขนาดไฟล์ไม่ตรงกับแถว (150 KB กับ 149 KB)", "To Do"],
 ["ยังไม่มีรอบ", "James", "TI-807", "Medium", "[Defect][BE][Engine] เทส TI-797 \"repeating backstop\" ใน test_risk_flag_lane.py ล้มแบบสุ่มบน CI — thread re-decide ที่เริ่มช้ารันโค้ดจริงหลังเทสคืนค่าแล้ว", "To Do"],
+["ยังไม่มีรอบ", "Boat", "TAKRA-1946", "Medium", "[Defect][BE] sync TikTok: บัญชีที่ไม่มีชุดสินค้าขึ้น \"ดึงชุดสินค้าไม่สำเร็จ — TikTok เปลี่ยนรูปแบบข้อมูลชุดสินค้า\" ทุกรอบ", "In Progress"],
+["ยังไม่มีรอบ", "No", "TAKRA-1950", "Highest", "[Bug][BE] อวาตาร์ที่ร้านลบแล้วโผล่ในทุก workspace พร้อมรูปหน้า (avatar-profiles รั่วข้ามร้าน)", "READY TO TEST"],
 ];
 // Projects: the Jira key prefix decides the project, so rows from another project
 // show up here as soon as they are added to ROWS. Add a line to PROJECTS to give it a name.
@@ -512,7 +514,7 @@ ROWS.forEach(r=>{const s=JOURNEY[r[2]]; r[7]=s?s:(r[2].startsWith("TAKRA-")?99:0
 const scCls=v=>v===SCOPE_LABEL.ui?"c-ui":v===SCOPE_LABEL.sys?"c-sys":"c-tool";
 
 // เวลาที่ดึงจาก Jira ล่าสุดรายโปรเจกต์ — ตัวซิงก์ (update_open_bugs.py) เขียนบรรทัดนี้เอง ต้องอยู่บรรทัดเดียว
-const SYNCED = {"TAKRA": "1 ธ.ค. 2026 09:00", "TI": "1 ธ.ค. 2026 09:00", "TAK": "1 ธ.ค. 2026 09:00", "TKRD": "1 ธ.ค. 2026 09:00", "TF": "1 ธ.ค. 2026 09:00", "TKH": "1 ธ.ค. 2026 09:00"};
+const SYNCED = {"TAKRA": "1 ธ.ค. 2026 13:00", "TI": "1 ธ.ค. 2026 13:00", "TAK": "1 ธ.ค. 2026 13:00", "TKRD": "1 ธ.ค. 2026 13:00", "TF": "1 ธ.ค. 2026 13:00", "TKH": "1 ธ.ค. 2026 13:00"};
 const PROJECTS={
   TAKRA:{name:"Takra AI", jira:"https://kitdi.atlassian.net"},
   TI:{name:"Takra Insight", jira:"https://kitdi.atlassian.net"},
