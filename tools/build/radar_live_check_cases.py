@@ -28,6 +28,10 @@ META = dict(
           'เว็บ Takra Radar UAT <b>https://uat-radar.takra.ai</b> (ล็อกอิน Cloudflare Access ก่อน) · '
           'รุ่นบน UAT @ c1b858ff (30 พ.ย.) · ส่วนขยาย <b>0.4.39</b> ติดตั้งตามเคส TC-LC-A.1 '
           '(ติดตั้งแบบ zip อัปเดตเองไม่ได้ ต้องโหลด zip ใหม่แล้วกดรีโหลด)<br>'
+          '🔴 <b>ใช้ส่วนขยายจากไฟล์ .zip ของ UAT เท่านั้น — ห้ามใช้ตัวจาก Chrome Web Store:</b> ตัวใน Store เป็นรุ่นของ PROD '
+          'กดเชื่อมต่อจาก popup หรือ panel แล้วจะเด้งไปล็อกอินที่ radar.takra.ai · ที่หน้า "ส่วนขยาย Chrome" ของ UAT อย่ากดปุ่มใหญ่ "ติดตั้งจาก Chrome Web Store" '
+          'ให้กดเปิด "หรือติดตั้งจากไฟล์ .zip" แล้วกด "ดาวน์โหลดส่วนขยาย (.zip)" · ใน chrome://extensions ดูที่ ID: '
+          'ตัว zip = <code>kkdlamfcfmcgaigjnechcicpoliopbfk</code> (ใช้ตัวนี้) · ตัว Store = <code>eaoeifhaggflcccpddfgmeibgjjgibmk</code> (ปิดสวิตช์หรือลบออกจาก profile ที่ใช้เทส UAT)<br>'
           '👥 <b>ตัวละคร:</b> <b>A</b> = qa.active (แพ็กเกจใช้งานอยู่ มีเช็คจอ) · <b>B</b> = qa.active2 · '
           '<b>บัญชี affiliate</b> = บัญชี Shopee affiliate ทดสอบของทีม เข้าสู่ระบบไว้ที่ affiliate.shopee.co.th ใน Chrome profile เดียวกัน '
           '(<b>ห้ามใช้บัญชีลูกค้า</b> — ดึงจำนวนมากเสี่ยงโดน Shopee จำกัดราว 1 ชม.)<br>'
@@ -82,10 +86,10 @@ def C(id, title, prio, kind, steps, expected, source, pre=(), data=(), note=None
 # ── A · ส่วนขยาย 0.4.39 + ตั้งเวลาพัก ──
 A = [
     C('TC-LC-A.1', 'อัปเดตส่วนขยายเป็น 0.4.39 → popup มีการ์ด "ดึงค่าคอมสดจากเว็บ Takra"', 'P0', 'happy',
-      [web('A', 'ส่วนขยาย Chrome') + ' กด "ดาวน์โหลดส่วนขยาย (.zip)" แล้วแตกไฟล์ทับโฟลเดอร์ takra-radar-extension เดิม',
-       'เปิด chrome://extensions กดปุ่มรีโหลดที่การ์ด Takra Radar แล้วดูเวอร์ชัน',
+      [web('A', 'ส่วนขยาย Chrome') + ' กดเปิด "หรือติดตั้งจากไฟล์ .zip" (ไม่ใช้ปุ่ม "ติดตั้งจาก Chrome Web Store") แล้วกด "ดาวน์โหลดส่วนขยาย (.zip)" แตกไฟล์ทับโฟลเดอร์ takra-radar-extension เดิม',
+       'เปิด chrome://extensions กดปุ่มรีโหลดที่การ์ด Takra Radar ที่ ID ขึ้นต้น kkdlam… แล้วดูเวอร์ชัน',
        POPUP + ' แล้วอ่านทุกการ์ด'],
-      ['การ์ดส่วนขยายขึ้นเวอร์ชัน "0.4.39" ไม่มีปุ่ม "Errors"',
+      ['การ์ดส่วนขยาย (ID kkdlamfcfmcgaigjnechcicpoliopbfk) ขึ้นเวอร์ชัน "0.4.39" ไม่มีปุ่ม "Errors" · ไม่มีการ์ด Takra Radar ตัว Store (eaoeif…) เปิดอยู่',
        'popup ยังขึ้น "เชื่อมต่อบัญชี Takra แล้ว" (ไม่ต้องเชื่อมใหม่)',
        'มีการ์ด "ดึงค่าคอมสดจากเว็บ Takra" ช่อง "เวลาพักต่อแท็บ" ค่าตั้งต้น "อัตโนมัติ" · ใต้ช่องเขียน "อัตโนมัติ: ไม่เกิน 30 ชิ้น 1.5 วิ · ไม่เกิน 100 ชิ้น 3 วิ · มากกว่านั้น 5 วิ…"'],
       src('วิธีทดสอบบน UAT ข้อ 1 · Included — extension'),
