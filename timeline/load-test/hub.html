@@ -35,14 +35,28 @@ pre{background:var(--card);border:1px solid var(--bd);border-radius:8px;padding:
 @media (prefers-color-scheme:dark){.ok{color:#4ade80}.wait{color:#fbbf24}}
 th.idc{min-width:72px;width:72px}
 th.dw1{min-width:120px}th.dw2{min-width:130px}th.dw3{min-width:120px}th.dw4{min-width:150px}
-</style></head><body><main><nav class="menu" aria-label="เมนู"><div class="mr"><span class="mh">แผนโหลดเทส</span><a href="index.html">หน้ารวม</a><a href="insight.html">Insight</a><a href="ai-live.html">AI Live</a><a href="rerun.html">Rerun</a><a href="radar.html">Radar</a><a href="post.html">Post</a><a class="on" href="hub.html">Hub</a><a href="timeline.html">ไทม์ไลน์ QA</a><a href="results.html">ผลการรัน</a></div></nav>
+html{scroll-behavior:smooth}
+main{max-width:1360px}
+.layout{display:grid;grid-template-columns:232px minmax(0,1fr);gap:22px;align-items:start}
+.side{position:sticky;top:calc(var(--menuh,56px) + 22px);max-height:calc(100vh - var(--menuh,56px) - 44px);overflow:auto}
+.sidein{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:10px 8px}
+.sideh{font-size:.75rem;font-weight:700;letter-spacing:.06em;color:var(--mut);padding:2px 8px 6px}
+.side a{display:flex;gap:8px;padding:6px 8px;border-radius:8px;color:var(--fg);text-decoration:none;font-size:.88rem;line-height:1.35;border-left:3px solid transparent}
+.side a .n{color:var(--mut);font-weight:600;min-width:1.1em}
+.side a:hover{background:var(--hd)}
+.side a.on{background:var(--hd);border-left-color:var(--ac);color:var(--ac);font-weight:600}
+.side a.on .n{color:var(--ac)}
+.intro{margin:0 0 18px}
+.sec{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:2px 20px 16px;margin:0 0 18px;scroll-margin-top:calc(var(--menuh,56px) + 22px)}
+.sec>h2{margin:14px 0 10px}
+.sec .card:not(.warn){background:var(--bg)}
+@media (max-width:900px){.layout{grid-template-columns:1fr}.side{position:static;max-height:none}.sidein{display:flex;flex-wrap:wrap;gap:4px}.sideh{width:100%}.side a{border:1px solid var(--bd);border-radius:99px;padding:3px 10px}.side a.on{border-color:var(--ac)}.sec{padding:2px 12px 12px}}
+</style></head><body><main><nav class="menu" aria-label="เมนู"><div class="mr"><span class="mh">แผนโหลดเทส</span><a href="index.html">หน้ารวม</a><a href="insight.html">Insight</a><a href="ai-live.html">AI Live</a><a href="rerun.html">Rerun</a><a href="radar.html">Radar</a><a href="post.html">Post</a><a class="on" href="hub.html">Hub</a><a href="timeline.html">ไทม์ไลน์ QA</a><a href="results.html">ผลการรัน</a></div></nav><div class="layout"><aside class="side" aria-label="สารบัญ"><div class="sidein"><div class="sideh">สารบัญ</div><a href="#q"><span class="n">1</span><span>คำถามธุรกิจที่ต้องตอบ</span></a><a href="#scope"><span class="n">2</span><span>ขอบเขต และสภาพแวดล้อมที่ใช้ทดสอบ</span></a><a href="#load"><span class="n">3</span><span>ตัวเลขโหลดและโมเดลที่ใช้ยิง</span></a><a href="#dev"><span class="n">4</span><span>สิ่งที่ QA ขอจาก Dev — ติ๊กเมื่อได้รับ</span></a><a href="#gate"><span class="n">5</span><span>QA ตรวจรับก่อนรัน</span></a><a href="#run"><span class="n">6</span><span>QA รัน และยืนยันผล — ชุดทดสอบทั้งหมด</span></a><a href="#res"><span class="n">7</span><span>ตารางผลที่ QA ต้องกรอกส่งมอบ</span></a><a href="#verify"><span class="n">8</span><span>QA ยืนยันผล — ขั้นตอนหลังรันทุกรอบ</span></a><a href="#dec"><span class="n">9</span><span>เรื่องที่ต้องตัดสินก่อนเริ่มทดสอบ</span></a><a href="#plan"><span class="n">10</span><span>ลำดับงานและผู้รับผิดชอบ</span></a><a href="#risk"><span class="n">11</span><span>ความเสี่ยงที่ทราบแล้ว</span></a><a href="#rep"><span class="n">12</span><span>แม่แบบรายงานต่อรอบ (QA กรอก ส่ง BA)</span></a></div></aside><div class="content"><header class="intro">
 <h1>แผนโหลดเทส Takra Hub</h1>
 <p class="sub">เขียนใหม่ 30 พ.ย. 2026 ตามแบบแผนโหลดเทส Insight · ข้อมูลจากเอกสารและโค้ด takra-hub (develop 04a6ef3b = uat 684f2a0a) · เอกสารของ QA: Dev วางแผนและเขียนเทสเอง · QA ตรวจรับ รัน และยืนยันผล</p>
 <div class="card warn"><b>⚠ หน้านี้เป็นเว็บสาธารณะ</b> — ข้อมูลภายในของ DevOps (host · ขนาดเครื่อง · ค่า rate limit · ชื่อ header · ตัวเลขเพดานที่วัดได้รอบ ก.ค.–ส.ค.) ไม่ใส่ในหน้านี้ ให้ขอจากรายงานของ DevOps (TAKRA-583)</div>
 <div class="card"><b>บทบาท (ผู้ใช้ตัดสินแล้ว 23–24 พ.ย. 2026):</b> <b>Dev เป็นผู้วางแผนและเขียนเทสเอง</b> (สคริปต์ k6 · stub · บัญชีทดสอบ) · <b>QA รันตามแผน เก็บผล และตรวจผลเทียบเกณฑ์</b> (รวมตรวจความถูกต้องทางเงิน) เขียนรายงาน เปิดบั๊ก · QA ไม่แก้สคริปต์หรือโค้ดของ Dev ถ้าสคริปต์มีปัญหาให้ส่งกลับ Dev · <b>รันบน UAT เท่านั้น ห้าม production</b> · ก่อนรัน QA ตรวจว่าสคริปต์ไม่ยิงระบบภายนอกจริง</div>
-<div class="toc"><a href="#q">1. คำถามธุรกิจที่ต้องตอบ</a><a href="#scope">2. ขอบเขต และสภาพแวดล้อมที่ใช้ทดสอบ</a><a href="#load">3. ตัวเลขโหลดและโมเดลที่ใช้ยิง</a><a href="#dev">4. สิ่งที่ QA ขอจาก Dev — ติ๊กเมื่อได้รับ</a><a href="#gate">5. QA ตรวจรับก่อนรัน</a><a href="#run">6. QA รัน และยืนยันผล — ชุดทดสอบทั้งหมด</a><a href="#res">7. ตารางผลที่ QA ต้องกรอกส่งมอบ</a><a href="#verify">8. QA ยืนยันผล — ขั้นตอนหลังรันทุกรอบ</a><a href="#dec">9. เรื่องที่ต้องตัดสินก่อนเริ่มทดสอบ</a><a href="#plan">10. ลำดับงานและผู้รับผิดชอบ</a><a href="#risk">11. ความเสี่ยงที่ทราบแล้ว</a><a href="#rep">12. แม่แบบรายงานต่อรอบ (QA กรอก ส่ง BA)</a></div>
-
-<h2 id="q">1. คำถามธุรกิจที่ต้องตอบ</h2>
+</header><section class="sec" id="q"><h2>1. คำถามธุรกิจที่ต้องตอบ</h2>
 <p>ทดสอบสองทางที่โหลดเข้า Hub: <b>ทาง A</b> = คนที่เปิดหน้าเว็บ Hub (สมัคร ล็อกอิน ซื้อแพ็กเกจ จัดการทีม) · <b>ทาง B</b> = ระบบอื่น (Takra Live · Rerun · Insight · Post) ที่ถามสิทธิ์ของลูกค้าจาก Hub — ถ้า Hub ช้าหรือล่ม ลูกค้าทุก product ได้รับผลพร้อมกัน</p>
 <div class="tw"><table><tr><th>#</th><th>คำถาม</th><th>ใครใช้คำตอบ</th><th>ตอบด้วยชุด</th></tr>
 <tr><td>Q1</td><td>ช่วงใช้งานปกติ ทุกระบบที่ถามสิทธิ์จาก Hub ยังได้คำตอบเร็วพอไหม (เปิดแอปไหนก็เริ่มใช้งานได้ทันที)</td><td>Owner · CS · ทีม product</td><td>B1 Load</td></tr>
@@ -55,7 +69,7 @@ th.dw1{min-width:120px}th.dw2{min-width:130px}th.dw3{min-width:120px}th.dw4{min-
 </table></div>
 <div class="card"><b>ผลที่ BA จะได้:</b> (1) จำนวนลูกค้าที่ Hub รับได้ต่อเครื่อง ใช้วางงบเครื่องก่อนแคมเปญ (2) คำตอบว่าแคมเปญโค้ดส่วนลดปลอดภัยทั้งความเร็วและยอดเงิน (3) ผล Go / No-Go ก่อนแคมเปญใหญ่</div>
 
-<h2 id="scope">2. ขอบเขต และสภาพแวดล้อมที่ใช้ทดสอบ</h2>
+</section><section class="sec" id="scope"><h2>2. ขอบเขต และสภาพแวดล้อมที่ใช้ทดสอบ</h2>
 <h3>ทดสอบ</h3>
 <ul><li>หน้าเว็บ Hub: หน้าแรก · ราคา · ล็อกอิน · แดชบอร์ด · ดาวน์โหลด · ชำระเงิน/แนบสลิป · ทีมและสมาชิก · หน้า CS ตรวจสลิป (ทาง A)</li><li>เส้นที่ระบบอื่นเรียก: ตรวจ token · ทีมของผู้ใช้ · สิทธิ์ตามแพ็กเกจ · เพดานโควตา · รายชื่อสมาชิก · แบนเนอร์ · ส่งยอดการใช้งาน (ทาง B)</li><li>ทางเงิน: ตัดโควตาโค้ดส่วนลด · งบโปรโมชัน · CS ยืนยัน → เปิดสิทธิ์ · ใบเสร็จ · ค่าคอม</li><li>งานเบื้องหลังระหว่างยิงยาว: เคลียร์โปรโมชันหมดอายุและกระทบยอดทุก 5 นาที · ส่ง CRM</li></ul>
 <h3>ไม่ทดสอบ / ใช้ mock</h3>
@@ -63,7 +77,7 @@ th.dw1{min-width:120px}th.dw2{min-width:130px}th.dw3{min-width:120px}th.dw4{min-
 <h3>สภาพแวดล้อม</h3>
 <ul><li>ยิง k6 บน <b>UAT เท่านั้น ห้ามยิง production</b> (ผู้ใช้ยืนยัน 24 พ.ย.)</li><li>UAT อยู่บนเครื่องชุดเดียวกับ production → ชุดหนัก (B2 · B3 · B4 · B5) นัดนอกเวลาทำการ และให้ DevOps เฝ้า production พร้อมปุ่มหยุด (D-1)</li><li>ฐานข้อมูลและล็อกอินกลางใช้ร่วมทุก product → นัดไม่ให้ซ้อนกับรอบยิงโหลดของระบบอื่น (เช่น TAKRA-1932/1935 ของ Live ที่ใช้ทีม <code>[LOADTEST]</code> ของ Hub)</li><li>UAT มี Hub เครื่องเดียว ไม่ขยายอัตโนมัติ · production มีหลายเครื่อง → ผล B2 คือ "ต่อเครื่อง" BA ต้องแปลงก่อนตอบ Q2</li><li>จด build ที่ deploy อยู่ · ทางยิง (ผ่าน Cloudflare หรือตรงที่เครื่อง) · ขนาดเครื่อง ทุกรอบ</li></ul>
 
-<h2 id="load">3. ตัวเลขโหลดและโมเดลที่ใช้ยิง</h2>
+</section><section class="sec" id="load"><h2>3. ตัวเลขโหลดและโมเดลที่ใช้ยิง</h2>
 <div class="tw"><table><tr><th>ระดับ</th><th>นิยาม</th><th>สัดส่วน</th><th>สถานการณ์</th></tr>
 <tr><td>Baseline</td><td>50 คำขอ/วิ (เป้าแผน DevOps เดือน ก.ค. คิดจาก 50–100 คนพร้อมกัน · ใช้จนกว่าจะได้ตัวเลขจริง P-1)</td><td>ทาง B ส่วนใหญ่ + ทาง A</td><td>วันปกติ</td></tr>
 <tr><td><b>Peak</b></td><td>ตัวเลขชั่วโมงพีคจาก access log 14 วัน (P-1)</td><td>ตามสัดส่วนจริงจาก log</td><td>ชั่วโมงที่คนใช้มากที่สุด</td></tr>
@@ -83,7 +97,7 @@ th.dw1{min-width:120px}th.dw2{min-width:130px}th.dw3{min-width:120px}th.dw4{min-
 </table></div>
 <div class="card warn"><b>เส้นที่หนักจริงยังไม่เคยวัด:</b> รอบ ก.ค.–ส.ค. ยิงแค่หน้าข้อมูลผู้ใช้ ซึ่งสคริปต์เขียนไว้เองว่าเป็น "พื้น ไม่ใช่เพดาน" · เส้นหนักคือ ดูสิทธิ์รวมทุก product · ดาวน์โหลด · แดชบอร์ดแอดมิน — B1 ต้องรายงาน p95 แยกเส้นเหล่านี้ · ตัวกันเดาโค้ดส่วนลดและตัวจำกัดฟอร์มนับแยกต่อเครื่อง จำนวนเครื่องเปลี่ยน เพดานจริงเปลี่ยน</div>
 
-<h2 id="dev">4. สิ่งที่ QA ขอจาก Dev (Dev วางแผนและเขียนเทสเอง) — ติ๊กเมื่อได้รับ</h2>
+</section><section class="sec" id="dev"><h2>4. สิ่งที่ QA ขอจาก Dev (Dev วางแผนและเขียนเทสเอง) — ติ๊กเมื่อได้รับ</h2>
 <p><b>Dev เป็นผู้วางแผนและเขียนเทสของตัวเอง</b> — QA ไม่กำหนดวิธีเขียน แต่ขอให้ส่งของต่อไปนี้ เพื่อให้ QA ตรวจรับ รัน และยืนยันผลเทียบเกณฑ์ได้ · ทั่วไปทุกชุด แล้วตามด้วยของเฉพาะระบบนี้</p>
 <div class="tw"><table><tr><th class="ck">✓</th><th>QA ขอจาก Dev</th><th>รายละเอียด</th></tr>
 <tr data-id="dev.1"><td class="ck"><input type="checkbox"></td><td>ทั่วไป</td><td>สคริปต์ + README วิธีรัน: คำสั่ง · พารามิเตอร์ (BASE URL, บัญชีทดสอบ, จำนวน VU/ระยะเวลา) · เครื่องที่ใช้ยิง</td></tr>
@@ -98,7 +112,7 @@ th.dw1{min-width:120px}th.dw2{min-width:130px}th.dw3{min-width:120px}th.dw4{min-
 <tr data-id="dev.10"><td class="ck"><input type="checkbox"></td><td>เฉพาะระบบ</td><td>วิธีทำให้ Hub ตอบช้า > 3 วิ และไม่ตอบ 15 นาทีบน UAT สำหรับ D1–D2 (ทำร่วมกับ DevOps)</td></tr>
 </table></div>
 
-<h2 id="gate">5. QA ตรวจรับก่อนรัน</h2>
+</section><section class="sec" id="gate"><h2>5. QA ตรวจรับก่อนรัน</h2>
 <div class="tw"><table><tr><th class="ck">✓</th><th>ตรวจอะไร</th></tr>
 <tr data-id="gate.1"><td class="ck"><input type="checkbox"></td><td>รับสคริปต์รุ่นที่ Dev ระบุ · อ่าน README แล้วรันตามได้โดยไม่ต้องถาม Dev</td></tr>
 <tr data-id="gate.2"><td class="ck"><input type="checkbox"></td><td>Smoke 1–2 VU 5 นาทีบน UAT ทุกเส้นทางไม่มี error</td></tr>
@@ -109,7 +123,7 @@ th.dw1{min-width:120px}th.dw2{min-width:130px}th.dw3{min-width:120px}th.dw4{min-
 <tr data-id="gate.7"><td class="ck"><input type="checkbox"></td><td>จด build ที่ deploy · ทางยิง (ผ่าน Cloudflare หรือตรง) · จำนวนเครื่องของ Hub ก่อนเริ่มทุกรอบ</td></tr>
 </table></div>
 
-<h2 id="run">6. QA รัน และยืนยันผล — ชุดทดสอบทั้งหมด</h2>
+</section><section class="sec" id="run"><h2>6. QA รัน และยืนยันผล — ชุดทดสอบทั้งหมด</h2>
 <div class="card">คอลัมน์ "ต้องมีจาก Dev" = สิ่งที่ QA จะตรวจรับว่า Dev ทำไว้ก่อนรัน (Dev เป็นคนวางแผนและเขียนเอง) · "QA รัน" = สิ่งที่ QA ทำ · "เกณฑ์ผ่าน" = ใช้ยืนยันผล · ติ๊กเมื่อรันและยืนยันผลแล้ว</div>
 <h3>B · โหลดเข้า Hub (k6 บน UAT)</h3>
 <p>เริ่มทุกรอบด้วย smoke 1–2 VU 5 นาที</p>
@@ -138,7 +152,7 @@ th.dw1{min-width:120px}th.dw2{min-width:130px}th.dw3{min-width:120px}th.dw4{min-
 </table></div>
 <p><b>หลักฐานที่ QA เก็บ:</b> k6 summary + JSON ต่อรอบ · กราฟ CPU/หน่วยความจำ/connection ฐานข้อมูลจาก DevOps · จำนวน 429 แยกจาก error · ภาพหน้าจอข้อความที่ลูกค้าเห็น (B3 · D1–D3) · ผลตรวจข้อมูลทางเงินหลังจบ (C1–C5)</p>
 
-<h2 id="res">7. ตารางผลที่ QA ต้องกรอกส่งมอบ</h2>
+</section><section class="sec" id="res"><h2>7. ตารางผลที่ QA ต้องกรอกส่งมอบ</h2>
 <div class="tw"><table><tr><th>เส้นทาง</th><th>ระดับ</th><th>คำขอ/วิ</th><th>p50</th><th>p95</th><th>p99</th><th>error %</th><th>429 %</th><th>ผ่าน</th></tr>
 <tr><td>ตรวจ token (ระบบอื่น)</td><td>Baseline / Peak / Growth</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
 <tr><td>ทีมของผู้ใช้ (ระบบอื่น)</td><td>Baseline / Peak / Growth</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
@@ -160,7 +174,7 @@ th.dw1{min-width:120px}th.dw2{min-width:130px}th.dw3{min-width:120px}th.dw4{min-
 </table></div>
 <p>วิธีอ่าน: ผล "รับได้ต่อเครื่อง" มาจาก UAT ที่มี Hub เครื่องเดียว · BA คูณตามจำนวนเครื่อง production แล้วหักเผื่อ เพื่อตอบว่าต้องเพิ่มเครื่องเมื่อลูกค้าถึงกี่ราย</p>
 
-<h2 id="verify">8. QA ยืนยันผล — ขั้นตอนหลังรันทุกรอบ</h2>
+</section><section class="sec" id="verify"><h2>8. QA ยืนยันผล — ขั้นตอนหลังรันทุกรอบ</h2>
 <div class="tw"><table><tr><th class="ck">✓</th><th>ขั้นตอน</th></tr>
 <tr data-id="verify.1"><td class="ck"><input type="checkbox"></td><td>เทียบทุกตัวชี้วัดกับเกณฑ์ผ่านของหน้านี้ แล้วบันทึก <b>ผ่าน / ไม่ผ่าน / ค่าประมาณ (ระบุวิธีประมาณ)</b></td></tr>
 <tr data-id="verify.2"><td class="ck"><input type="checkbox"></td><td>cross-check: ตัวเลขจาก k6 ต้องสอดคล้องกับเมตริกฝั่งเซิร์ฟเวอร์ของ DevOps — ถ้าต่างกันมาก ส่งกลับ Dev ตรวจสคริปต์</td></tr>
@@ -170,7 +184,7 @@ th.dw1{min-width:120px}th.dw2{min-width:130px}th.dw3{min-width:120px}th.dw4{min-
 <tr data-id="verify.6"><td class="ck"><input type="checkbox"></td><td>เปิดบั๊กที่ไม่ผ่าน (ค้นตั๋วซ้ำก่อน) · รันซ้ำเมื่อ Dev ส่งรุ่นแก้ · ส่งผลให้ BA เขียนรายงานตามแม่แบบ · สรุปใน Jira ในนาม Wanlee T</td></tr>
 </table></div>
 
-<h2 id="dec">9. เรื่องที่ต้องตัดสินก่อนเริ่มทดสอบ</h2>
+</section><section class="sec" id="dec"><h2>9. เรื่องที่ต้องตัดสินก่อนเริ่มทดสอบ</h2>
 <div class="tw"><table><tr><th class="idc">#</th><th>ต้องตัดสิน</th><th class="dw1">ผู้ตัดสิน</th><th class="dw2">ใครในทีมเรา</th><th class="dw3">กระทบ</th><th class="dw4">สถานะ</th></tr>
 <tr><td class="c">D-1</td><td>ช่วงเวลารันบน UAT (นอกเวลาทำการ) · ใครเฝ้า production · ปุ่มหยุด · นัดไม่ซ้อนกับรอบของระบบอื่น</td><td>Owner + DevOps</td><td>BA + Lead Dev</td><td>ทุกชุด</td><td><span class="ok">UAT เท่านั้น 24 พ.ย.</span> <span class="wait">รอนัดเวลา</span></td></tr>
 <tr><td class="c">D-2</td><td>จำนวนลูกค้าเป้า (รวมทุก product) สำหรับระดับ Growth และนิยาม "โหลดปกติ" ของเกณฑ์ตรวจ token &lt;200 ms</td><td>Owner + BA</td><td>BA</td><td>B1 · B4 · C</td><td><span class="wait">รอตัดสิน</span></td></tr>
@@ -184,7 +198,7 @@ th.dw1{min-width:120px}th.dw2{min-width:130px}th.dw3{min-width:120px}th.dw4{min-
 <tr><td class="c">P-3</td><td>เปิดตั๋ว Jira ของงานโหลดเทส Hub (TKH)</td><td>BA</td><td>BA</td><td>การติดตามงาน</td><td><span class="wait">เตรียมก่อนขั้น 2</span></td></tr>
 </table></div>
 
-<h2 id="plan">10. ลำดับงานและผู้รับผิดชอบ</h2>
+</section><section class="sec" id="plan"><h2>10. ลำดับงานและผู้รับผิดชอบ</h2>
 <div class="tw"><table><tr><th>ระยะ</th><th>งาน</th><th>Dev (ตามแผนของ Dev)</th><th>QA</th><th>อื่น ๆ</th><th>ผลลัพธ์</th></tr>
 <tr><td>1</td><td>ปิด D-1…D-7 · ได้ access log (P-1) · ค่าล็อกบัญชีและทางยิง (P-2) · เปิดตั๋ว (P-3)</td><td>—</td><td>—</td><td>Owner · TL · DevOps · BA</td><td>เกณฑ์และโหลดเป้า final</td></tr>
 <tr><td>2</td><td><b>เขียนสคริปต์ k6 ทาง A + ทาง B + C</b> · stub ภายนอก · บัญชี/ทีม/โค้ดส่วนลดทดสอบ</td><td><b>เขียนและส่งมอบ</b></td><td><b>ตรวจรับ</b> (smoke · ตรวจ UAT · ตรวจ threshold)</td><td>DevOps (ช่วงเวลา · stub · กราฟ) · BA (ทบทวนสัดส่วน)</td><td>สคริปต์และ UAT พร้อมยิง</td></tr>
@@ -202,7 +216,7 @@ th.dw1{min-width:120px}th.dw2{min-width:130px}th.dw3{min-width:120px}th.dw4{min-
 <h3>ทดสอบซ้ำเมื่อ</h3>
 <ul><li>ก่อนแคมเปญโค้ดส่วนลดใหญ่ (11.11 / 12.12)</li><li>เพิ่ม product ใหม่ที่ถามสิทธิ์จาก Hub · ระบบอื่นเปลี่ยนความถี่การถามหรือเวลาจำคำตอบ</li><li>เปลี่ยนขนาด/จำนวนเครื่องของ Hub หรือย้ายตัวกันเดาไปที่เก็บกลาง</li><li>เปิดจ่ายผ่าน QR</li></ul>
 
-<h2 id="risk">11. ความเสี่ยงที่ทราบแล้ว</h2>
+</section><section class="sec" id="risk"><h2>11. ความเสี่ยงที่ทราบแล้ว</h2>
 <div class="tw"><table><tr><th>ความเสี่ยง</th><th>ผลต่อธุรกิจ</th><th>อ้างอิง / ทำต่อ</th></tr>
 <tr><td>Hub เป็นจุดเดียวที่ทุก product ถามสิทธิ์ และบางระบบถามทุกคำขอ</td><td>Hub ช้า = ลูกค้าทุก product ช้าพร้อมกัน</td><td>B1 · B6 · D1–D2</td></tr>
 <tr><td>ล็อกอินกลางใช้ร่วมทุก product และตอนล้นหน้าเว็บบอกว่า "อีเมลหรือรหัสผ่านไม่ถูกต้อง"</td><td>วันแคมเปญลูกค้าคิดว่าพิมพ์ผิด แจ้ง CS จำนวนมาก</td><td>TKH-335 · B3 · D3 · D-3</td></tr>
@@ -216,7 +230,7 @@ th.dw1{min-width:120px}th.dw2{min-width:130px}th.dw3{min-width:120px}th.dw4{min-
 <tr><td>ยังไม่มีตัวเลขการใช้งานจริง</td><td>ไม่รู้ว่าต้องเพิ่มเครื่องเมื่อไร</td><td>P-1</td></tr>
 </table></div>
 
-<h2 id="rep">12. แม่แบบรายงานต่อรอบ (QA กรอก ส่ง BA)</h2>
+</section><section class="sec" id="rep"><h2>12. แม่แบบรายงานต่อรอบ (QA กรอก ส่ง BA)</h2>
 <pre>รอบ: ______  วันที่: ______  build ที่ deploy: ______
 env: UAT   ทางยิง: ผ่าน Cloudflare / ตรงที่เครื่อง   จำนวนเครื่อง Hub: ______
 คำถามธุรกิจที่ตอบ: Q__
@@ -237,9 +251,12 @@ env: UAT   ทางยิง: ผ่าน Cloudflare / ตรงที่เ�
 สิ่งที่ต้องตัดสินใจ (เพิ่มเครื่อง · เลื่อนแคมเปญ · แก้ข้อความล็อกอิน): ______
 หลักฐาน: ลิงก์ k6 summary / กราฟ / ภาพหน้าจอ
 ยืนยันโดย QA: ______  สคริปต์รุ่น (Dev): ______</pre>
-</main><script>(function(){
+</section></div></div></main><script>(function(){
 var n=document.querySelector(".menu");function f(){if(n)document.documentElement.style.setProperty("--menuh",n.offsetHeight+"px")}f();addEventListener("resize",f);
 var key="loadplan.ba."+location.pathname.split("/").pop();var d={};try{d=JSON.parse(localStorage.getItem(key)||"{}")}catch(e){}
 document.querySelectorAll("tr[data-id]").forEach(function(tr){var c=tr.querySelector("input");if(d[tr.dataset.id]){c.checked=true;tr.classList.add("done")}});
 document.addEventListener("change",function(e){var c=e.target;if(c.type!=="checkbox")return;var tr=c.closest("tr");if(!tr||!tr.dataset.id)return;if(c.checked){d[tr.dataset.id]=1;tr.classList.add("done")}else{delete d[tr.dataset.id];tr.classList.remove("done")}try{localStorage.setItem(key,JSON.stringify(d))}catch(x){}});
+var L=[].slice.call(document.querySelectorAll(".side a")),S=L.map(function(a){return document.getElementById(a.getAttribute("href").slice(1))});
+function spy(){var y=(parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--menuh"))||56)+60,c=0;S.forEach(function(x,i){if(x&&x.getBoundingClientRect().top<=y)c=i});if(innerHeight+scrollY>=document.documentElement.scrollHeight-2)c=S.length-1;L.forEach(function(a,i){a.classList.toggle("on",i===c)})}
+addEventListener("scroll",spy,{passive:true});addEventListener("resize",spy);spy();
 })();</script></body></html>
