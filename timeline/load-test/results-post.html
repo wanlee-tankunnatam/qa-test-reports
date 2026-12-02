@@ -149,7 +149,7 @@ function sums(){var t={pass:0,fail:0,est:0,blk:0,all:0},per={};
  rows.forEach(function(tr){var f=tr.dataset.k.split("|")[0],s=(D[tr.dataset.k]||{}).st||"";per[f]=per[f]||{pass:0,fail:0,est:0,blk:0,all:0};per[f].all++;t.all++;if(s){per[f][s]++;t[s]++}});
  function line(x){return "รันแล้ว "+(x.pass+x.fail+x.est+x.blk)+"/"+x.all+" · ผ่าน "+x.pass+" · ไม่ผ่าน "+x.fail+" · ค่าประมาณ "+x.est+" · รันไม่ได้ "+x.blk}
  document.querySelectorAll("[data-sys]").forEach(function(p){p.textContent=line(per[p.dataset.sys]||{pass:0,fail:0,est:0,blk:0,all:0})});
- document.getElementById("tot").textContent="ทุกระบบรวม: "+line(t)}
+ var _t=document.getElementById("tot");if(_t)_t.textContent="ทุกระบบรวม: "+line(t)}
 rows.forEach(function(tr){var d=D[tr.dataset.k]||{};tr.querySelectorAll("[data-f]").forEach(function(el){if(d[el.dataset.f]!==undefined)el.value=d[el.dataset.f]});paint(tr)});
 document.addEventListener("input",function(e){var el=e.target,tr=el.closest&&el.closest("tr[data-k]");if(!tr||!el.dataset.f)return;var k=tr.dataset.k;D[k]=D[k]||{};D[k][el.dataset.f]=el.value;save();paint(tr);sums()});
 var SYS=document.querySelector(".sys").id;
