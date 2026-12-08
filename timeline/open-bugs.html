@@ -124,7 +124,7 @@ footer{margin-top:40px;padding-top:14px;border-top:1px solid var(--line);color:v
 <body>
 <div class="wrap">
   <h1>บั๊กค้างรอบส่งงาน</h1>
-  <p class="sub">บั๊กที่ยังไม่ปิดจากทุกโปรเจกต์ใน Jira แยกตามรอบส่ง แล้วแยกตามผู้รับผิดชอบ · ในแต่ละคนเรียงตามขั้นที่ลูกค้าเจอใน user journey · ข้อมูล ณ 8 ธ.ค. 2026 09:00 น. (อัปเดตอัตโนมัติ 09:00 / 13:00 หรือกดปุ่มดึงข้อมูลจาก Jira)</p>
+  <p class="sub">บั๊กที่ยังไม่ปิดจากทุกโปรเจกต์ใน Jira แยกตามรอบส่ง แล้วแยกตามผู้รับผิดชอบ · ในแต่ละคนเรียงตามขั้นที่ลูกค้าเจอใน user journey · ข้อมูล ณ 8 ธ.ค. 2026 13:00 น. (อัปเดตอัตโนมัติ 09:00 / 13:00 หรือกดปุ่มดึงข้อมูลจาก Jira)</p>
   <div class="sync"><button type="button" class="f" id="sync">ดึงข้อมูลจาก Jira</button><span id="syncat"></span><span id="syncmsg" role="status"></span></div>
   <div class="proj" id="fj" role="group" aria-label="โปรเจกต์"></div>
   <div class="tot" id="tot"></div>
@@ -281,7 +281,7 @@ const ROWS = [
 ["15-OCT", "Hope", "TAK-763", "Medium", "[BE] สรุปไลฟ์ย้อนหลัง — ตัวเลข \"ตอบอัตโนมัติ\" นับรวมข้อความที่ผู้ขายพิมพ์ตอบเองด้วย", "To Do"],
 ["15-OCT", "Hope", "TAK-764", "Medium", "[BE] POST /sessions/{id}/chat-reply รับข้อความตอบแชทของไลฟ์ที่จบแล้ว/ยังไม่ live เป็น 202 แล้วค้างอยู่ในคิวตลอดอายุ process (ไม่ตอบ 409 แบบ /pin)", "To Do"],
 ["15-OCT", "Hope", "TAK-772", "Medium", "[BE] PUT /accounts/{id}/live-settings รับหมวดหมู่ไลฟ์ที่ไม่มีใน catalog / ไม่มีชื่อ แล้วเก็บและส่งเป็น hashtag_id ไป TikTok ตอนเปิดห้อง", "To Do"],
-["15-OCT", "Hope", "TAK-773", "Medium", "[BE] ไลฟ์เพลย์ลิสต์/พราง — ตัวเฝ้าเสียงเงียบ (silence stop) ฟังแค่คลิปแรก ไม่ใช่สิ่งที่ออกอากาศจริง → ไม่จับคลิปที่ 2+ ที่เงียบ และอาจหยุดไลฟ์ผิดจังหวะ", "To Do"],
+["15-OCT", "Hope", "TAK-773", "Medium", "[BE] ไลฟ์เพลย์ลิสต์/พราง — ตัวเฝ้าเสียงเงียบ (silence stop) ฟังแค่คลิปแรก ไม่ใช่สิ่งที่ออกอากาศจริง → ไม่จับคลิปที่ 2+ ที่เงียบ และอาจหยุดไลฟ์ผิดจังหวะ", "IN REVIEW"],
 ["15-OCT", "Hope", "TAK-777", "Medium", "[BE] PUT โอเวอร์เลย์แบรนด์ที่ไม่มี `layers` (`{}` / `{\"layers\":null}`) ได้ 200 และล้างเลเยอร์ทั้งบัญชีเงียบ ๆ (override ระดับคลิปตอบ 400)", "To Do"],
 ["15-OCT", "Hope", "TAK-778", "Medium", "[BE] อัปโหลดรูปเลเยอร์โอเวอร์เลย์ตรวจแค่นามสกุล/Content-Type ไม่ตรวจเนื้อไฟล์ → ไฟล์ที่ไม่ใช่รูปถูกเก็บและถูกป้อน ffmpeg ตอนไลฟ์", "To Do"],
 ["15-OCT", "Hope", "TAK-780", "Medium", "[BE] ไฟล์รูปเลเยอร์/หน้าปัดนาฬิกาเข็มของโอเวอร์เลย์อยู่ใน OS temp — ถ้า OS ลบระหว่างไลฟ์ยาว ffmpeg ที่ respawn เปิด input ไม่ได้ ไลฟ์หลุด (อาการเดียวกับ TAK-548 แต่เส้นทางนี้ยังไม่ได้แก้)", "To Do"],
@@ -449,6 +449,8 @@ const ROWS = [
 ["ยังไม่มีรอบ", "Boat", "TAKRA-1990", "Medium", "[Defect][BE] อวตารขอบคุณของขวัญถี่เกินเพดาน 1 ครั้ง/30 วิ — เพดานนับตอนคำขอบคุณเข้าคิว ไม่ใช่ตอนพูด", "In Progress"],
 ["ยังไม่มีรอบ", "Boat", "TAKRA-1992", "Medium", "[Defect][BE] log เหตุการณ์ AI (ai_event_log) ถูกทิ้งเกือบครึ่งตอนโหลดสูง — เพดานเขียนพร้อมกัน 16 รายการต่อ pod ชนตั้งแต่ ~20 ไลฟ์", "In Progress"],
 ["ยังไม่มีรอบ", "Boat", "TAKRA-1993", "Medium", "[Defect][BE] แจ้งเตือน \"คีย์ของร้านใช้งานไม่ได้\" ไม่เคยขึ้นกระดิ่ง — Nest ฉีดตัวส่งแจ้งเตือนเป็น undefined (แบบเดียวกับ TAKRA-1650)", "In Progress"],
+["ยังไม่มีรอบ", "Berm", "TKRD-645", "Low", "[Defect][FE] ส่องตระกร้าในไลฟ์ › ไลฟ์ของฉัน: ปุ่ม \"ส่องอีกครั้ง\" กับ \"ลบ\" กว้างและสูงไม่เท่ากัน", "To Do"],
+["ยังไม่มีรอบ", "Berm", "TKRD-646", "Medium", "[Defect] สินค้าขายดีและมาแรง: ป้าย Flash Sale ข้อมูลเก่าที่ไม่ทราบเวลาจบ ยังขึ้น \"กำลังลดราคา\" ทำให้เข้าใจว่ายังลดอยู่", "To Do"],
 ];
 // Projects: the Jira key prefix decides the project, so rows from another project
 // show up here as soon as they are added to ROWS. Add a line to PROJECTS to give it a name.
@@ -527,7 +529,7 @@ ROWS.forEach(r=>{const s=JOURNEY[r[2]]; r[7]=s?s:(r[2].startsWith("TAKRA-")?99:0
 const scCls=v=>v===SCOPE_LABEL.ui?"c-ui":v===SCOPE_LABEL.sys?"c-sys":"c-tool";
 
 // เวลาที่ดึงจาก Jira ล่าสุดรายโปรเจกต์ — ตัวซิงก์ (update_open_bugs.py) เขียนบรรทัดนี้เอง ต้องอยู่บรรทัดเดียว
-const SYNCED = {"TAKRA": "8 ธ.ค. 2026 09:00", "TI": "8 ธ.ค. 2026 09:00", "TAK": "8 ธ.ค. 2026 09:00", "TKRD": "8 ธ.ค. 2026 09:00", "TF": "8 ธ.ค. 2026 09:00", "TKH": "8 ธ.ค. 2026 09:00"};
+const SYNCED = {"TAKRA": "8 ธ.ค. 2026 13:00", "TI": "8 ธ.ค. 2026 13:00", "TAK": "8 ธ.ค. 2026 13:00", "TKRD": "8 ธ.ค. 2026 13:00", "TF": "8 ธ.ค. 2026 13:00", "TKH": "8 ธ.ค. 2026 13:00"};
 const PROJECTS={
   TAKRA:{name:"Takra AI", jira:"https://kitdi.atlassian.net"},
   TI:{name:"Takra Insight", jira:"https://kitdi.atlassian.net"},
