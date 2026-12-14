@@ -29,6 +29,7 @@ harness (CSS + JS ปุ่ม ☁️ เซฟ/ตัวกรอง/Jira/owner
       radarbasketdeep = radar_basket_flash_deep_cases.py (TAKRA Radar · TKRD-635–641 · เคสหาบั๊ก เทสคู่กับ radarbasket)
       radarpromotrial = radar_promo_trial_cases.py (TAKRA Radar · โปรโมชั่นหลังบ้าน + ชุดรหัส + รหัสทดลองแพ็กเกจ · TKRD-675 · 679)
       radarshopgenix = radar_shopgenix_cases.py (TAKRA Radar · ขายผ่านพาร์ทเนอร์ Shopgenix ด้วยลิงก์สาย mcode · TKRD-931)
+      radarshopgenixapi = radar_shopgenix_api_cases.py (TAKRA Radar · Shopgenix ลิงก์สาย · ชีต API คู่กับ radarshopgenix · TKRD-931)
       aibanner = ai_banner_cases.py (TAKRA AI · แบนเนอร์โปรโมชันจาก Hub บนแดชบอร์ด · TAKRA-1492)
       lipsyncp0 = lipsync_p0_cases.py (TAKRA Lip-Sync · เคส P0 ตามแอปปัจจุบัน uat 0.2.38)
       aifeatnov = ai_features_nov_cases.py (TAKRA AI · ฟีเจอร์ใหม่ พ.ย. แบบ user journey · TAKRA-1513–1516 · 1655 · 1717–1723 · 1731)
@@ -60,7 +61,7 @@ MODULES = {'mvp1': 'hub_cases', 'mvp2': 'hub_mvp2_cases', 'mvp2rbac': 'hub_mvp2_
            'lrready': 'insight_live_readiness_cases',
            'insightm3': 'insight_m3_features_cases', 'insightuiclip': 'insight_ui_nov_cases:clip', 'insightuipast': 'insight_ui_nov_cases:past', 'insightuialert': 'insight_ui_nov_cases:alert',
            'rerunquality': 'rerun_quality_cases',
-           'rerunbanner': 'rerun_banner_cases', 'rerunfb': 'rerun_facebook_cases', 'aibanner': 'ai_banner_cases', 'aifeatnov': 'ai_features_nov_cases', 'radarci': 'radar_ci_cases', 'radarslip': 'radar_slip_verify_cases', 'radarreceipt': 'radar_receipt_form_cases', 'radarext': 'radar_ext_cases', 'radarlive': 'radar_live_check_cases', 'radarlivedeep': 'radar_live_check_deep_cases', 'radarbasket': 'radar_basket_flash_cases', 'radarbasketdeep': 'radar_basket_flash_deep_cases', 'radarpromotrial': 'radar_promo_trial_cases', 'radarshopgenix': 'radar_shopgenix_cases',
+           'rerunbanner': 'rerun_banner_cases', 'rerunfb': 'rerun_facebook_cases', 'aibanner': 'ai_banner_cases', 'aifeatnov': 'ai_features_nov_cases', 'radarci': 'radar_ci_cases', 'radarslip': 'radar_slip_verify_cases', 'radarreceipt': 'radar_receipt_form_cases', 'radarext': 'radar_ext_cases', 'radarlive': 'radar_live_check_cases', 'radarlivedeep': 'radar_live_check_deep_cases', 'radarbasket': 'radar_basket_flash_cases', 'radarbasketdeep': 'radar_basket_flash_deep_cases', 'radarpromotrial': 'radar_promo_trial_cases', 'radarshopgenix': 'radar_shopgenix_cases', 'radarshopgenixapi': 'radar_shopgenix_api_cases',
            'aiquality': 'ai_quality_cases',
            'lipsync': 'lipsync_cases', 'lipsyncp0': 'lipsync_p0_cases',
            'radar': 'radar_cases', 'radar404': 'radar_tkrd404_cases', 'radar403': 'radar_tkrd403_cases',
@@ -156,7 +157,8 @@ def epic_tag(jira):
 def case_html(c, uid, epic_key, epic_title_short, epic_jira=None):
     u = f'tc-{uid}'
     lvl = c.get('level', 'ui')
-    lv_html = ('<span class="lv lvl-e2e">E2E</span>' if lvl == 'e2e' else '<span class="lv lvl-ui">UI</span>')
+    lv_html = ('<span class="lv lvl-e2e">E2E</span>' if lvl == 'e2e' else
+               '<span class="lv lvl-ui">API</span>' if lvl == 'api' else '<span class="lv lvl-ui">UI</span>')
     kind = c['kind']
     in_ui = c.get('ui', True)
     noui = '' if in_ui else f' <span class="noui">{NOUI_BADGE}</span>'
@@ -171,7 +173,7 @@ def case_html(c, uid, epic_key, epic_title_short, epic_jira=None):
   <td class="jira-cell" data-uid="{u}"></td>
 </tr>
 '''
-    hprio = ((f'{epic_tag(epic_jira)} · ' if epic_jira else '') + f'Priority: <b>{c["prio"]}</b> · {"E2E" if lvl == "e2e" else "UI"} · ประเภท: <b>{KINDS[kind][0]}</b> '
+    hprio = ((f'{epic_tag(epic_jira)} · ' if epic_jira else '') + f'Priority: <b>{c["prio"]}</b> · {"E2E" if lvl == "e2e" else "API" if lvl == "api" else "UI"} · ประเภท: <b>{KINDS[kind][0]}</b> '
              f'<span class="hint">({esc(KINDS[kind][1])})</span> · {esc(epic_title_short)}')
     body = [f'<tr class="detail"><td colspan="7"><div class="card">',
             f'  <div class="h-title">{esc(c["title"])}</div>',
@@ -536,6 +538,8 @@ def build():
                 if c.get('live'):
                     live_n += 1
     ui_n = total - e2e_n
+    # ชีตที่มีเคสระดับ API (level='api') เรียกส่วนที่ไม่ใช่ E2E ว่า API แทน UI
+    lv_word = 'API' if any(c.get('level') == 'api' for e in EPICS for f in e['feats'] for c in f['cases']) else 'UI'
     kind_pill = ' · '.join(f'{k.capitalize()} {kind_counts[k]}' for k in KINDS)
     kind_chips = ''.join(f'<button class="fchip" data-f="kind" data-v="{k}" title="{esc(v[1])}">{v[0]} ({kind_counts[k]})</button>' for k, v in KINDS.items())
 
@@ -560,7 +564,7 @@ def build():
   <div class="meta">
     <span class="pill">{ui_n} เคส + E2E {e2e_n} = {total}</span>
     <span class="pill">{META['groups_label']}</span>
-    <span class="pill">UI + E2E · manual</span>{live_pill}{noui_pill}
+    <span class="pill">{lv_word} + E2E · manual</span>{live_pill}{noui_pill}
     <span class="pill">P0 {counts['P0']} · P1 {counts['P1']} · P2 {counts['P2']}</span>
     <span class="pill">ประเภท: {kind_pill}</span>
   </div>
@@ -636,7 +640,7 @@ def build():
   </div>
 
 </div>
-<footer>{TITLE} · {ui_n} UI + {e2e_n} E2E = {total} TCs · {META['footer']}</footer>
+<footer>{TITLE} · {ui_n} {lv_word} + {e2e_n} E2E = {total} TCs · {META['footer']}</footer>
 
 '''
     extra_css = EXTRA_CSS + (EPIC_TAG_CSS if any(e.get('jira') for e in EPICS) else '')
