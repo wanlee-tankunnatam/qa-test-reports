@@ -672,20 +672,20 @@ tr.sec-moss>td:first-child{box-shadow:inset 5px 0 0 #7c3aed}
 
 <tr class="trow" data-feat="m-shopgenix-deep" data-level="e2e" data-prio="P1" data-kind="data" data-ui="yes" onclick="tg(this)">
   <td><span class="tog">▸</span></td><td class="cid">TC-SGX-B.7</td>
-  <td class="ctitle">ข้อมูลในออเดอร์ฝั่ง Shopgenix → ชื่อแพ็กเกจและราคาตรงกับที่ลูกค้าเห็นบน Radar <span class="kd kd-data">Data</span></td>
+  <td class="ctitle">ซื้อแพ็กเกจที่ไม่ใช่ราคาต่ำสุด → ออเดอร์ฝั่ง Shopgenix ไม่มีข้อมูลส่วนตัวของลูกค้า <span class="kd kd-data">Data</span></td>
   <td class="lvl"><span class="lv lvl-e2e">E2E</span></td>
   <td><span class="prio p1">P1</span></td>
   <td class="status" data-uid="tc-24415"><span class="stb pending">รอเทส</span></td>
   <td class="jira-cell" data-uid="tc-24415"></td>
 </tr>
 <tr class="detail"><td colspan="7"><div class="card">
-  <div class="h-title">ข้อมูลในออเดอร์ฝั่ง Shopgenix → ชื่อแพ็กเกจและราคาตรงกับที่ลูกค้าเห็นบน Radar</div>
+  <div class="h-title">ซื้อแพ็กเกจที่ไม่ใช่ราคาต่ำสุด → ออเดอร์ฝั่ง Shopgenix ไม่มีข้อมูลส่วนตัวของลูกค้า</div>
   <div class="h-prio"><a class="epic-tag" href="https://kitdi.atlassian.net/browse/https://kitdi.atlassian.net/browse/TKRD-931" target="_blank" rel="noopener" onclick="event.stopPropagation()" title="Epic https://kitdi.atlassian.net/browse/TKRD-931 ใน Jira">🧩 Epic https://kitdi.atlassian.net/browse/TKRD-931</a> · Priority: <b>P1</b> · E2E · ประเภท: <b>Data</b> <span class="hint">(ตัวเลขและข้อมูลที่ส่งไปต้องตรงกัน)</span> · ขายผ่านพาร์ทเนอร์ Shopgenix ด้วยลิงก์ของแต่ละสาย (TKRD-931) · เคสละเอียด + หาบั๊ก</div>
-  <div class="sec"><div class="hint" style="padding:6px 8px;border-left:3px solid #d97706;background:rgba(217,119,6,.07)">📌 <b>หมายเหตุ:</b> ถ้าชื่อแพ็กเกจที่ Shopgenix เป็นคำย่อภาษาอังกฤษที่ไม่ตรงกับชื่อบนหน้า "แพ็กเกจ" ให้ถ่ายจอส่ง BA ตัดสิน</div></div>
+  <div class="sec"><div class="hint" style="padding:6px 8px;border-left:3px solid #d97706;background:rgba(217,119,6,.07)">📌 <b>หมายเหตุ:</b> ราคาและชื่อแพ็กเกจของออเดอร์ตรวจในชีต API TC-SGAPI-B.2 แล้ว ไม่ตรวจซ้ำที่นี่</div></div>
   <div class="sec"><h4>Precondition</h4><ul><li>D4 ผูกสาย 4819382 แล้ว (A.7)</li></ul></div>
-  <div class="sec"><h4>Test Steps</h4><ol><li>เปิดเว็บ Takra Radar (UAT) ใน Chrome แล้วเข้าสู่ระบบด้วยบัญชี D4 ไปที่เมนู "แพ็กเกจ" จดชื่อแพ็กเกจและราคาของแพ็กเกจที่ไม่ใช่ราคาต่ำสุด แล้วเลือกแพ็กเกจนั้น แนบสลิปทดสอบแล้วส่งสลิป · จดรหัสสลิป</li><li>รอ 2–5 นาที แล้วเปิดระบบ Shopgenix (dev) ไปหน้ารายการออเดอร์ที่ Takra ส่งมา หาออเดอร์ที่เลขอ้างอิงลงท้ายด้วยรหัสสลิปที่จดไว้ เปิดดูรายละเอียดออเดอร์</li></ol></div>
+  <div class="sec"><h4>Test Steps</h4><ol><li>เปิดเว็บ Takra Radar (UAT) ใน Chrome แล้วเข้าสู่ระบบด้วยบัญชี D4 ไปที่เมนู "แพ็กเกจ" เลือกแพ็กเกจที่ไม่ใช่ราคาต่ำสุด แนบสลิปทดสอบแล้วส่งสลิป · จดรหัสสลิป</li><li>รอ 2–5 นาที แล้วเปิดระบบ Shopgenix (dev) ไปหน้ารายการออเดอร์ที่ Takra ส่งมา หาออเดอร์ที่เลขอ้างอิงลงท้ายด้วยรหัสสลิปที่จดไว้ เปิดดูรายละเอียดออเดอร์</li></ol></div>
   <div class="grid">
-    <div class="sec"><h4>Expected Result</h4><ul><li>ราคาของออเดอร์ตรงกับราคาที่จดไว้ทุกหลัก (เช่น 490.00)</li><li>ชื่อแพ็กเกจในออเดอร์อ่านแล้วรู้ว่าเป็นแพ็กเกจเดียวกับที่ลูกค้าซื้อ (จดคำที่เห็นจริงไว้)</li><li>ไม่มีชื่อผู้ใช้ อีเมล หรือเบอร์ของ D4 ในรายละเอียดออเดอร์</li></ul><div class="hint" style="margin-top:6px">ที่มา: TKRD-933 Included "order_info = ชื่อแพ็กเกจ ไม่มีข้อมูลลูกค้า"</div></div>
+    <div class="sec"><h4>Expected Result</h4><ul><li>ไม่มีชื่อผู้ใช้ อีเมล หรือเบอร์ของ D4 ในรายละเอียดออเดอร์</li></ul><div class="hint" style="margin-top:6px">ที่มา: TKRD-933 Included "order_info = ชื่อแพ็กเกจ ไม่มีข้อมูลลูกค้า"</div></div>
     <div class="sec"><h4>Actual Result</h4><textarea class="actualbox" rows="4" placeholder="— บันทึกผลตอนทดสอบ —"></textarea></div>
   </div>
   <div class="sec"><h4>Status</h4><div class="statusrow">
