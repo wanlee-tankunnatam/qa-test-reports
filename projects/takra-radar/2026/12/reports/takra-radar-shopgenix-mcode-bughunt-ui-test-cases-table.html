@@ -1,0 +1,1434 @@
+<!DOCTYPE html>
+<html lang="th"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TAKRA Radar — ขายผ่านพาร์ทเนอร์ Shopgenix ด้วยลิงก์ของแต่ละสาย (TKRD-931) · เคสละเอียด + หาบั๊ก</title>
+<style>
+:root{
+  --bg:#f5f6f8;--card:#fff;--card2:#f0f2f5;--line:#dce0e7;
+  --txt:#1f2430;--muted:#6b7280;--accent:#2563eb;
+  --p0:#dc2626;--p1:#ea7a18;--p2:#2563eb;--p3:#94a3b8;
+  --pass:#16a34a;--fail:#dc2626;--hold:#d97706;--skip:#9ca3af;--block:#7c3aed;
+  --lv-ui:#db2777;--lv-e2e:#ea580c;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--txt);font-family:"Segoe UI","Sarabun",system-ui,sans-serif;line-height:1.5;font-size:13px}
+a{color:var(--accent)}
+header.top{padding:20px 28px 14px;border-bottom:1px solid var(--line);background:linear-gradient(135deg,#1e3a8a,#2563eb);color:#fff}
+header.top h1{margin:0 0 4px;font-size:20px}
+header.top .sub{font-size:12.5px;opacity:.88}
+header.top .meta{margin-top:10px;display:flex;flex-wrap:wrap;gap:8px}
+.pill{display:inline-block;padding:3px 10px;border-radius:999px;font-size:11px;font-weight:600;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35);color:#fff}
+.wrap{padding:16px 22px 80px;max-width:1280px;margin:0 auto}
+.counts{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+.cnt{font-size:12px;font-weight:700;padding:5px 12px;border-radius:8px;border:1px solid var(--line);background:#fff}
+.cnt b{font-size:14px}
+.cnt.pass{color:var(--pass);border-color:#bbf7d0}.cnt.fail{color:var(--fail);border-color:#fecaca}
+.cnt.hold{color:var(--hold);border-color:#fde68a}.cnt.block{color:var(--block);border-color:#e9d5ff}
+.cnt.pending{color:var(--muted)}.cnt.skip{color:var(--skip)}
+.runsum{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin:0 0 14px}
+.runsum h3{margin:0 0 8px;font-size:13px}
+.sumchips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+.progress{height:10px;background:var(--card2);border-radius:6px;overflow:hidden;border:1px solid var(--line)}
+.progressbar{height:100%;background:var(--pass);width:0;transition:width .3s}
+.hint{color:var(--muted);font-size:12px}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:0 0 12px}
+.btn{font-size:12px;font-weight:600;padding:5px 12px;border-radius:7px;border:1px solid var(--line);background:#fff;color:var(--txt);cursor:pointer}
+.btn:hover{border-color:var(--accent);color:var(--accent)}
+.btn.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+.btn.primary:hover{opacity:.88}
+.filters{background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:0 0 14px}
+.filters .row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:3px 0}
+.filters label{font-size:11px;font-weight:700;color:var(--muted);min-width:60px}
+.fchip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:3px 11px;font-size:11.5px;cursor:pointer;color:var(--txt)}
+.fchip:hover{border-color:var(--accent);color:var(--accent)}
+.fchip.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+.clearbtn{font-size:11px;padding:3px 10px;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--muted);cursor:pointer;margin-left:4px}
+.clearbtn:hover{color:var(--fail);border-color:var(--fail)}
+.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:#fff}
+table.tc{border-collapse:collapse;width:100%;min-width:900px;background:#fff}
+table.tc th,table.tc td{padding:8px 10px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
+table.tc thead th{position:sticky;top:0;background:var(--card2);color:var(--muted);font-size:10px;text-transform:uppercase;letter-spacing:.4px;z-index:3;border-bottom:2px solid var(--line)}
+tr.epicrow td{background:#1e3a8a;color:#fff;font-weight:700;font-size:13px;padding:9px 12px}
+tr.epicrow .rp{font-weight:400;font-size:11px;opacity:.75;margin-left:6px}
+tr.featrow td{background:#eaf1fb;color:#1d4ed8;font-weight:700;font-size:12px}
+tr.featrow .rp{font-weight:500;font-size:11px;color:#3b6fc4;margin-left:8px}
+tr.trow{cursor:pointer}tr.trow:hover{background:#f7f9fc}tr.trow.open{background:#eef4fe}
+.tog{display:inline-block;width:14px;color:var(--muted);transition:transform .15s;font-size:11px}
+tr.trow.open .tog{transform:rotate(90deg);color:var(--accent)}
+.cid{font-family:monospace;font-size:10px;color:var(--muted);white-space:nowrap}
+td.jira{white-space:nowrap}td.jira a{font-family:monospace;font-size:10.5px;font-weight:700;color:var(--accent);text-decoration:none}td.jira a:hover{text-decoration:underline}
+.ctitle{font-weight:600;font-size:12.5px;max-width:400px}
+td.lvl{white-space:nowrap}
+.lv{font-size:10px;font-weight:700;padding:2px 7px;border-radius:5px;border:1px solid;background:#fff;display:inline-block;vertical-align:middle}
+.lv.lvl-ui{color:var(--lv-ui);border-color:var(--lv-ui)}
+.lv.lvl-e2e{color:var(--lv-e2e);border-color:var(--lv-e2e)}
+.ac{font-size:10px;color:var(--muted);font-family:monospace;margin-left:4px}
+.prio{font-weight:800;font-size:10px;padding:3px 7px;border-radius:5px;color:#fff;display:inline-block;white-space:nowrap}
+.p0{background:var(--p0)}.p1{background:var(--p1)}.p2{background:var(--p2)}
+td.status{white-space:nowrap}
+.stb{font-weight:700;font-size:10px;padding:3px 8px;border-radius:5px;display:inline-block}
+.stb.pending{background:#fff;border:1px solid var(--line);color:var(--muted)}
+.stb.pass{background:var(--pass);color:#fff}.stb.fail{background:var(--fail);color:#fff}
+.stb.hold{background:var(--hold);color:#fff}.stb.block{background:var(--block);color:#fff}
+.stb.skip{background:var(--skip);color:#fff}
+tr.detail{display:none}tr.detail.show{display:table-row}
+tr.detail>td{background:#fafbfc;padding:0;border-bottom:2px solid var(--line)}
+.card{padding:16px 20px}
+.card .h-title{font-size:14px;font-weight:700;margin:0 0 3px}
+.card .h-prio{font-size:12px;color:var(--muted);margin:0 0 12px}
+.card .sec{margin:0 0 12px}.card .sec:last-child{margin-bottom:0}
+.card .sec h4{margin:0 0 5px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.3px;color:#374151}
+.card .sec ol,.card .sec ul{margin:0;padding-left:18px}
+.card .sec li{margin:2px 0;font-size:12.5px}
+.card .grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:760px){.card .grid{grid-template-columns:1fr}}
+.actualbox{display:block;width:100%;box-sizing:border-box;background:#fff;border:1px dashed var(--line);border-radius:7px;padding:7px 11px;color:var(--txt);font:inherit;font-size:12px;line-height:1.55;min-height:78px;resize:vertical}
+.actualbox::placeholder{color:var(--muted);font-style:italic}
+.actualbox:focus{outline:none;border-style:solid;border-color:var(--accent);box-shadow:0 0 0 3px rgba(37,99,235,.13)}
+.actualbox.filled{border-style:solid;border-color:var(--accent)}
+.statusrow{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.opt{font-size:11px;font-weight:700;padding:4px 11px;border-radius:6px;border:1px solid var(--line);background:#fff;color:var(--muted);cursor:pointer}
+.opt:hover{opacity:.8}
+.opt.pass{border-color:var(--pass)}.opt.fail{border-color:var(--fail)}
+.opt.hold{border-color:var(--hold)}.opt.block{border-color:var(--block)}.opt.skip{border-color:var(--skip)}
+.opt.sel.pass{background:var(--pass);color:#fff}
+.opt.sel.fail{background:var(--fail);color:#fff}
+.opt.sel.hold{background:var(--hold);color:#fff}
+.opt.sel.block{background:var(--block);color:#fff}
+.opt.sel.skip{background:var(--skip);color:#fff}
+tr.trow.hide,tr.detail.hide{display:none!important}
+tr.epicrow.hide,tr.featrow.hide{display:none!important}
+.note-box{background:#fffbeb;border:1px solid #fde68a;border-radius:8px;padding:8px 12px;font-size:12px;color:#92400e;margin:0 0 12px}
+footer{color:var(--muted);font-size:12px;text-align:center;padding:20px}
+@media print{.tablewrap{overflow:visible}table.tc{min-width:0}tr.detail{display:table-row!important}.toolbar,.filters,.runsum{display:none}}
+/* Jira per-case links */
+.jira-sec .jira-list{display:flex;flex-direction:column;gap:4px;margin-bottom:6px}
+.jira-item{display:flex;align-items:center;gap:8px;font-size:12px}
+.jira-item a{color:var(--accent);text-decoration:none;font-family:monospace;font-weight:700}
+.jira-item a:hover{text-decoration:underline}
+.jira-del{cursor:pointer;color:var(--fail);font-weight:700;font-size:11px;user-select:none}
+.jira-add{display:flex;gap:6px}
+.jira-input{flex:1;min-width:0;padding:5px 8px;border:1px solid var(--line);border-radius:6px;font-size:12px;font-family:inherit;background:#fff;color:var(--txt)}
+.jira-btn{white-space:nowrap}
+.edge-badge{display:inline-block;margin-left:6px;padding:0 6px;border-radius:4px;font-size:9.5px;font-weight:700;color:#92400e;background:#fef3c7;border:1px solid #fde68a;vertical-align:middle}
+.jira-cell{white-space:normal}
+.jira-chip{display:inline-block;margin:1px 3px 1px 0;padding:1px 6px;border:1px solid var(--line);border-radius:5px;font-family:monospace;font-size:10.5px;font-weight:700;color:var(--accent);text-decoration:none;background:var(--card2)}
+.jira-chip:hover{text-decoration:underline}
+/* Epic assignee + section color */
+.epic-owner-wrap{margin-left:12px;font-weight:400;font-size:11px}
+.feat-owner{font-size:11px;padding:2px 6px;border:1px solid var(--line);border-radius:5px;background:#fff;color:var(--txt);cursor:pointer}
+tr.featrow.owner-ice td{background:#60a5fa;border-left:4px solid #1d4ed8}
+tr.featrow.owner-moss td{background:#a78bfa;border-left:4px solid #6d28d9}
+tr.sec-ice>td:first-child{box-shadow:inset 5px 0 0 #2563eb}
+tr.sec-moss>td:first-child{box-shadow:inset 5px 0 0 #7c3aed}
+.feat-owner.owner-ice{border-color:#2563eb;color:#2563eb;font-weight:700}
+.feat-owner.owner-moss{border-color:#7c3aed;color:#7c3aed;font-weight:700}
+
+/* ประเภทเคส (kind) */
+.kd{display:inline-block;margin-left:6px;padding:0 6px;border-radius:4px;font-size:9.5px;font-weight:700;vertical-align:middle;border:1px solid;white-space:nowrap}
+.kd-happy{color:#15803d;background:#f0fdf4;border-color:#bbf7d0}
+.kd-neg{color:#b91c1c;background:#fef2f2;border-color:#fecaca}
+.kd-bnd{color:#b45309;background:#fffbeb;border-color:#fde68a}
+.kd-val{color:#6d28d9;background:#f5f3ff;border-color:#ddd6fe}
+.kd-exc{color:#be123c;background:#fff1f2;border-color:#fecdd3}
+.kd-perm{color:#0f766e;background:#f0fdfa;border-color:#99f6e4}
+.kd-data{color:#1d4ed8;background:#eff6ff;border-color:#bfdbfe}
+.kd-reg{color:#475569;background:#f8fafc;border-color:#cbd5e1}
+.chk{margin-top:4px;padding:6px 8px;border-left:3px solid #16a34a;background:rgba(22,163,74,.07)}
+.livetag{display:inline-block;margin-left:6px;padding:0 6px;border-radius:4px;font-size:9.5px;font-weight:700;vertical-align:middle;color:#9f1239;background:#ffe4e6;border:1px solid #fda4af;white-space:nowrap}
+.noui{display:inline-block;margin-left:6px;padding:0 6px;border-radius:4px;font-size:9.5px;font-weight:700;vertical-align:middle;color:#991b1b;background:#fee2e2;border:1px solid #fca5a5;white-space:nowrap}
+
+/* ป้าย epic (Jira) */
+.epic-tag{display:inline-block;margin-left:6px;padding:0 6px;border-radius:4px;font-size:9.5px;font-weight:700;vertical-align:middle;white-space:nowrap;color:#1e3a8a;background:#eef2ff;border:1px solid #c7d2fe;text-decoration:none}
+.epic-tag:hover{background:#e0e7ff;text-decoration:underline}
+.epicrow .epic-tag{font-size:11px;margin-left:8px}
+</style>
+</head>
+<body>
+<a id="hub-back-btn" href="https://wanlee-tankunnatam.github.io/qa-test-reports/?project=radar" title="กลับไปหน้ารวมรายงาน (Hub)" style="position:fixed;top:12px;right:14px;z-index:99999;display:inline-flex;align-items:center;gap:7px;padding:10px 18px;border-radius:999px;background:#ffffff;color:#1e3a8a;font-size:14px;font-weight:800;text-decoration:none;box-shadow:0 4px 16px rgba(0,0,0,.35);border:2px solid #1e3a8a;font-family:'Segoe UI','Sarabun',system-ui,sans-serif">🏠 รายงานทั้งหมด</a>
+
+
+<script id="store-data" type="application/json">
+{}
+</script>
+
+<header class="top">
+  <h1>🐞 TAKRA Radar — ขายผ่านพาร์ทเนอร์ Shopgenix ด้วยลิงก์ของแต่ละสาย (TKRD-931) · เคสละเอียด + หาบั๊ก</h1>
+  <div class="sub">เทส UI ด้วยมือ · Chrome บนคอมพิวเตอร์ · เว็บ Takra Radar UAT ต่อกับระบบ Shopgenix (dev) และ Realfactory UAT · <a href="https://kitdi.atlassian.net/browse/TKRD-931" target="_blank">TKRD-931</a> (<a href="https://kitdi.atlassian.net/browse/TKRD-932" target="_blank">932</a> · <a href="https://kitdi.atlassian.net/browse/TKRD-933" target="_blank">933</a> · <a href="https://kitdi.atlassian.net/browse/TKRD-934" target="_blank">934</a>) · เคสเพิ่มจากชีต หลัก <a href="takra-radar-shopgenix-mcode-ui-test-cases-table.html">UI (8 เคส)</a> + <a href="takra-radar-shopgenix-mcode-api-test-cases-table.html">API (17 เคส)</a> — ไม่ซ้ำกัน · P1 + P2</div>
+  <div class="meta">
+    <span class="pill">3 เคส + E2E 18 = 21</span>
+    <span class="pill">3 กลุ่ม (A–C)</span>
+    <span class="pill">UI + E2E · manual</span>
+    <span class="pill">P0 0 · P1 10 · P2 11</span>
+    <span class="pill">ประเภท: Negative 9 · Boundary 3 · Validation 2 · Exception 5 · Data 2</span>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <div class="note-box">🖥️ <b>ที่เทส:</b> Google Chrome บนคอมพิวเตอร์ · เว็บ Takra Radar UAT <b>https://uat-radar.takra.ai</b> (ล็อกอิน Cloudflare Access ก่อน ทั้งหน้าต่างปกติและหน้าต่างไม่ระบุตัวตน) · เว็บรุ่นวันที่ 13 ธ.ค. (5e613cd4) · 🚫 <b>ห้ามเปิดหรือแจกลิงก์ /aff/… บนเว็บจริง (PROD)</b><br>🔗 <b>เทสคู่กับชีตหลัก 2 ชีต:</b> <a href="takra-radar-shopgenix-mcode-ui-test-cases-table.html">ชีต UI</a> (TC-SG-*) และ <a href="takra-radar-shopgenix-mcode-api-test-cases-table.html">ชีต API</a> (TC-SGAPI-*) · ทำชีต UI กลุ่ม A ให้ผ่านก่อน (ลิงก์สายพาไปหน้าสมัครได้) แล้วค่อยเริ่มชีตนี้ · เคสในชีตนี้ไม่ซ้ำกับชีตหลักทั้ง 2 ชีต<br>🌐 <b>อีก 2 ระบบที่ต้องเปิดดู:</b> <b>Shopgenix (dev)</b> = ระบบทดสอบของ Shopgenix ที่รับออเดอร์จาก Radar · <b>Realfactory UAT</b> = ระบบค่าคอม โปรเจกต์ takra-radar (สมาชิกของ Shopgenix คือ shopgenix-uat) · ขอสิทธิ์จาก dev (Berm) / BA (ภูริดา) ก่อน<br>👥 <b>ตัวละคร:</b> <b>SG</b> = บัญชีของ Shopgenix บน Radar UAT (รหัสชวนเพื่อน <b>K1D86PWQ</b>) · <b>D1 … D8</b> = ลูกค้าใหม่ที่สมัครในชีตนี้ (ตั้งชื่อใหม่ทุกครั้ง เช่น qa.sgx.1215.d1 แล้วจดไว้ในช่อง Actual) · <b>แอดมิน</b> = qa01 (ต้องไม่ใช่เจ้าของสลิปที่ตรวจ)<br>🔢 <b>เลขสายที่ใช้ในชีตนี้:</b> 5768639 · 4566264 · 5927028 · 1956850 · 4258039 · 4819382 · 4291745 (ชีต UI + ชีต API ใช้ 1144847 · 6747406 · 4577331 ไปแล้ว — ใช้คนละสาย จะได้ไม่ปนกันตอนนับออเดอร์ฝั่ง Shopgenix)<br>📖 <b>คำในชีต:</b> <b>สาย</b> = ทีมขายย่อยของ Shopgenix มีเลข 7 หลัก · <b>ลิงก์สาย</b> = uat-radar.takra.ai/aff/&lt;เลขสาย&gt; · <b>ผูกสาย</b> = ลูกค้าที่สมัครผ่านลิงก์สายถูกจำไว้ถาวรว่ามาจากสายนั้น · <b>ดูว่าผูกสายไหม</b> = ให้ลูกค้าซื้อแพ็กเกจราคาต่ำสุดแล้วส่งสลิปทดสอบ แล้วไปดูที่ Shopgenix ว่ามีออเดอร์ของสายไหน (หน้าเว็บ Radar ไม่บอก) · <b>ออเดอร์ฝั่ง Shopgenix</b> = รายการที่ Radar แจ้งไป เลขขึ้นต้น PV… เลขอ้างอิงลงท้ายด้วย<b>รหัสสลิป</b> · <b>สถานะฝั่ง Shopgenix</b> = pending · approved · rejected · cancelled · paid (ความหมายตามชีต API) · <b>สลิปทดสอบ</b> = ไฟล์สลิปที่ทีมใช้เทส ไม่ต้องโอนเงินจริง · <b>หน้าต่างไม่ระบุตัวตน</b> = Incognito ของ Chrome (ปิดทุกหน้าต่าง Incognito = ล้างคุกกี้ที่ลิงก์สายฝากไว้)<br>🐞 <b>เคส "นอกเอกสาร":</b> คิดขึ้นจากการอ่านโค้ดเพื่อหาบั๊ก Expected คือสิ่งที่ผู้ใช้หรือ Shopgenix ควรเห็น ถ้าไม่ตรง ให้จดสิ่งที่เห็นจริง ถ่ายจอ แล้วบันทึก FAIL (QA ส่งให้ BA/DEV ตัดสิน) · หาข้อมูลตามเงื่อนไขไม่ได้ ใส่ N/A พร้อมเหตุผล<br>⚠️ <b>รู้ไว้ก่อน:</b> ชื่อหน้าและป้ายสถานะฝั่ง Shopgenix / Realfactory ยังไม่ได้เทียบกับจอจริง ถ้าไม่ตรง ให้จดคำที่เห็นจริง · approved ไม่ขึ้นภายใน 10 นาที ให้ดูอีกครั้งหลัง 04:30 ของวันถัดไป · กลุ่ม B.5–B.6 ต้องซื้อแพ็กเกจราคาต่ำสุดหลายครั้งด้วยลูกค้าคนเดียว ใช้สลิปทดสอบเท่านั้น<br>🚫 <b>ไม่อยู่ในชีตนี้:</b> กรณี Shopgenix ปฏิเสธออเดอร์หรือระบบ Shopgenix ล่ม · Realfactory ไม่คิดค่าคอม (ทำจากหน้าจอไม่ได้) · ยอดคลิก · เว็บจริง (PROD)<br>📎 <b>ที่มา:</b> คำบนจอลอกจากโค้ด takra-radar (<code>packages/shared/src/messages</code>) · เคสตามเอกสารยึด AC ใน TKRD-932 / 933 / 934 และคอมเมนต์ส่งต่องานของ dev ใน TKRD-931 (13 ธ.ค.)</div>
+
+  <div class="runsum">
+    <h3>📊 สรุปผล Manual Test</h3>
+    <div class="sumchips">
+      <span class="cnt pass">PASS <b id="sum-pass">0</b></span>
+      <span class="cnt fail">FAIL <b id="sum-fail">0</b></span>
+      <span class="cnt hold">HOLD <b id="sum-hold">0</b></span>
+      <span class="cnt block">BLOCKED <b id="sum-block">0</b></span>
+      <span class="cnt skip">SKIP <b id="sum-skip">0</b></span>
+      <span class="cnt pending">รอเทส <b id="sum-pending">21</b></span>
+    </div>
+    <div class="progress"><div id="sumbar" class="progressbar" style="width:0%"></div></div>
+    <div class="hint" id="sumpct" style="margin-top:5px">0% ทดสอบแล้ว (0/21)</div>
+  </div>
+
+  <div class="toolbar">
+    <button class="btn" onclick="toggleAll(true)">▸ กางทั้งหมด</button>
+    <button class="btn" onclick="toggleAll(false)">▾ ยุบทั้งหมด</button>
+    <span class="hint">💡 คลิกแถว → ดู Steps / Expected (UI only)</span>
+    <span style="margin-left:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+      <span id="save-status" class="hint" style="white-space: nowrap; color: var(--muted);">✓ ตรงกับ GitHub</span>
+      <label class="hint" style="display:flex;gap:4px;align-items:center;white-space:nowrap;cursor:pointer" title="บันทึกขึ้น GitHub อัตโนมัติหลังหยุดแก้ ~5 วินาที"><input type="checkbox" id="chk-autosave" checked=""> auto-save</label>
+      <button class="btn" id="btn-token" title="ใส่/เปลี่ยน GitHub token (ถ้าเซฟไม่ขึ้น/token เสีย กดอันนี้)">🔑 Token</button>
+      <button class="btn" id="btn-refresh" title="ดึงผลล่าสุดจาก GitHub มา merge (ไม่ต้อง reload)">🔄 ดึงล่าสุด</button>
+      <button class="btn primary" id="btn-publish" style="">☁️ บันทึกขึ้น GitHub</button>
+      <button class="btn" id="btn-save-file" title="ดาวน์โหลด HTML ไว้ใช้ offline">💾 ดาวน์โหลด</button>
+      <button class="btn" style="color:var(--fail)" id="btn-reset">🗑 ล้างผล</button>
+    </span>
+  </div>
+
+  <div class="filters">
+    <div class="row"><label>กลุ่ม</label>
+      <button class="fchip" data-f="feat" data-v="m-shopgenix-deep">🐞 Shopgenix เคสละเอียด (21)</button>
+      <button class="clearbtn" data-clear="feat">✕</button>
+    </div>
+    <div class="row"><label>ประเภท</label>
+      <button class="fchip" data-f="kind" data-v="negative" title="ระบบต้องไม่ผูกสาย / ไม่แจ้ง Shopgenix">Negative (9)</button><button class="fchip" data-f="kind" data-v="boundary" title="ก่อนขอบ · ตรงขอบ · เกินขอบ">Boundary (3)</button><button class="fchip" data-f="kind" data-v="validation" title="รูปแบบลิงก์ · ตัวอักษร">Validation (2)</button><button class="fchip" data-f="kind" data-v="exception" title="ปุ่มย้อนกลับ · สมัครไม่ผ่านแล้วลองใหม่ · เปลี่ยนเบราว์เซอร์ · ทำเร็วติดกัน">Exception (5)</button><button class="fchip" data-f="kind" data-v="data" title="ตัวเลขและข้อมูลที่ส่งไปต้องตรงกัน">Data (2)</button>
+      <button class="clearbtn" data-clear="kind">✕</button>
+    </div>
+    <div class="row"><label>Priority</label>
+      <button class="fchip" data-f="prio" data-v="P0">P0</button>
+      <button class="fchip" data-f="prio" data-v="P1">P1</button>
+      <button class="fchip" data-f="prio" data-v="P2">P2</button>
+      <button class="clearbtn" data-clear="prio">✕</button>
+    </div>
+    <div class="row"><label>สถานะ</label>
+      <button class="fchip" data-f="status" data-v="pass">✅ PASS</button>
+      <button class="fchip" data-f="status" data-v="fail">❌ FAIL</button>
+      <button class="fchip" data-f="status" data-v="hold">⏸ HOLD</button>
+      <button class="fchip" data-f="status" data-v="block">🚫 BLOCKED</button>
+      <button class="fchip" data-f="status" data-v="skip">⏭ SKIP</button>
+      <button class="fchip" data-f="status" data-v="pending">⏳ รอเทส</button>
+      <button class="clearbtn" data-clear="status">✕</button>
+    </div>
+  </div>
+
+  <div class="tablewrap">
+  <table class="tc" id="main-table">
+    <thead><tr><th style="width:22px"></th><th style="width:130px">TC ID</th><th>Test Case</th><th style="width:74px">Level</th><th style="width:55px">Pri</th><th style="width:80px">Status</th><th style="width:120px">Jira</th></tr></thead>
+    <tbody>
+
+<!-- m-shopgenix-deep -->
+<tr class="epicrow" data-epic="m-shopgenix-deep"><td colspan="7">🐞 ขายผ่านพาร์ทเนอร์ Shopgenix ด้วยลิงก์ของแต่ละสาย (TKRD-931) · เคสละเอียด + หาบั๊ก <span class="rp">(21 เคส)</span> <a class="epic-tag" href="https://kitdi.atlassian.net/browse/https://kitdi.atlassian.net/browse/TKRD-931" target="_blank" rel="noopener" onclick="event.stopPropagation()" title="Epic https://kitdi.atlassian.net/browse/TKRD-931 ใน Jira">🧩 Epic https://kitdi.atlassian.net/browse/TKRD-931</a></td></tr>
+<tr class="featrow" data-featkey="sgx-link"><td colspan="7">📁 A · ลิงก์สาย และการผูกสายตอนสมัคร (TKRD-932) <span class="rp"><span class="lv lvl-ui">🌐 3</span> <span class="lv lvl-e2e">🔄 5</span></span> <span class="epic-owner-wrap">👤 <select class="feat-owner" data-featkey="sgx-link"><option value="">— ผู้รับผิดชอบ —</option><option>Wanlee T (Ice)</option><option>Kachain B (Moss)</option></select></span></td></tr>
+<tr class="trow" data-feat="m-shopgenix-deep" data-level="ui" data-prio="P2" data-kind="validation" data-ui="yes" onclick="tg(this)">
+  <td><span class="tog">▸</span></td><td class="cid">TC-SGX-A.1</td>
+  <td class="ctitle">ลิงก์สายที่มีอะไรต่อท้าย (เครื่องหมาย / · ?utm=…) → ยังไปหน้าสมัครพร้อมรหัสของ Shopgenix <span class="kd kd-val">Validation</span></td>
+  <td class="lvl"><span class="lv lvl-ui">UI</span></td>
+  <td><span class="prio p2">P2</span></td>
+  <td class="status" data-uid="tc-24401"><span class="stb pending">รอเทส</span></td>
+  <td class="jira-cell" data-uid="tc-24401"></td>
+</tr>
+<tr class="detail"><td colspan="7"><div class="card">
+  <div class="h-title">ลิงก์สายที่มีอะไรต่อท้าย (เครื่องหมาย / · ?utm=…) → ยังไปหน้าสมัครพร้อมรหัสของ Shopgenix</div>
+  <div class="h-prio"><a class="epic-tag" href="https://kitdi.atlassian.net/browse/https://kitdi.atlassian.net/browse/TKRD-931" target="_blank" rel="noopener" onclick="event.stopPropagation()" title="Epic https://kitdi.atlassian.net/browse/TKRD-931 ใน Jira">🧩 Epic https://kitdi.atlassian.net/browse/TKRD-931</a> · Priority: <b>P2</b> · UI · ประเภท: <b>Validation</b> <span class="hint">(รูปแบบลิงก์ · ตัวอักษร)</span> · ขายผ่านพาร์ทเนอร์ Shopgenix ด้วยลิงก์ของแต่ละสาย (TKRD-931) · เคสละเอียด + หาบั๊ก</div>
+  <div class="sec"><div class="hint" style="padding:6px 8px;border-left:3px solid #d97706;background:rgba(217,119,6,.07)">📌 <b>หมายเหตุ:</b> ลิงก์ที่มี ?utm… ไปหน้าสมัครแบบไม่มีรหัส = FAIL (ทีมขายแชร์ลิงก์แบบนี้บ่อย)</div></div>
+  <div class="sec"><h4>Test Steps</h4><ol><li>เปิดหน้าต่างไม่ระบุตัวตนของ Chrome แล้วเข้าลิงก์สาย uat-radar.takra.ai/aff/5768639?utm_source=line ดูหน้าที่ไปถึง</li><li>ปิดหน้าต่างไม่ระบุตัวตนทั้งหมด แล้วทำซ้ำกับ uat-radar.takra.ai/aff/5768639/ (มี / ปิดท้าย)</li></ol></div>
+  <div class="grid">
+    <div class="sec"><h4>Expected Result</h4><ul><li>ลิงก์ที่มี ?utm_source=line ไปถึงหน้า "สมัครสมาชิก" และช่อง "รหัสชวนเพื่อนที่ติดมากับลิงก์" ใส่ K1D86PWQ ไว้แล้ว</li><li>ลิงก์ที่มี / ปิดท้าย ไปถึงหน้า "สมัครสมาชิก" และช่อง "รหัสชวนเพื่อนที่ติดมากับลิงก์" ใส่ K1D86PWQ ไว้แล้ว (หรือไปหน้าสมัครธรรมดา — จดไว้ว่าเป็นแบบไหน)</li><li>ไม่มีลิงก์ไหนค้างที่ "กำลังพาไปหน้าสมัครสมาชิก…" หรือขึ้นหน้าไม่พบ</li></ul><div class="hint" style="margin-top:6px">ที่มา: TKRD-932 AC ข้อ 1 · เคสนอกเอกสาร (ลิงก์ที่ถูกแชร์ผ่านแชต/โฆษณามักมีของต่อท้าย)</div></div>
+    <div class="sec"><h4>Actual Result</h4><textarea class="actualbox" rows="4" placeholder="— บันทึกผลตอนทดสอบ —"></textarea></div>
+  </div>
+  <div class="sec"><h4>Status</h4><div class="statusrow">
+    <span class="opt pass" data-uid="tc-24401" data-st="pass">PASS</span>
+    <span class="opt fail" data-uid="tc-24401" data-st="fail">FAIL</span>
+    <span class="opt hold" data-uid="tc-24401" data-st="hold">HOLD</span>
+    <span class="opt block" data-uid="tc-24401" data-st="block">BLOCKED</span>
+    <span class="opt skip" data-uid="tc-24401" data-st="skip">SKIP</span>
+  </div></div>
+  <div class="sec jira-sec"><h4>🐞 Jira / Bug (ใส่ได้หลายลิงก์)</h4>
+    <div class="jira-list" data-uid="tc-24401"></div>
+    <div class="jira-add"><input type="text" class="jira-input" data-uid="tc-24401" placeholder="วางลิงก์ Jira หรือพิมพ์ TKH-123 แล้ว Enter"><button class="btn jira-btn" data-uid="tc-24401">+ เพิ่มลิงก์</button></div>
+  </div>
+
+</div></td></tr>
+
+<tr class="trow" data-feat="m-shopgenix-deep" data-level="ui" data-prio="P2" data-kind="validation" data-ui="yes" onclick="tg(this)">
+  <td><span class="tog">▸</span></td><td class="cid">TC-SGX-A.2</td>
+  <td class="ctitle">เลขสายที่ดูเหมือน 7 หลักแต่ไม่ใช่ (ตัวเลขไทย · ตัวเลขเต็มความกว้าง · มีเว้นวรรค) → ไปหน้าสมัครธรรมดา <span class="kd kd-val">Validation</span></td>
+  <td class="lvl"><span class="lv lvl-ui">UI</span></td>
+  <td><span class="prio p2">P2</span></td>
+  <td class="status" data-uid="tc-24402"><span class="stb pending">รอเทส</span></td>
+  <td class="jira-cell" data-uid="tc-24402"></td>
+</tr>
+<tr class="detail"><td colspan="7"><div class="card">
+  <div class="h-title">เลขสายที่ดูเหมือน 7 หลักแต่ไม่ใช่ (ตัวเลขไทย · ตัวเลขเต็มความกว้าง · มีเว้นวรรค) → ไปหน้าสมัครธรรมดา</div>
+  <div class="h-prio"><a class="epic-tag" href="https://kitdi.atlassian.net/browse/https://kitdi.atlassian.net/browse/TKRD-931" target="_blank" rel="noopener" onclick="event.stopPropagation()" title="Epic https://kitdi.atlassian.net/browse/TKRD-931 ใน Jira">🧩 Epic https://kitdi.atlassian.net/browse/TKRD-931</a> · Priority: <b>P2</b> · UI · ประเภท: <b>Validation</b> <span class="hint">(รูปแบบลิงก์ · ตัวอักษร)</span> · ขายผ่านพาร์ทเนอร์ Shopgenix ด้วยลิงก์ของแต่ละสาย (TKRD-931) · เคสละเอียด + หาบั๊ก</div>
+  <div class="sec"><div class="hint" style="padding:6px 8px;border-left:3px solid #d97706;background:rgba(217,119,6,.07)">📌 <b>หมายเหตุ:</b> ใช้ลิงก์ 0000001 ต่อใน B.8 (สายที่ Shopgenix ไม่มี)</div></div>
+  <div class="sec"><h4>Test Steps</h4><ol><li>เปิดหน้าต่างไม่ระบุตัวตนของ Chrome แล้วเข้าลิงก์สาย uat-radar.takra.ai/aff/๕๗๖๘๖๓๙ (ตัวเลขไทย) ดูหน้าที่ไปถึง</li><li>ทำซ้ำกับ uat-radar.takra.ai/aff/５７６８６３９ (ตัวเลขเต็มความกว้าง แบบที่พิมพ์จากคีย์บอร์ดญี่ปุ่น/จีน) และ uat-radar.takra.ai/aff/576%208639 (มีเว้นวรรค)</li><li>ทำซ้ำกับ uat-radar.takra.ai/aff/0000001 (ขึ้นต้นด้วย 0)</li></ol></div>
+  <div class="grid">
+    <div class="sec"><h4>Expected Result</h4><ul><li>3 ลิงก์แรกไปถึงหน้า "สมัครสมาชิก" แบบไม่มีช่อง "รหัสชวนเพื่อนที่ติดมากับลิงก์"</li><li>ลิงก์ 0000001 ไปถึงหน้า "สมัครสมาชิก" พร้อมช่อง "รหัสชวนเพื่อนที่ติดมากับลิงก์" ใส่ K1D86PWQ ไว้แล้ว (ตัวเลข 7 หลักถือว่าถูกรูปแบบ แม้ Shopgenix จะไม่มีสายนี้)</li><li>ไม่มีลิงก์ไหนขึ้นหน้าผิดพลาดหรือค้าง</li></ul><div class="hint" style="margin-top:6px">ที่มา: TKRD-932 Exceptional ข้อ 1 "mcode ไม่ใช่ตัวเลข 7 หลัก" · เคสนอกเอกสาร</div></div>
+    <div class="sec"><h4>Actual Result</h4><textarea class="actualbox" rows="4" placeholder="— บันทึกผลตอนทดสอบ —"></textarea></div>
+  </div>
+  <div class="sec"><h4>Status</h4><div class="statusrow">
+    <span class="opt pass" data-uid="tc-24402" data-st="pass">PASS</span>
+    <span class="opt fail" data-uid="tc-24402" data-st="fail">FAIL</span>
+    <span class="opt hold" data-uid="tc-24402" data-st="hold">HOLD</span>
+    <span class="opt block" data-uid="tc-24402" data-st="block">BLOCKED</span>
+    <span class="opt skip" data-uid="tc-24402" data-st="skip">SKIP</span>
+  </div></div>
+  <div class="sec jira-sec"><h4>🐞 Jira / Bug (ใส่ได้หลายลิงก์)</h4>
+    <div class="jira-list" data-uid="tc-24402"></div>
+    <div class="jira-add"><input type="text" class="jira-input" data-uid="tc-24402" placeholder="วางลิงก์ Jira หรือพิมพ์ TKH-123 แล้ว Enter"><button class="btn jira-btn" data-uid="tc-24402">+ เพิ่มลิงก์</button></div>
+  </div>
+
+</div></td></tr>
+
+<tr class="trow" data-feat="m-shopgenix-deep" data-level="ui" data-prio="P2" data-kind="exception" data-ui="yes" onclick="tg(this)">
+  <td><span class="tog">▸</span></td><td class="cid">TC-SGX-A.3</td>
+  <td class="ctitle">กดย้อนกลับจากหน้าสมัคร → ไม่วนกลับไปหน้า "กำลังพาไปหน้าสมัครสมาชิก…" <span class="kd kd-exc">Exception</span></td>
+  <td class="lvl"><span class="lv lvl-ui">UI</span></td>
+  <td><span class="prio p2">P2</span></td>
+  <td class="status" data-uid="tc-24403"><span class="stb pending">รอเทส</span></td>
+  <td class="jira-cell" data-uid="tc-24403"></td>
+</tr>
+<tr class="detail"><td colspan="7"><div class="card">
+  <div class="h-title">กดย้อนกลับจากหน้าสมัคร → ไม่วนกลับไปหน้า "กำลังพาไปหน้าสมัครสมาชิก…"</div>
+  <div class="h-prio"><a class="epic-tag" href="https://kitdi.atlassian.net/browse/https://kitdi.atlassian.net/browse/TKRD-931" target="_blank" rel="noopener" onclick="event.stopPropagation()" title="Epic https://kitdi.atlassian.net/browse/TKRD-931 ใน Jira">🧩 Epic https://kitdi.atlassian.net/browse/TKRD-931</a> · Priority: <b>P2</b> · UI · ประเภท: <b>Exception</b> <span class="hint">(ปุ่มย้อนกลับ · สมัครไม่ผ่านแล้วลองใหม่ · เปลี่ยนเบราว์เซอร์ · ทำเร็วติดกัน)</span> · ขายผ่านพาร์ทเนอร์ Shopgenix ด้วยลิงก์ของแต่ละสาย (TKRD-931) · เคสละเอียด + หาบั๊ก</div>
+  <div class="sec"><div class="hint" style="padding:6px 8px;border-left:3px solid #d97706;background:rgba(217,119,6,.07)">📌 <b>หมายเหตุ:</b> ถ้ากดย้อนกลับแล้ววนไปหน้าสมัครซ้ำจนออกไม่ได้ = FAIL</div></div>
+  <div class="sec"><h4>Test Steps</h4><ol><li>เปิดหน้าต่างไม่ระบุตัวตนของ Chrome เข้า uat-radar.takra.ai ก่อน 1 หน้า แล้วพิมพ์ลิงก์สาย uat-radar.takra.ai/aff/5768639 ในช่องที่อยู่เว็บ</li><li>รอจนถึงหน้า "สมัครสมาชิก" แล้วกดปุ่มย้อนกลับ (ลูกศรซ้ายมุมบนซ้ายของ Chrome) 1 ครั้ง</li><li>กดปุ่มไปข้างหน้า (ลูกศรขวา) แล้วกด F5 รีเฟรชหน้าสมัคร</li></ol></div>
+  <div class="grid">
+    <div class="sec"><h4>Expected Result</h4><ul><li>กดย้อนกลับแล้วกลับไปหน้าแรกของ Radar เลย ไม่เห็น "กำลังพาไปหน้าสมัครสมาชิก…" อีก</li><li>กดไปข้างหน้าแล้วกลับมาหน้า "สมัครสมาชิก" และช่อง "รหัสชวนเพื่อนที่ติดมากับลิงก์" ใส่ K1D86PWQ ไว้แล้ว</li><li>รีเฟรชแล้วช่อง "รหัสชวนเพื่อนที่ติดมากับลิงก์" ใส่ K1D86PWQ ไว้แล้ว เหมือนเดิม</li></ul><div class="hint" style="margin-top:6px">ที่มา: เคสนอกเอกสาร (หน้าพาไปสมัครควรถูกแทนที่ ไม่ค้างในประวัติ)</div></div>
+    <div class="sec"><h4>Actual Result</h4><textarea class="actualbox" rows="4" placeholder="— บันทึกผลตอนทดสอบ —"></textarea></div>
+  </div>
+  <div class="sec"><h4>Status</h4><div class="statusrow">
+    <span class="opt pass" data-uid="tc-24403" data-st="pass">PASS</span>
+    <span class="opt fail" data-uid="tc-24403" data-st="fail">FAIL</span>
+    <span class="opt hold" data-uid="tc-24403" data-st="hold">HOLD</span>
+    <span class="opt block" data-uid="tc-24403" data-st="block">BLOCKED</span>
+    <span class="opt skip" data-uid="tc-24403" data-st="skip">SKIP</span>
+  </div></div>
+  <div class="sec jira-sec"><h4>🐞 Jira / Bug (ใส่ได้หลายลิงก์)</h4>
+    <div class="jira-list" data-uid="tc-24403"></div>
+    <div class="jira-add"><input type="text" class="jira-input" data-uid="tc-24403" placeholder="วางลิงก์ Jira หรือพิมพ์ TKH-123 แล้ว Enter"><button class="btn jira-btn" data-uid="tc-24403">+ เพิ่มลิงก์</button></div>
+  </div>
+
+</div></td></tr>
+
+<tr class="trow" data-feat="m-shopgenix-deep" data-level="e2e" data-prio="P1" data-kind="exception" data-ui="yes" onclick="tg(this)">
+  <td><span class="tog">▸</span></td><td class="cid">TC-SGX-A.4</td>
+  <td class="ctitle">สมัครไม่ผ่านครั้งแรก (ชื่อผู้ใช้ซ้ำ) แล้วแก้แล้วสมัครใหม่ → ยังผูกสายเดิม <span class="kd kd-exc">Exception</span></td>
+  <td class="lvl"><span class="lv lvl-e2e">E2E</span></td>
+  <td><span class="prio p1">P1</span></td>
+  <td class="status" data-uid="tc-24404"><span class="stb pending">รอเทส</span></td>
+  <td class="jira-cell" data-uid="tc-24404"></td>
+</tr>
+<tr class="detail"><td colspan="7"><div class="card">
+  <div class="h-title">สมัครไม่ผ่านครั้งแรก (ชื่อผู้ใช้ซ้ำ) แล้วแก้แล้วสมัครใหม่ → ยังผูกสายเดิม</div>
+  <div class="h-prio"><a class="epic-tag" href="https://kitdi.atlassian.net/browse/https://kitdi.atlassian.net/browse/TKRD-931" target="_blank" rel="noopener" onclick="event.stopPropagation()" title="Epic https://kitdi.atlassian.net/browse/TKRD-931 ใน Jira">🧩 Epic https://kitdi.atlassian.net/browse/TKRD-931</a> · Priority: <b>P1</b> · E2E · ประเภท: <b>Exception</b> <span class="hint">(ปุ่มย้อนกลับ · สมัครไม่ผ่านแล้วลองใหม่ · เปลี่ยนเบราว์เซอร์ · ทำเร็วติดกัน)</span> · ขายผ่านพาร์ทเนอร์ Shopgenix ด้วยลิงก์ของแต่ละสาย (TKRD-931) · เคสละเอียด + หาบั๊ก</div>
+  <div class="sec"><div class="hint" style="padding:6px 8px;border-left:3px solid #d97706;background:rgba(217,119,6,.07)">📌 <b>หมายเหตุ:</b> ถ้าไม่มีออเดอร์ที่ Shopgenix (ไม่ผูกสาย) = FAIL</div></div>
+  <div class="sec"><h4>Test Steps</h4><ol><li>เปิดหน้าต่างไม่ระบุตัวตนของ Chrome แล้วเข้าลิงก์สาย uat-radar.takra.ai/aff/4566264 ไปจนถึงหน้าสมัคร</li><li>กรอกชื่อผู้ใช้ที่มีคนใช้แล้ว (เช่น qa01) แล้วกรอกช่องอื่นให้ครบ กด "สมัครสมาชิก" ดูข้อความที่ขึ้น</li><li>แก้ "ชื่อผู้ใช้" เป็นชื่อใหม่ (D1) แล้วกด "สมัครสมาชิก" อีกครั้ง</li><li>เปิดเว็บ Takra Radar (UAT) ใน Chrome แล้วเข้าสู่ระบบด้วยบัญชี D1 ไปที่เมนู "แพ็กเกจ" เลือกแพ็กเกจราคาต่ำสุด แล้ว แนบสลิปทดสอบที่ "2. แนบสลิปการโอน" แล้วส่งสลิป · จดรหัสสลิปจาก "ประวัติการชำระเงิน" รอ 2–5 นาที แล้วเปิดระบบ Shopgenix (dev) ไปหน้ารายการออเดอร์ที่ Takra ส่งมา หาออเดอร์ที่เลขอ้างอิงลงท้ายด้วยรหัสสลิปที่จดไว้</li></ol></div>
+  <div class="grid">
+    <div class="sec"><h4>Expected Result</h4><ul><li>ครั้งแรกสมัครไม่ผ่าน มีข้อความบอกว่าชื่อผู้ใช้ถูกใช้แล้ว และช่องรหัส K1D86PWQ ยังอยู่</li><li>ครั้งที่สองสมัครสำเร็จ</li><li>ฝั่ง Shopgenix มีออเดอร์ของ D1 เป็นของสาย 4566264 สถานะ pending</li></ul><div class="hint" style="margin-top:6px">ที่มา: TKRD-932 AC ข้อ 2 · เคสนอกเอกสาร (สมัครไม่ผ่านแล้วลองใหม่)</div></div>
+    <div class="sec"><h4>Actual Result</h4><textarea class="actualbox" rows="4" placeholder="— บันทึกผลตอนทดสอบ —"></textarea></div>
+  </div>
+  <div class="sec"><h4>Status</h4><div class="statusrow">
+    <span class="opt pass" data-uid="tc-24404" data-st="pass">PASS</span>
+    <span class="opt fail" data-uid="tc-24404" data-st="fail">FAIL</span>
+    <span class="opt hold" data-uid="tc-24404" data-st="hold">HOLD</span>
+    <span class="opt block" data-uid="tc-24404" data-st="block">BLOCKED</span>
+    <span class="opt skip" data-uid="tc-24404" data-st="skip">SKIP</span>
+  </div></div>
+  <div class="sec jira-sec"><h4>🐞 Jira / Bug (ใส่ได้หลายลิงก์)</h4>
+    <div class="jira-list" data-uid="tc-24404"></div>
+    <div class="jira-add"><input type="text" class="jira-input" data-uid="tc-24404" placeholder="วางลิงก์ Jira หรือพิมพ์ TKH-123 แล้ว Enter"><button class="btn jira-btn" data-uid="tc-24404">+ เพิ่มลิงก์</button></div>
+  </div>
+
+</div></td></tr>
+
+<tr class="trow" data-feat="m-shopgenix-deep" data-level="e2e" data-prio="P1" data-kind="exception" data-ui="yes" onclick="tg(this)">
+  <td><span class="tog">▸</span></td><td class="cid">TC-SGX-A.5</td>
+  <td class="ctitle">กดลิงก์สายหนึ่งแล้วกดลิงก์อีกสายก่อนสมัคร → ลูกค้าอยู่สายเดียว ไม่ซ้ำ 2 สาย <span class="kd kd-exc">Exception</span></td>
+  <td class="lvl"><span class="lv lvl-e2e">E2E</span></td>
+  <td><span class="prio p1">P1</span></td>
+  <td class="status" data-uid="tc-24405"><span class="stb pending">รอเทส</span></td>
+  <td class="jira-cell" data-uid="tc-24405"></td>
+</tr>
+<tr class="detail"><td colspan="7"><div class="card">
+  <div class="h-title">กดลิงก์สายหนึ่งแล้วกดลิงก์อีกสายก่อนสมัคร → ลูกค้าอยู่สายเดียว ไม่ซ้ำ 2 สาย</div>
+  <div class="h-prio"><a class="epic-tag" href="https://kitdi.atlassian.net/browse/https://kitdi.atlassian.net/browse/TKRD-931" target="_blank" rel="noopener" onclick="event.stopPropagation()" title="Epic https://kitdi.atlassian.net/browse/TKRD-931 ใน Jira">🧩 Epic https://kitdi.atlassian.net/browse/TKRD-931</a> · Priority: <b>P1</b> · E2E · ประเภท: <b>Exception</b> <span class="hint">(ปุ่มย้อนกลับ · สมัครไม่ผ่านแล้วลองใหม่ · เปลี่ยนเบราว์เซอร์ · ทำเร็วติดกัน)</span> · ขายผ่านพาร์ทเนอร์ Shopgenix ด้วยลิงก์ของแต่ละสาย (TKRD-931) · เคสละเอียด + หาบั๊ก</div>
+  <div class="sec"><div class="hint" style="padding:6px 8px;border-left:3px solid #d97706;background:rgba(217,119,6,.07)">📌 <b>หมายเหตุ:</b> เอกสารไม่ได้เขียนว่าสายไหนชนะ — ถ้าเป็นสาย 5927028 ให้จดไว้ส่ง BA ตัดสิน · ถ้ามี 2 ออเดอร์ (ทั้งสองสาย) = FAIL</div></div>
+  <div class="sec"><h4>Test Steps</h4><ol><li>เปิดหน้าต่างไม่ระบุตัวตนของ Chrome แล้วเข้าลิงก์สาย uat-radar.takra.ai/aff/5927028 รอถึงหน้าสมัคร (ยังไม่สมัคร)</li><li>ในหน้าต่างเดิม เข้าลิงก์สาย uat-radar.takra.ai/aff/1956850 แล้วกรอก "ชื่อผู้ใช้" (ชื่อใหม่) "อีเมล" "รหัสผ่าน" "ยืนยันรหัสผ่าน" ให้ครบ แล้วกด "สมัครสมาชิก" ในชื่อ D2</li><li>เปิดเว็บ Takra Radar (UAT) ใน Chrome แล้วเข้าสู่ระบบด้วยบัญชี D2 ไปที่เมนู "แพ็กเกจ" เลือกแพ็กเกจราคาต่ำสุด แล้ว แนบสลิปทดสอบที่ "2. แนบสลิปการโอน" แล้วส่งสลิป · จดรหัสสลิปจาก "ประวัติการชำระเงิน" รอ 2–5 นาที แล้วเปิดระบบ Shopgenix (dev) ไปหน้ารายการออเดอร์ที่ Takra ส่งมา หาออเดอร์ที่เลขอ้างอิงลงท้ายด้วยรหัสสลิปที่จดไว้</li></ol></div>
+  <div class="grid">
+    <div class="sec"><h4>Expected Result</h4><ul><li>ฝั่ง Shopgenix มีออเดอร์ของ D2 เพียง 1 รายการ</li><li>ออเดอร์นั้นเป็นของสาย 1956850 (ลิงก์ที่กดล่าสุดก่อนสมัคร)</li></ul><div class="hint" style="margin-top:6px">ที่มา: TKRD-932 Detail "เก็บ mcode ใน cookie" · เคสนอกเอกสาร</div></div>
+    <div class="sec"><h4>Actual Result</h4><textarea class="actualbox" rows="4" placeholder="— บันทึกผลตอนทดสอบ —"></textarea></div>
+  </div>
+  <div class="sec"><h4>Status</h4><div class="statusrow">
+    <span class="opt pass" data-uid="tc-24405" data-st="pass">PASS</span>
+    <span class="opt fail" data-uid="tc-24405" data-st="fail">FAIL</span>
+    <span class="opt hold" data-uid="tc-24405" data-st="hold">HOLD</span>
+    <span class="opt block" data-uid="tc-24405" data-st="block">BLOCKED</span>
+    <span class="opt skip" data-uid="tc-24405" data-st="skip">SKIP</span>
+  </div></div>
+  <div class="sec jira-sec"><h4>🐞 Jira / Bug (ใส่ได้หลายลิงก์)</h4>
+    <div class="jira-list" data-uid="tc-24405"></div>
+    <div class="jira-add"><input type="text" class="jira-input" data-uid="tc-24405" placeholder="วางลิงก์ Jira หรือพิมพ์ TKH-123 แล้ว Enter"><button class="btn jira-btn" data-uid="tc-24405">+ เพิ่มลิงก์</button></div>
+  </div>
+
+</div></td></tr>
+
+<tr class="trow" data-feat="m-shopgenix-deep" data-level="e2e" data-prio="P1" data-kind="negative" data-ui="yes" onclick="tg(this)">
+  <td><span class="tog">▸</span></td><td class="cid">TC-SGX-A.6</td>
+  <td class="ctitle">กดลิงก์สายแล้วไปสมัครในอีกเบราว์เซอร์ด้วยหน้าสมัครที่คัดลอกมา → เป็นเพื่อนของ SG แต่ไม่ผูกสาย <span class="kd kd-neg">Negative</span></td>
+  <td class="lvl"><span class="lv lvl-e2e">E2E</span></td>
+  <td><span class="prio p1">P1</span></td>
+  <td class="status" data-uid="tc-24406"><span class="stb pending">รอเทส</span></td>
+  <td class="jira-cell" data-uid="tc-24406"></td>
+</tr>
+<tr class="detail"><td colspan="7"><div class="card">
+  <div class="h-title">กดลิงก์สายแล้วไปสมัครในอีกเบราว์เซอร์ด้วยหน้าสมัครที่คัดลอกมา → เป็นเพื่อนของ SG แต่ไม่ผูกสาย</div>
+  <div class="h-prio"><a class="epic-tag" href="https://kitdi.atlassian.net/browse/https://kitdi.atlassian.net/browse/TKRD-931" target="_blank" rel="noopener" onclick="event.stopPropagation()" title="Epic https://kitdi.atlassian.net/browse/TKRD-931 ใน Jira">🧩 Epic https://kitdi.atlassian.net/browse/TKRD-931</a> · Priority: <b>P1</b> · E2E · ประเภท: <b>Negative</b> <span class="hint">(ระบบต้องไม่ผูกสาย / ไม่แจ้ง Shopgenix)</span> · ขายผ่านพาร์ทเนอร์ Shopgenix ด้วยลิงก์ของแต่ละสาย (TKRD-931) · เคสละเอียด + หาบั๊ก</div>
+  <div class="sec"><div class="hint" style="padding:6px 8px;border-left:3px solid #d97706;background:rgba(217,119,6,.07)">📌 <b>หมายเหตุ:</b> เป็นข้อจำกัดของระบบ ไม่ใช่บั๊ก — เคสนี้มีไว้ยืนยันว่าทีมขายต้องรู้ · ถ้ามีออเดอร์ของ D3 ที่ Shopgenix ให้จดว่าเป็นสายไหน</div></div>
+  <div class="sec"><h4>Test Steps</h4><ol><li>เปิดหน้าต่างไม่ระบุตัวตนของ Chrome แล้วเข้าลิงก์สาย uat-radar.takra.ai/aff/4258039 รอถึงหน้าสมัคร แล้วคัดลอกที่อยู่เว็บของหน้าสมัคร (มี ?ref=K1D86PWQ)</li><li>เปิด Chrome หน้าต่างปกติ (หรือเบราว์เซอร์อื่น) วางที่อยู่ที่คัดลอกมา แล้วกรอก "ชื่อผู้ใช้" (ชื่อใหม่) "อีเมล" "รหัสผ่าน" "ยืนยันรหัสผ่าน" ให้ครบ แล้วกด "สมัครสมาชิก" ในชื่อ D3</li><li>เปิดเว็บ Takra Radar (UAT) ใน Chrome แล้วเข้าสู่ระบบด้วยบัญชี แอดมิน ไปที่ "ผู้ดูแลระบบ" › "ชวนเพื่อน" พิมพ์ K1D86PWQ ในช่อง "ค้นหาชื่อ อีเมล หรือรหัสแนะนำ" แล้วกดแถวของ SG เพื่อเปิดรายชื่อ "เพื่อนที่ถูกแนะนำโดย"</li><li>เปิดเว็บ Takra Radar (UAT) ใน Chrome แล้วเข้าสู่ระบบด้วยบัญชี D3 ไปที่เมนู "แพ็กเกจ" เลือกแพ็กเกจราคาต่ำสุด แล้ว แนบสลิปทดสอบที่ "2. แนบสลิปการโอน" แล้วส่งสลิป · จดรหัสสลิปจาก "ประวัติการชำระเงิน" รอ 2–5 นาที แล้วเปิดระบบ Shopgenix (dev) ไปหน้ารายการออเดอร์ที่ Takra ส่งมา หาออเดอร์ที่เลขอ้างอิงลงท้ายด้วยรหัสสลิปที่จดไว้</li></ol></div>
+  <div class="grid">
+    <div class="sec"><h4>Expected Result</h4><ul><li>หน้าสมัครในหน้าต่างใหม่ก็มีช่อง "รหัสชวนเพื่อนที่ติดมากับลิงก์" ใส่ K1D86PWQ ไว้แล้ว</li><li>รายชื่อเพื่อนของ SG มี D3</li><li>ฝั่ง Shopgenix ไม่มีออเดอร์ของ D3 (หน้าต่างใหม่ไม่รู้ว่ากดมาจากสายไหน)</li></ul><div class="hint" style="margin-top:6px">ที่มา: TKRD-932 Detail (ผูก mcode ต้องมี cookie ที่ลิงก์สายฝากไว้) · เคสนอกเอกสาร (ลูกค้ากดลิงก์ในแอป LINE แล้วไปเปิดใน Chrome)</div></div>
+    <div class="sec"><h4>Actual Result</h4><textarea class="actualbox" rows="4" placeholder="— บันทึกผลตอนทดสอบ —"></textarea></div>
+  </div>
+  <div class="sec"><h4>Status</h4><div class="statusrow">
+    <span class="opt pass" data-uid="tc-24406" data-st="pass">PASS</span>
+    <span class="opt fail" data-uid="tc-24406" data-st="fail">FAIL</span>
+    <span class="opt hold" data-uid="tc-24406" data-st="hold">HOLD</span>
+    <span class="opt block" data-uid="tc-24406" data-st="block">BLOCKED</span>
+    <span class="opt skip" data-uid="tc-24406" data-st="skip">SKIP</span>
+  </div></div>
+  <div class="sec jira-sec"><h4>🐞 Jira / Bug (ใส่ได้หลายลิงก์)</h4>
+    <div class="jira-list" data-uid="tc-24406"></div>
+    <div class="jira-add"><input type="text" class="jira-input" data-uid="tc-24406" placeholder="วางลิงก์ Jira หรือพิมพ์ TKH-123 แล้ว Enter"><button class="btn jira-btn" data-uid="tc-24406">+ เพิ่มลิงก์</button></div>
+  </div>
+
+</div></td></tr>
+
+<tr class="trow" data-feat="m-shopgenix-deep" data-level="e2e" data-prio="P2" data-kind="negative" data-ui="yes" onclick="tg(this)">
+  <td><span class="tog">▸</span></td><td class="cid">TC-SGX-A.7</td>
+  <td class="ctitle">สมัครบัญชีที่ 2 ในหน้าต่างเดิมโดยไม่กดลิงก์สายใหม่ → บัญชีที่ 2 ไม่ผูกสาย <span class="kd kd-neg">Negative</span></td>
+  <td class="lvl"><span class="lv lvl-e2e">E2E</span></td>
+  <td><span class="prio p2">P2</span></td>
+  <td class="status" data-uid="tc-24407"><span class="stb pending">รอเทส</span></td>
+  <td class="jira-cell" data-uid="tc-24407"></td>
+</tr>
+<tr class="detail"><td colspan="7"><div class="card">
+  <div class="h-title">สมัครบัญชีที่ 2 ในหน้าต่างเดิมโดยไม่กดลิงก์สายใหม่ → บัญชีที่ 2 ไม่ผูกสาย</div>
+  <div class="h-prio"><a class="epic-tag" href="https://kitdi.atlassian.net/browse/https://kitdi.atlassian.net/browse/TKRD-931" target="_blank" rel="noopener" onclick="event.stopPropagation()" title="Epic https://kitdi.atlassian.net/browse/TKRD-931 ใน Jira">🧩 Epic https://kitdi.atlassian.net/browse/TKRD-931</a> · Priority: <b>P2</b> · E2E · ประเภท: <b>Negative</b> <span class="hint">(ระบบต้องไม่ผูกสาย / ไม่แจ้ง Shopgenix)</span> · ขายผ่านพาร์ทเนอร์ Shopgenix ด้วยลิงก์ของแต่ละสาย (TKRD-931) · เคสละเอียด + หาบั๊ก</div>
+  <div class="sec"><div class="hint" style="padding:6px 8px;border-left:3px solid #d97706;background:rgba(217,119,6,.07)">📌 <b>หมายเหตุ:</b> ถ้า D5 ถูกผูกสาย 4819382 ด้วย = FAIL (ทีมขายเพิ่มยอดตัวเองได้ด้วยการสมัครซ้ำ) — ส่ง BA ตัดสิน</div></div>
+  <div class="sec"><h4>Test Steps</h4><ol><li>เปิดหน้าต่างไม่ระบุตัวตนของ Chrome แล้วเข้าลิงก์สาย uat-radar.takra.ai/aff/4819382 แล้วกรอก "ชื่อผู้ใช้" (ชื่อใหม่) "อีเมล" "รหัสผ่าน" "ยืนยันรหัสผ่าน" ให้ครบ แล้วกด "สมัครสมาชิก" ในชื่อ D4</li><li>ในหน้าต่างเดิม กดชื่อบัญชีมุมขวาบนแล้วกด "ออกจากระบบ" จากนั้นเข้า uat-radar.takra.ai/register?ref=K1D86PWQ แล้วกรอก "ชื่อผู้ใช้" (ชื่อใหม่) "อีเมล" "รหัสผ่าน" "ยืนยันรหัสผ่าน" ให้ครบ แล้วกด "สมัครสมาชิก" ในชื่อ D5</li><li>เปิดเว็บ Takra Radar (UAT) ใน Chrome แล้วเข้าสู่ระบบด้วยบัญชี D4 ไปที่เมนู "แพ็กเกจ" เลือกแพ็กเกจราคาต่ำสุด แล้ว แนบสลิปทดสอบที่ "2. แนบสลิปการโอน" แล้วส่งสลิป · จดรหัสสลิปจาก "ประวัติการชำระเงิน" รอ 2–5 นาที แล้วเปิดระบบ Shopgenix (dev) ไปหน้ารายการออเดอร์ที่ Takra ส่งมา หาออเดอร์ที่เลขอ้างอิงลงท้ายด้วยรหัสสลิปที่จดไว้ แล้วทำแบบเดียวกันด้วย D5</li></ol></div>
+  <div class="grid">
+    <div class="sec"><h4>Expected Result</h4><ul><li>ฝั่ง Shopgenix มีออเดอร์ของ D4 เป็นของสาย 4819382</li><li>ฝั่ง Shopgenix ไม่มีออเดอร์ของ D5 (ลิงก์สายผูกได้แค่บัญชีแรกที่สมัคร)</li></ul><div class="hint" style="margin-top:6px">ที่มา: TKRD-932 AC ข้อ 2 · เคสนอกเอกสาร (เครื่องเดียวกันสมัครหลายบัญชี)</div></div>
+    <div class="sec"><h4>Actual Result</h4><textarea class="actualbox" rows="4" placeholder="— บันทึกผลตอนทดสอบ —"></textarea></div>
+  </div>
+  <div class="sec"><h4>Status</h4><div class="statusrow">
+    <span class="opt pass" data-uid="tc-24407" data-st="pass">PASS</span>
+    <span class="opt fail" data-uid="tc-24407" data-st="fail">FAIL</span>
+    <span class="opt hold" data-uid="tc-24407" data-st="hold">HOLD</span>
+    <span class="opt block" data-uid="tc-24407" data-st="block">BLOCKED</span>
+    <span class="opt skip" data-uid="tc-24407" data-st="skip">SKIP</span>
+  </div></div>
+  <div class="sec jira-sec"><h4>🐞 Jira / Bug (ใส่ได้หลายลิงก์)</h4>
+    <div class="jira-list" data-uid="tc-24407"></div>
+    <div class="jira-add"><input type="text" class="jira-input" data-uid="tc-24407" placeholder="วางลิงก์ Jira หรือพิมพ์ TKH-123 แล้ว Enter"><button class="btn jira-btn" data-uid="tc-24407">+ เพิ่มลิงก์</button></div>
+  </div>
+
+</div></td></tr>
+
+<tr class="trow" data-feat="m-shopgenix-deep" data-level="e2e" data-prio="P2" data-kind="negative" data-ui="yes" onclick="tg(this)">
+  <td><span class="tog">▸</span></td><td class="cid">TC-SGX-A.8</td>
+  <td class="ctitle">กดลิงก์สายตอนล็อกอินอยู่ แล้วออกจากระบบไปสมัครบัญชีใหม่ทันที → บัญชีใหม่ไม่ผูกสาย <span class="kd kd-neg">Negative</span></td>
+  <td class="lvl"><span class="lv lvl-e2e">E2E</span></td>
+  <td><span class="prio p2">P2</span></td>
+  <td class="status" data-uid="tc-24408"><span class="stb pending">รอเทส</span></td>
+  <td class="jira-cell" data-uid="tc-24408"></td>
+</tr>
+<tr class="detail"><td colspan="7"><div class="card">
+  <div class="h-title">กดลิงก์สายตอนล็อกอินอยู่ แล้วออกจากระบบไปสมัครบัญชีใหม่ทันที → บัญชีใหม่ไม่ผูกสาย</div>
+  <div class="h-prio"><a class="epic-tag" href="https://kitdi.atlassian.net/browse/https://kitdi.atlassian.net/browse/TKRD-931" target="_blank" rel="noopener" onclick="event.stopPropagation()" title="Epic https://kitdi.atlassian.net/browse/TKRD-931 ใน Jira">🧩 Epic https://kitdi.atlassian.net/browse/TKRD-931</a> · Priority: <b>P2</b> · E2E · ประเภท: <b>Negative</b> <span class="hint">(ระบบต้องไม่ผูกสาย / ไม่แจ้ง Shopgenix)</span> · ขายผ่านพาร์ทเนอร์ Shopgenix ด้วยลิงก์ของแต่ละสาย (TKRD-931) · เคสละเอียด + หาบั๊ก</div>
+  <div class="sec"><div class="hint" style="padding:6px 8px;border-left:3px solid #d97706;background:rgba(217,119,6,.07)">📌 <b>หมายเหตุ:</b> ถ้า D6 ผูกสาย 4291745 = ส่ง BA ตัดสิน (เอกสารบอกแค่ว่าบัญชีที่ล็อกอินอยู่ไม่ผูก)</div></div>
+  <div class="sec"><h4>Test Steps</h4><ol><li>เปิดเว็บ Takra Radar (UAT) ใน Chrome แล้วเข้าสู่ระบบด้วยบัญชี แอดมิน แล้วในแท็บเดียวกันเข้าลิงก์สาย uat-radar.takra.ai/aff/4291745 (ถูกพากลับหน้าแรก)</li><li>กดชื่อบัญชีมุมขวาบนแล้วกด "ออกจากระบบ" จากนั้นเข้า uat-radar.takra.ai/register ตรงๆ กด "มีรหัสแนะนำ?" พิมพ์ K1D86PWQ ในช่อง "รหัสแนะนำจากเพื่อน" แล้วกรอก "ชื่อผู้ใช้" (ชื่อใหม่) "อีเมล" "รหัสผ่าน" "ยืนยันรหัสผ่าน" ให้ครบ แล้วกด "สมัครสมาชิก" ในชื่อ D6</li><li>เปิดเว็บ Takra Radar (UAT) ใน Chrome แล้วเข้าสู่ระบบด้วยบัญชี D6 ไปที่เมนู "แพ็กเกจ" เลือกแพ็กเกจราคาต่ำสุด แล้ว แนบสลิปทดสอบที่ "2. แนบสลิปการโอน" แล้วส่งสลิป · จดรหัสสลิปจาก "ประวัติการชำระเงิน" รอ 2–5 นาที แล้วเปิดระบบ Shopgenix (dev) ไปหน้ารายการออเดอร์ที่ Takra ส่งมา หาออเดอร์ที่เลขอ้างอิงลงท้ายด้วยรหัสสลิปที่จดไว้</li></ol></div>
+  <div class="grid">
+    <div class="sec"><h4>Expected Result</h4><ul><li>รายชื่อเพื่อนของ SG มี D6 (ดูได้ที่ "ผู้ดูแลระบบ" › "ชวนเพื่อน")</li><li>ฝั่ง Shopgenix ไม่มีออเดอร์ของ D6 (ตอนกดลิงก์สายยังล็อกอินอยู่ ระบบจึงไม่จำสาย)</li></ul><div class="hint" style="margin-top:6px">ที่มา: TKRD-932 Exceptional ข้อ 2 "login อยู่แล้วกดลิงก์ → ไม่ผูก mcode" · เคสนอกเอกสาร</div></div>
+    <div class="sec"><h4>Actual Result</h4><textarea class="actualbox" rows="4" placeholder="— บันทึกผลตอนทดสอบ —"></textarea></div>
+  </div>
+  <div class="sec"><h4>Status</h4><div class="statusrow">
+    <span class="opt pass" data-uid="tc-24408" data-st="pass">PASS</span>
+    <span class="opt fail" data-uid="tc-24408" data-st="fail">FAIL</span>
+    <span class="opt hold" data-uid="tc-24408" data-st="hold">HOLD</span>
+    <span class="opt block" data-uid="tc-24408" data-st="block">BLOCKED</span>
+    <span class="opt skip" data-uid="tc-24408" data-st="skip">SKIP</span>
+  </div></div>
+  <div class="sec jira-sec"><h4>🐞 Jira / Bug (ใส่ได้หลายลิงก์)</h4>
+    <div class="jira-list" data-uid="tc-24408"></div>
+    <div class="jira-add"><input type="text" class="jira-input" data-uid="tc-24408" placeholder="วางลิงก์ Jira หรือพิมพ์ TKH-123 แล้ว Enter"><button class="btn jira-btn" data-uid="tc-24408">+ เพิ่มลิงก์</button></div>
+  </div>
+
+</div></td></tr>
+
+<tr class="featrow" data-featkey="sgx-status"><td colspan="7">📁 B · แจ้ง Shopgenix ตามสถานะออเดอร์ + เพดาน 7 ใบ (TKRD-933) <span class="rp"> <span class="lv lvl-e2e">🔄 9</span></span> <span class="epic-owner-wrap">👤 <select class="feat-owner" data-featkey="sgx-status"><option value="">— ผู้รับผิดชอบ —</option><option>Wanlee T (Ice)</option><option>Kachain B (Moss)</option></select></span></td></tr>
+<tr class="trow" data-feat="m-shopgenix-deep" data-level="e2e" data-prio="P1" data-kind="exception" data-ui="yes" onclick="tg(this)">
+  <td><span class="tog">▸</span></td><td class="cid">TC-SGX-B.1</td>
+  <td class="ctitle">อนุมัติสลิปทันทีหลังลูกค้าส่ง → Shopgenix ได้ pending ก่อน แล้วค่อยเป็น approved <span class="kd kd-exc">Exception</span></td>
+  <td class="lvl"><span class="lv lvl-e2e">E2E</span></td>
+  <td><span class="prio p1">P1</span></td>
+  <td class="status" data-uid="tc-24409"><span class="stb pending">รอเทส</span></td>
+  <td class="jira-cell" data-uid="tc-24409"></td>
+</tr>
+<tr class="detail"><td colspan="7"><div class="card">
+  <div class="h-title">อนุมัติสลิปทันทีหลังลูกค้าส่ง → Shopgenix ได้ pending ก่อน แล้วค่อยเป็น approved</div>
+  <div class="h-prio"><a class="epic-tag" href="https://kitdi.atlassian.net/browse/https://kitdi.atlassian.net/browse/TKRD-931" target="_blank" rel="noopener" onclick="event.stopPropagation()" title="Epic https://kitdi.atlassian.net/browse/TKRD-931 ใน Jira">🧩 Epic https://kitdi.atlassian.net/browse/TKRD-931</a> · Priority: <b>P1</b> · E2E · ประเภท: <b>Exception</b> <span class="hint">(ปุ่มย้อนกลับ · สมัครไม่ผ่านแล้วลองใหม่ · เปลี่ยนเบราว์เซอร์ · ทำเร็วติดกัน)</span> · ขายผ่านพาร์ทเนอร์ Shopgenix ด้วยลิงก์ของแต่ละสาย (TKRD-931) · เคสละเอียด + หาบั๊ก</div>
+  <div class="sec"><div class="hint" style="padding:6px 8px;border-left:3px solid #d97706;background:rgba(217,119,6,.07)">📌 <b>หมายเหตุ:</b> ถ้าออเดอร์ค้างที่ pending เกินวันถัดไป 04:30 หรือมีออเดอร์ 2 รายการ = FAIL</div></div>
+  <div class="sec"><h4>Precondition</h4><ul><li>D1 ผูกสาย 4566264 แล้ว (A.4)</li></ul></div>
+  <div class="sec"><h4>Test Steps</h4><ol><li>เปิดเว็บ Takra Radar (UAT) ใน Chrome แล้วเข้าสู่ระบบด้วยบัญชี D1 ไปที่เมนู "แพ็กเกจ" เลือกแพ็กเกจราคาต่ำสุด แล้ว แนบสลิปทดสอบที่ "2. แนบสลิปการโอน" แล้วส่งสลิป · จดรหัสสลิปจาก "ประวัติการชำระเงิน"</li><li>ภายใน 30 วินาทีหลังส่งสลิป เปิดเว็บ Takra Radar (UAT) ใน Chrome แล้วเข้าสู่ระบบด้วยบัญชี แอดมิน ไปที่ "ผู้ดูแลระบบ" › "แจ้งชำระเงิน" พิมพ์ชื่อผู้ใช้ของ D1 ในช่องค้นหา แล้วกด "ตรวจสลิป" ที่สลิปล่าสุด แล้วกด "อนุมัติ · เปิดสิทธิ์ … วัน" แล้วกด "ยืนยันอนุมัติ"</li><li>รอ 10 นาที แล้วเปิดระบบ Shopgenix (dev) ไปหน้ารายการออเดอร์ที่ Takra ส่งมา หาออเดอร์ที่เลขอ้างอิงลงท้ายด้วยรหัสสลิปที่จดไว้ เปิดดูประวัติสถานะของออเดอร์ (ถ้ามี)</li></ol></div>
+  <div class="grid">
+    <div class="sec"><h4>Expected Result</h4><ul><li>ฝั่ง Shopgenix มีออเดอร์นี้ 1 รายการ ไม่ซ้ำ</li><li>สถานะล่าสุดเป็น approved</li><li>ถ้า Shopgenix แสดงประวัติสถานะ: pending มาก่อน approved</li></ul><div class="hint" style="margin-top:6px">ที่มา: TKRD-933 AC "ได้หลัง pending เสมอ" · TKRD-934 AC ข้อ 1</div></div>
+    <div class="sec"><h4>Actual Result</h4><textarea class="actualbox" rows="4" placeholder="— บันทึกผลตอนทดสอบ —"></textarea></div>
+  </div>
+  <div class="sec"><h4>Status</h4><div class="statusrow">
+    <span class="opt pass" data-uid="tc-24409" data-st="pass">PASS</span>
+    <span class="opt fail" data-uid="tc-24409" data-st="fail">FAIL</span>
+    <span class="opt hold" data-uid="tc-24409" data-st="hold">HOLD</span>
+    <span class="opt block" data-uid="tc-24409" data-st="block">BLOCKED</span>
+    <span class="opt skip" data-uid="tc-24409" data-st="skip">SKIP</span>
+  </div></div>
+  <div class="sec jira-sec"><h4>🐞 Jira / Bug (ใส่ได้หลายลิงก์)</h4>
+    <div class="jira-list" data-uid="tc-24409"></div>
+    <div class="jira-add"><input type="text" class="jira-input" data-uid="tc-24409" placeholder="วางลิงก์ Jira หรือพิมพ์ TKH-123 แล้ว Enter"><button class="btn jira-btn" data-uid="tc-24409">+ เพิ่มลิงก์</button></div>
+  </div>
+
+</div></td></tr>
+
+<tr class="trow" data-feat="m-shopgenix-deep" data-level="e2e" data-prio="P2" data-kind="exception" data-ui="yes" onclick="tg(this)">
+  <td><span class="tog">▸</span></td><td class="cid">TC-SGX-B.2</td>
+  <td class="ctitle">ไม่อนุมัติสลิปทันทีหลังลูกค้าส่ง → Shopgenix จบที่ rejected ไม่ค้าง pending <span class="kd kd-exc">Exception</span></td>
+  <td class="lvl"><span class="lv lvl-e2e">E2E</span></td>
+  <td><span class="prio p2">P2</span></td>
+  <td class="status" data-uid="tc-24410"><span class="stb pending">รอเทส</span></td>
+  <td class="jira-cell" data-uid="tc-24410"></td>
+</tr>
+<tr class="detail"><td colspan="7"><div class="card">
+  <div class="h-title">ไม่อนุมัติสลิปทันทีหลังลูกค้าส่ง → Shopgenix จบที่ rejected ไม่ค้าง pending</div>
+  <div class="h-prio"><a class="epic-tag" href="https://kitdi.atlassian.net/browse/https://kitdi.atlassian.net/browse/TKRD-931" target="_blank" rel="noopener" onclick="event.stopPropagation()" title="Epic https://kitdi.atlassian.net/browse/TKRD-931 ใน Jira">🧩 Epic https://kitdi.atlassian.net/browse/TKRD-931</a> · Priority: <b>P2</b> · E2E · ประเภท: <b>Exception</b> <span class="hint">(ปุ่มย้อนกลับ · สมัครไม่ผ่านแล้วลองใหม่ · เปลี่ยนเบราว์เซอร์ · ทำเร็วติดกัน)</span> · ขายผ่านพาร์ทเนอร์ Shopgenix ด้วยลิงก์ของแต่ละสาย (TKRD-931) · เคสละเอียด + หาบั๊ก</div>
+  <div class="sec"><h4>Precondition</h4><ul><li>D1 ผูกสาย 4566264 แล้ว (A.4)</li></ul></div>
+  <div class="sec"><h4>Test Steps</h4><ol><li>เปิดเว็บ Takra Radar (UAT) ใน Chrome แล้วเข้าสู่ระบบด้วยบัญชี D1 ไปที่เมนู "แพ็กเกจ" เลือกแพ็กเกจราคาต่ำสุด แล้ว แนบสลิปทดสอบที่ "2. แนบสลิปการโอน" แล้วส่งสลิป · จดรหัสสลิปจาก "ประวัติการชำระเงิน"</li><li>ภายใน 30 วินาทีหลังส่งสลิป เปิดเว็บ Takra Radar (UAT) ใน Chrome แล้วเข้าสู่ระบบด้วยบัญชี แอดมิน ไปที่ "ผู้ดูแลระบบ" › "แจ้งชำระเงิน" พิมพ์ชื่อผู้ใช้ของ D1 ในช่องค้นหา แล้วกด "ตรวจสลิป" ที่สลิปล่าสุด แล้วกด "ไม่อนุมัติ" เลือกเหตุผล แล้วกด "ไม่อนุมัติสลิปนี้" › "ยืนยันไม่อนุมัติ"</li><li>รอ 5 นาที แล้วเปิดระบบ Shopgenix (dev) ไปหน้ารายการออเดอร์ที่ Takra ส่งมา หาออเดอร์ที่เลขอ้างอิงลงท้ายด้วยรหัสสลิปที่จดไว้</li></ol></div>
+  <div class="grid">
+    <div class="sec"><h4>Expected Result</h4><ul><li>ฝั่ง Shopgenix มีออเดอร์นี้ 1 รายการ สถานะ rejected</li><li>หน้า "แจ้งชำระเงิน" ของ Radar ไม่มีป้าย "ค่าคอมต้องดูแล" ที่สลิปนี้</li></ul><div class="hint" style="margin-top:6px">ที่มา: TKRD-933 AC "แอดมินปฏิเสธสลิป → rejected · ได้หลัง pending เสมอ"</div></div>
+    <div class="sec"><h4>Actual Result</h4><textarea class="actualbox" rows="4" placeholder="— บันทึกผลตอนทดสอบ —"></textarea></div>
+  </div>
+  <div class="sec"><h4>Status</h4><div class="statusrow">
+    <span class="opt pass" data-uid="tc-24410" data-st="pass">PASS</span>
+    <span class="opt fail" data-uid="tc-24410" data-st="fail">FAIL</span>
+    <span class="opt hold" data-uid="tc-24410" data-st="hold">HOLD</span>
+    <span class="opt block" data-uid="tc-24410" data-st="block">BLOCKED</span>
+    <span class="opt skip" data-uid="tc-24410" data-st="skip">SKIP</span>
+  </div></div>
+  <div class="sec jira-sec"><h4>🐞 Jira / Bug (ใส่ได้หลายลิงก์)</h4>
+    <div class="jira-list" data-uid="tc-24410"></div>
+    <div class="jira-add"><input type="text" class="jira-input" data-uid="tc-24410" placeholder="วางลิงก์ Jira หรือพิมพ์ TKH-123 แล้ว Enter"><button class="btn jira-btn" data-uid="tc-24410">+ เพิ่มลิงก์</button></div>
+  </div>
+
+</div></td></tr>
+
+<tr class="trow" data-feat="m-shopgenix-deep" data-level="e2e" data-prio="P1" data-kind="negative" data-ui="yes" onclick="tg(this)">
+  <td><span class="tog">▸</span></td><td class="cid">TC-SGX-B.3</td>
+  <td class="ctitle">ยกเลิกการอนุมัติหลัง Shopgenix ขึ้น approved แล้ว (ยังไม่จ่ายค่าคอม) → เปลี่ยนเป็น cancelled <span class="kd kd-neg">Negative</span></td>
+  <td class="lvl"><span class="lv lvl-e2e">E2E</span></td>
+  <td><span class="prio p1">P1</span></td>
+  <td class="status" data-uid="tc-24411"><span class="stb pending">รอเทส</span></td>
+  <td class="jira-cell" data-uid="tc-24411"></td>
+</tr>
+<tr class="detail"><td colspan="7"><div class="card">
+  <div class="h-title">ยกเลิกการอนุมัติหลัง Shopgenix ขึ้น approved แล้ว (ยังไม่จ่ายค่าคอม) → เปลี่ยนเป็น cancelled</div>
+  <div class="h-prio"><a class="epic-tag" href="https://kitdi.atlassian.net/browse/https://kitdi.atlassian.net/browse/TKRD-931" target="_blank" rel="noopener" onclick="event.stopPropagation()" title="Epic https://kitdi.atlassian.net/browse/TKRD-931 ใน Jira">🧩 Epic https://kitdi.atlassian.net/browse/TKRD-931</a> · Priority: <b>P1</b> · E2E · ประเภท: <b>Negative</b> <span class="hint">(ระบบต้องไม่ผูกสาย / ไม่แจ้ง Shopgenix)</span> · ขายผ่านพาร์ทเนอร์ Shopgenix ด้วยลิงก์ของแต่ละสาย (TKRD-931) · เคสละเอียด + หาบั๊ก</div>
+  <div class="sec"><div class="hint" style="padding:6px 8px;border-left:3px solid #d97706;background:rgba(217,119,6,.07)">📌 <b>หมายเหตุ:</b> ชีต API TC-SGAPI-B.5 ยกเลิกตอน Shopgenix ยังเป็น pending — เคสนี้ยกเลิกหลังขึ้น approved แล้ว · ดูซ้ำวันถัดไปเพราะระบบเช็คค่าคอมเองตอน 04:30</div></div>
+  <div class="sec"><h4>Precondition</h4><ul><li>D2 ผูกสาย 1956850 แล้ว (A.5)</li></ul></div>
+  <div class="sec"><h4>Test Steps</h4><ol><li>เปิดเว็บ Takra Radar (UAT) ใน Chrome แล้วเข้าสู่ระบบด้วยบัญชี D2 ไปที่เมนู "แพ็กเกจ" เลือกแพ็กเกจราคาต่ำสุด แล้ว แนบสลิปทดสอบที่ "2. แนบสลิปการโอน" แล้วส่งสลิป · จดรหัสสลิปจาก "ประวัติการชำระเงิน" รอ 2–5 นาที แล้วเปิดระบบ Shopgenix (dev) ไปหน้ารายการออเดอร์ที่ Takra ส่งมา หาออเดอร์ที่เลขอ้างอิงลงท้ายด้วยรหัสสลิปที่จดไว้ แล้วให้แอดมินอนุมัติสลิปนี้</li><li>รอจนออเดอร์ที่ Shopgenix เป็น approved (ไม่เกินวันถัดไป 04:30) จดค่าคอม</li><li>เปิดเว็บ Takra Radar (UAT) ใน Chrome แล้วเข้าสู่ระบบด้วยบัญชี แอดมิน ไปที่ "ผู้ดูแลระบบ" › "แจ้งชำระเงิน" พิมพ์ชื่อผู้ใช้ของ D2 ในช่องค้นหา แล้วกด "ตรวจสลิป" ที่สลิปล่าสุด เปิดสลิปเดิมอีกครั้ง กด "ยกเลิกการอนุมัติ" ใส่ "เหตุผลที่ยกเลิก" แล้วกด "ยกเลิกการอนุมัติ"</li><li>รอ 10 นาที แล้วเปิดระบบ Shopgenix (dev) ไปหน้ารายการออเดอร์ที่ Takra ส่งมา หาออเดอร์ที่เลขอ้างอิงลงท้ายด้วยรหัสสลิปที่จดไว้</li></ol></div>
+  <div class="grid">
+    <div class="sec"><h4>Expected Result</h4><ul><li>ออเดอร์ที่ Shopgenix เปลี่ยนจาก approved เป็น cancelled</li><li>ไม่มีออเดอร์ใหม่ของรหัสสลิปนี้เพิ่ม</li><li>หลังจากนั้น 1 วัน ออเดอร์ยังเป็น cancelled ไม่กลับไปเป็น approved</li></ul><div class="hint" style="margin-top:6px">ที่มา: TKRD-933 AC ข้อ 3 · TKRD-934 Exceptional "reversed / canceled → ส่งต่อเป็นสถานะใหม่"</div></div>
+    <div class="sec"><h4>Actual Result</h4><textarea class="actualbox" rows="4" placeholder="— บันทึกผลตอนทดสอบ —"></textarea></div>
+  </div>
+  <div class="sec"><h4>Status</h4><div class="statusrow">
+    <span class="opt pass" data-uid="tc-24411" data-st="pass">PASS</span>
+    <span class="opt fail" data-uid="tc-24411" data-st="fail">FAIL</span>
+    <span class="opt hold" data-uid="tc-24411" data-st="hold">HOLD</span>
+    <span class="opt block" data-uid="tc-24411" data-st="block">BLOCKED</span>
+    <span class="opt skip" data-uid="tc-24411" data-st="skip">SKIP</span>
+  </div></div>
+  <div class="sec jira-sec"><h4>🐞 Jira / Bug (ใส่ได้หลายลิงก์)</h4>
+    <div class="jira-list" data-uid="tc-24411"></div>
+    <div class="jira-add"><input type="text" class="jira-input" data-uid="tc-24411" placeholder="วางลิงก์ Jira หรือพิมพ์ TKH-123 แล้ว Enter"><button class="btn jira-btn" data-uid="tc-24411">+ เพิ่มลิงก์</button></div>
+  </div>
+
+</div></td></tr>
+
+<tr class="trow" data-feat="m-shopgenix-deep" data-level="e2e" data-prio="P2" data-kind="negative" data-ui="yes" onclick="tg(this)">
+  <td><span class="tog">▸</span></td><td class="cid">TC-SGX-B.4</td>
+  <td class="ctitle">สลิปที่ยกเลิกการอนุมัติแล้ว → ไม่มีปุ่มอนุมัติอีก และ Shopgenix ไม่ได้สถานะใหม่ <span class="kd kd-neg">Negative</span></td>
+  <td class="lvl"><span class="lv lvl-e2e">E2E</span></td>
+  <td><span class="prio p2">P2</span></td>
+  <td class="status" data-uid="tc-24412"><span class="stb pending">รอเทส</span></td>
+  <td class="jira-cell" data-uid="tc-24412"></td>
+</tr>
+<tr class="detail"><td colspan="7"><div class="card">
+  <div class="h-title">สลิปที่ยกเลิกการอนุมัติแล้ว → ไม่มีปุ่มอนุมัติอีก และ Shopgenix ไม่ได้สถานะใหม่</div>
+  <div class="h-prio"><a class="epic-tag" href="https://kitdi.atlassian.net/browse/https://kitdi.atlassian.net/browse/TKRD-931" target="_blank" rel="noopener" onclick="event.stopPropagation()" title="Epic https://kitdi.atlassian.net/browse/TKRD-931 ใน Jira">🧩 Epic https://kitdi.atlassian.net/browse/TKRD-931</a> · Priority: <b>P2</b> · E2E · ประเภท: <b>Negative</b> <span class="hint">(ระบบต้องไม่ผูกสาย / ไม่แจ้ง Shopgenix)</span> · ขายผ่านพาร์ทเนอร์ Shopgenix ด้วยลิงก์ของแต่ละสาย (TKRD-931) · เคสละเอียด + หาบั๊ก</div>
+  <div class="sec"><h4>Precondition</h4><ul><li>ทำ B.3 แล้ว</li></ul></div>
+  <div class="sec"><h4>Test Steps</h4><ol><li>เปิดเว็บ Takra Radar (UAT) ใน Chrome แล้วเข้าสู่ระบบด้วยบัญชี แอดมิน ไปที่ "ผู้ดูแลระบบ" › "แจ้งชำระเงิน" พิมพ์ชื่อผู้ใช้ของ D2 ในช่องค้นหา แล้วกด "ตรวจสลิป" ที่สลิปล่าสุด เปิดสลิปที่ยกเลิกการอนุมัติจาก B.3</li><li>ดูปุ่มในหน้าต่างสลิป</li><li>รอ 10 นาที แล้วเปิดระบบ Shopgenix (dev) ไปหน้ารายการออเดอร์ที่ Takra ส่งมา หาออเดอร์ที่เลขอ้างอิงลงท้ายด้วยรหัสสลิปที่จดไว้</li></ol></div>
+  <div class="grid">
+    <div class="sec"><h4>Expected Result</h4><ul><li>หน้าต่างสลิปไม่มีปุ่ม "อนุมัติ · เปิดสิทธิ์ … วัน" หรือ "ไม่อนุมัติ"</li><li>ออเดอร์ที่ Shopgenix ยังเป็น cancelled</li></ul><div class="hint" style="margin-top:6px">ที่มา: TKRD-933 Notes "reversed มาจาก approved เท่านั้น" · เคสนอกเอกสาร</div></div>
+    <div class="sec"><h4>Actual Result</h4><textarea class="actualbox" rows="4" placeholder="— บันทึกผลตอนทดสอบ —"></textarea></div>
+  </div>
+  <div class="sec"><h4>Status</h4><div class="statusrow">
+    <span class="opt pass" data-uid="tc-24412" data-st="pass">PASS</span>
+    <span class="opt fail" data-uid="tc-24412" data-st="fail">FAIL</span>
+    <span class="opt hold" data-uid="tc-24412" data-st="hold">HOLD</span>
+    <span class="opt block" data-uid="tc-24412" data-st="block">BLOCKED</span>
+    <span class="opt skip" data-uid="tc-24412" data-st="skip">SKIP</span>
+  </div></div>
+  <div class="sec jira-sec"><h4>🐞 Jira / Bug (ใส่ได้หลายลิงก์)</h4>
+    <div class="jira-list" data-uid="tc-24412"></div>
+    <div class="jira-add"><input type="text" class="jira-input" data-uid="tc-24412" placeholder="วางลิงก์ Jira หรือพิมพ์ TKH-123 แล้ว Enter"><button class="btn jira-btn" data-uid="tc-24412">+ เพิ่มลิงก์</button></div>
+  </div>
+
+</div></td></tr>
+
+<tr class="trow" data-feat="m-shopgenix-deep" data-level="e2e" data-prio="P1" data-kind="boundary" data-ui="yes" onclick="tg(this)">
+  <td><span class="tog">▸</span></td><td class="cid">TC-SGX-B.5</td>
+  <td class="ctitle">ส่งสลิปครบ 8 ใบติดกันก่อนแอดมินตรวจ → ใบที่ 8 ไม่ถูกแจ้ง Shopgenix <span class="kd kd-bnd">Boundary</span></td>
+  <td class="lvl"><span class="lv lvl-e2e">E2E</span></td>
+  <td><span class="prio p1">P1</span></td>
+  <td class="status" data-uid="tc-24413"><span class="stb pending">รอเทส</span></td>
+  <td class="jira-cell" data-uid="tc-24413"></td>
+</tr>
+<tr class="detail"><td colspan="7"><div class="card">
+  <div class="h-title">ส่งสลิปครบ 8 ใบติดกันก่อนแอดมินตรวจ → ใบที่ 8 ไม่ถูกแจ้ง Shopgenix</div>
+  <div class="h-prio"><a class="epic-tag" href="https://kitdi.atlassian.net/browse/https://kitdi.atlassian.net/browse/TKRD-931" target="_blank" rel="noopener" onclick="event.stopPropagation()" title="Epic https://kitdi.atlassian.net/browse/TKRD-931 ใน Jira">🧩 Epic https://kitdi.atlassian.net/browse/TKRD-931</a> · Priority: <b>P1</b> · E2E · ประเภท: <b>Boundary</b> <span class="hint">(ก่อนขอบ · ตรงขอบ · เกินขอบ)</span> · ขายผ่านพาร์ทเนอร์ Shopgenix ด้วยลิงก์ของแต่ละสาย (TKRD-931) · เคสละเอียด + หาบั๊ก</div>
+  <div class="sec"><div class="hint" style="padding:6px 8px;border-left:3px solid #d97706;background:rgba(217,119,6,.07)">📌 <b>หมายเหตุ:</b> ชีต API TC-SGAPI-B.8–B.9 อนุมัติทีละใบ — เคสนี้ส่งรวดเดียว · ใช้ D7 ต่อใน B.6</div></div>
+  <div class="sec"><h4>Test Steps</h4><ol><li>เปิดหน้าต่างไม่ระบุตัวตนของ Chrome แล้วเข้าลิงก์สาย uat-radar.takra.ai/aff/5768639 แล้วกรอก "ชื่อผู้ใช้" (ชื่อใหม่) "อีเมล" "รหัสผ่าน" "ยืนยันรหัสผ่าน" ให้ครบ แล้วกด "สมัครสมาชิก" ในชื่อ D7</li><li>เปิดเว็บ Takra Radar (UAT) ใน Chrome แล้วเข้าสู่ระบบด้วยบัญชี D7 ไปที่เมนู "แพ็กเกจ" เลือกแพ็กเกจราคาต่ำสุด แล้ว แนบสลิปทดสอบที่ "2. แนบสลิปการโอน" แล้วส่งสลิป · จดรหัสสลิปจาก "ประวัติการชำระเงิน" ทำซ้ำจนครบ 8 ใบ (ยังไม่ต้องให้แอดมินตรวจ) จดรหัสสลิปทุกใบตามลำดับ</li><li>รอ 5 นาที แล้วเปิดระบบ Shopgenix (dev) ไปหน้ารายการออเดอร์ที่ Takra ส่งมา ดูออเดอร์ทั้งหมดของสาย 5768639</li></ol></div>
+  <div class="grid">
+    <div class="sec"><h4>Expected Result</h4><ul><li>ฝั่ง Shopgenix สาย 5768639 มี 7 ออเดอร์ สถานะ pending ทั้งหมด</li><li>ไม่มีออเดอร์ของรหัสสลิปใบที่ 8</li></ul><div class="hint" style="margin-top:6px">ที่มา: TKRD-933 Included "นับเฉพาะสลิปยอด &gt; 0 ที่ส่งสลิปแล้วหรืออนุมัติแล้ว" · AC ข้อ 5</div></div>
+    <div class="sec"><h4>Actual Result</h4><textarea class="actualbox" rows="4" placeholder="— บันทึกผลตอนทดสอบ —"></textarea></div>
+  </div>
+  <div class="sec"><h4>Status</h4><div class="statusrow">
+    <span class="opt pass" data-uid="tc-24413" data-st="pass">PASS</span>
+    <span class="opt fail" data-uid="tc-24413" data-st="fail">FAIL</span>
+    <span class="opt hold" data-uid="tc-24413" data-st="hold">HOLD</span>
+    <span class="opt block" data-uid="tc-24413" data-st="block">BLOCKED</span>
+    <span class="opt skip" data-uid="tc-24413" data-st="skip">SKIP</span>
+  </div></div>
+  <div class="sec jira-sec"><h4>🐞 Jira / Bug (ใส่ได้หลายลิงก์)</h4>
+    <div class="jira-list" data-uid="tc-24413"></div>
+    <div class="jira-add"><input type="text" class="jira-input" data-uid="tc-24413" placeholder="วางลิงก์ Jira หรือพิมพ์ TKH-123 แล้ว Enter"><button class="btn jira-btn" data-uid="tc-24413">+ เพิ่มลิงก์</button></div>
+  </div>
+
+</div></td></tr>
+
+<tr class="trow" data-feat="m-shopgenix-deep" data-level="e2e" data-prio="P1" data-kind="boundary" data-ui="yes" onclick="tg(this)">
+  <td><span class="tog">▸</span></td><td class="cid">TC-SGX-B.6</td>
+  <td class="ctitle">ไม่อนุมัติ 1 ใบใน 7 ใบแรกหลังใบที่ 8 ถูกตัดสินแล้ว → ลูกค้าควรยังได้สิทธิ์ครบ 7 ใบ <span class="kd kd-bnd">Boundary</span></td>
+  <td class="lvl"><span class="lv lvl-e2e">E2E</span></td>
+  <td><span class="prio p1">P1</span></td>
+  <td class="status" data-uid="tc-24414"><span class="stb pending">รอเทส</span></td>
+  <td class="jira-cell" data-uid="tc-24414"></td>
+</tr>
+<tr class="detail"><td colspan="7"><div class="card">
+  <div class="h-title">ไม่อนุมัติ 1 ใบใน 7 ใบแรกหลังใบที่ 8 ถูกตัดสินแล้ว → ลูกค้าควรยังได้สิทธิ์ครบ 7 ใบ</div>
+  <div class="h-prio"><a class="epic-tag" href="https://kitdi.atlassian.net/browse/https://kitdi.atlassian.net/browse/TKRD-931" target="_blank" rel="noopener" onclick="event.stopPropagation()" title="Epic https://kitdi.atlassian.net/browse/TKRD-931 ใน Jira">🧩 Epic https://kitdi.atlassian.net/browse/TKRD-931</a> · Priority: <b>P1</b> · E2E · ประเภท: <b>Boundary</b> <span class="hint">(ก่อนขอบ · ตรงขอบ · เกินขอบ)</span> · ขายผ่านพาร์ทเนอร์ Shopgenix ด้วยลิงก์ของแต่ละสาย (TKRD-931) · เคสละเอียด + หาบั๊ก</div>
+  <div class="sec"><div class="hint" style="padding:6px 8px;border-left:3px solid #d97706;background:rgba(217,119,6,.07)">📌 <b>หมายเหตุ:</b> ระบบตัดสินสิทธิ์ตอนลูกค้าส่งสลิป และนับใบที่ยังรอตรวจด้วย ถ้าทั้งใบที่ 8 และ 9 ไม่ถึง Shopgenix (สาย 5768639 ได้แค่ 6 ใบที่อนุมัติ) = FAIL ส่ง BA ตัดสิน</div></div>
+  <div class="sec"><h4>Precondition</h4><ul><li>ทำ B.5 แล้ว (D7 มี 8 ใบรอตรวจ)</li></ul></div>
+  <div class="sec"><h4>Test Steps</h4><ol><li>เปิดเว็บ Takra Radar (UAT) ใน Chrome แล้วเข้าสู่ระบบด้วยบัญชี แอดมิน ไปที่ "ผู้ดูแลระบบ" › "แจ้งชำระเงิน" พิมพ์ชื่อผู้ใช้ของ D7 ในช่องค้นหา แล้วกด "ตรวจสลิป" ที่สลิปล่าสุด ไม่อนุมัติใบที่ 1 (กด "ไม่อนุมัติ" เลือกเหตุผล แล้วกด "ไม่อนุมัติสลิปนี้" › "ยืนยันไม่อนุมัติ") แล้วอนุมัติใบที่ 2–8 ทีละใบ</li><li>เปิดเว็บ Takra Radar (UAT) ใน Chrome แล้วเข้าสู่ระบบด้วยบัญชี D7 ไปที่เมนู "แพ็กเกจ" เลือกแพ็กเกจราคาต่ำสุด แล้ว แนบสลิปทดสอบที่ "2. แนบสลิปการโอน" แล้วส่งสลิป · จดรหัสสลิปจาก "ประวัติการชำระเงิน" (ใบที่ 9)</li><li>รอ 5 นาที แล้วเปิดระบบ Shopgenix (dev) ไปหน้ารายการออเดอร์ที่ Takra ส่งมา ดูออเดอร์ทั้งหมดของสาย 5768639</li><li>เปิดเว็บ Takra Radar (UAT) ใน Chrome แล้วเข้าสู่ระบบด้วยบัญชี แอดมิน ไปที่ "ผู้ดูแลระบบ" › "แจ้งชำระเงิน" พิมพ์ชื่อผู้ใช้ของ D7 ในช่องค้นหา แล้วกด "ตรวจสลิป" ที่สลิปล่าสุด เปิดใบที่ 8 และใบที่ 9 ดูส่วน "ค่าคอมชวนเพื่อน" ที่ "ยอดขาย"</li></ol></div>
+  <div class="grid">
+    <div class="sec"><h4>Expected Result</h4><ul><li>ฝั่ง Shopgenix: ใบที่ 1 เป็น rejected · ใบที่ 2–7 ไปถึง Shopgenix ครบ</li><li>ลูกค้าได้สิทธิ์ครบ 7 ใบที่ไม่ถูกปฏิเสธ: ใบที่ 8 หรือใบที่ 9 อย่างใดอย่างหนึ่งต้องไปถึง Shopgenix</li><li>ใบที่ไม่ไปถึง Shopgenix ขึ้น "ส่งแล้ว ไม่มีผู้ชวน — เกินสิทธิ์ค่าคอมของสาย Shopgenix (7 คำสั่งซื้อ)"</li></ul><div class="hint" style="margin-top:6px">ที่มา: TKRD-933 Included "ออเดอร์แรก + ต่ออายุอีก 6 รอบ · ไม่นับที่ถูกปฏิเสธ" · เคสนอกเอกสาร</div></div>
+    <div class="sec"><h4>Actual Result</h4><textarea class="actualbox" rows="4" placeholder="— บันทึกผลตอนทดสอบ —"></textarea></div>
+  </div>
+  <div class="sec"><h4>Status</h4><div class="statusrow">
+    <span class="opt pass" data-uid="tc-24414" data-st="pass">PASS</span>
+    <span class="opt fail" data-uid="tc-24414" data-st="fail">FAIL</span>
+    <span class="opt hold" data-uid="tc-24414" data-st="hold">HOLD</span>
+    <span class="opt block" data-uid="tc-24414" data-st="block">BLOCKED</span>
+    <span class="opt skip" data-uid="tc-24414" data-st="skip">SKIP</span>
+  </div></div>
+  <div class="sec jira-sec"><h4>🐞 Jira / Bug (ใส่ได้หลายลิงก์)</h4>
+    <div class="jira-list" data-uid="tc-24414"></div>
+    <div class="jira-add"><input type="text" class="jira-input" data-uid="tc-24414" placeholder="วางลิงก์ Jira หรือพิมพ์ TKH-123 แล้ว Enter"><button class="btn jira-btn" data-uid="tc-24414">+ เพิ่มลิงก์</button></div>
+  </div>
+
+</div></td></tr>
+
+<tr class="trow" data-feat="m-shopgenix-deep" data-level="e2e" data-prio="P1" data-kind="data" data-ui="yes" onclick="tg(this)">
+  <td><span class="tog">▸</span></td><td class="cid">TC-SGX-B.7</td>
+  <td class="ctitle">ข้อมูลในออเดอร์ฝั่ง Shopgenix → ชื่อแพ็กเกจและราคาตรงกับที่ลูกค้าเห็นบน Radar <span class="kd kd-data">Data</span></td>
+  <td class="lvl"><span class="lv lvl-e2e">E2E</span></td>
+  <td><span class="prio p1">P1</span></td>
+  <td class="status" data-uid="tc-24415"><span class="stb pending">รอเทส</span></td>
+  <td class="jira-cell" data-uid="tc-24415"></td>
+</tr>
+<tr class="detail"><td colspan="7"><div class="card">
+  <div class="h-title">ข้อมูลในออเดอร์ฝั่ง Shopgenix → ชื่อแพ็กเกจและราคาตรงกับที่ลูกค้าเห็นบน Radar</div>
+  <div class="h-prio"><a class="epic-tag" href="https://kitdi.atlassian.net/browse/https://kitdi.atlassian.net/browse/TKRD-931" target="_blank" rel="noopener" onclick="event.stopPropagation()" title="Epic https://kitdi.atlassian.net/browse/TKRD-931 ใน Jira">🧩 Epic https://kitdi.atlassian.net/browse/TKRD-931</a> · Priority: <b>P1</b> · E2E · ประเภท: <b>Data</b> <span class="hint">(ตัวเลขและข้อมูลที่ส่งไปต้องตรงกัน)</span> · ขายผ่านพาร์ทเนอร์ Shopgenix ด้วยลิงก์ของแต่ละสาย (TKRD-931) · เคสละเอียด + หาบั๊ก</div>
+  <div class="sec"><div class="hint" style="padding:6px 8px;border-left:3px solid #d97706;background:rgba(217,119,6,.07)">📌 <b>หมายเหตุ:</b> ถ้าชื่อแพ็กเกจที่ Shopgenix เป็นคำย่อภาษาอังกฤษที่ไม่ตรงกับชื่อบนหน้า "แพ็กเกจ" ให้ถ่ายจอส่ง BA ตัดสิน</div></div>
+  <div class="sec"><h4>Precondition</h4><ul><li>D4 ผูกสาย 4819382 แล้ว (A.7)</li></ul></div>
+  <div class="sec"><h4>Test Steps</h4><ol><li>เปิดเว็บ Takra Radar (UAT) ใน Chrome แล้วเข้าสู่ระบบด้วยบัญชี D4 ไปที่เมนู "แพ็กเกจ" จดชื่อแพ็กเกจและราคาของแพ็กเกจที่ไม่ใช่ราคาต่ำสุด แล้วเลือกแพ็กเกจนั้น แนบสลิปทดสอบแล้วส่งสลิป · จดรหัสสลิป</li><li>รอ 2–5 นาที แล้วเปิดระบบ Shopgenix (dev) ไปหน้ารายการออเดอร์ที่ Takra ส่งมา หาออเดอร์ที่เลขอ้างอิงลงท้ายด้วยรหัสสลิปที่จดไว้ เปิดดูรายละเอียดออเดอร์</li></ol></div>
+  <div class="grid">
+    <div class="sec"><h4>Expected Result</h4><ul><li>ราคาของออเดอร์ตรงกับราคาที่จดไว้ทุกหลัก (เช่น 490.00)</li><li>ชื่อแพ็กเกจในออเดอร์อ่านแล้วรู้ว่าเป็นแพ็กเกจเดียวกับที่ลูกค้าซื้อ (จดคำที่เห็นจริงไว้)</li><li>ไม่มีชื่อผู้ใช้ อีเมล หรือเบอร์ของ D4 ในรายละเอียดออเดอร์</li></ul><div class="hint" style="margin-top:6px">ที่มา: TKRD-933 Included "order_info = ชื่อแพ็กเกจ ไม่มีข้อมูลลูกค้า"</div></div>
+    <div class="sec"><h4>Actual Result</h4><textarea class="actualbox" rows="4" placeholder="— บันทึกผลตอนทดสอบ —"></textarea></div>
+  </div>
+  <div class="sec"><h4>Status</h4><div class="statusrow">
+    <span class="opt pass" data-uid="tc-24415" data-st="pass">PASS</span>
+    <span class="opt fail" data-uid="tc-24415" data-st="fail">FAIL</span>
+    <span class="opt hold" data-uid="tc-24415" data-st="hold">HOLD</span>
+    <span class="opt block" data-uid="tc-24415" data-st="block">BLOCKED</span>
+    <span class="opt skip" data-uid="tc-24415" data-st="skip">SKIP</span>
+  </div></div>
+  <div class="sec jira-sec"><h4>🐞 Jira / Bug (ใส่ได้หลายลิงก์)</h4>
+    <div class="jira-list" data-uid="tc-24415"></div>
+    <div class="jira-add"><input type="text" class="jira-input" data-uid="tc-24415" placeholder="วางลิงก์ Jira หรือพิมพ์ TKH-123 แล้ว Enter"><button class="btn jira-btn" data-uid="tc-24415">+ เพิ่มลิงก์</button></div>
+  </div>
+
+</div></td></tr>
+
+<tr class="trow" data-feat="m-shopgenix-deep" data-level="e2e" data-prio="P2" data-kind="negative" data-ui="yes" onclick="tg(this)">
+  <td><span class="tog">▸</span></td><td class="cid">TC-SGX-B.8</td>
+  <td class="ctitle">ลูกค้าของสายที่ Shopgenix ไม่มี (0000001) ส่งสลิป → Radar ทำงานปกติ ไม่มีป้ายเตือน <span class="kd kd-neg">Negative</span></td>
+  <td class="lvl"><span class="lv lvl-e2e">E2E</span></td>
+  <td><span class="prio p2">P2</span></td>
+  <td class="status" data-uid="tc-24416"><span class="stb pending">รอเทส</span></td>
+  <td class="jira-cell" data-uid="tc-24416"></td>
+</tr>
+<tr class="detail"><td colspan="7"><div class="card">
+  <div class="h-title">ลูกค้าของสายที่ Shopgenix ไม่มี (0000001) ส่งสลิป → Radar ทำงานปกติ ไม่มีป้ายเตือน</div>
+  <div class="h-prio"><a class="epic-tag" href="https://kitdi.atlassian.net/browse/https://kitdi.atlassian.net/browse/TKRD-931" target="_blank" rel="noopener" onclick="event.stopPropagation()" title="Epic https://kitdi.atlassian.net/browse/TKRD-931 ใน Jira">🧩 Epic https://kitdi.atlassian.net/browse/TKRD-931</a> · Priority: <b>P2</b> · E2E · ประเภท: <b>Negative</b> <span class="hint">(ระบบต้องไม่ผูกสาย / ไม่แจ้ง Shopgenix)</span> · ขายผ่านพาร์ทเนอร์ Shopgenix ด้วยลิงก์ของแต่ละสาย (TKRD-931) · เคสละเอียด + หาบั๊ก</div>
+  <div class="sec"><h4>Precondition</h4><ul><li>ทำ A.2 แล้ว (ลิงก์ 0000001 ไปหน้าสมัครพร้อมรหัส)</li></ul></div>
+  <div class="sec"><h4>Test Steps</h4><ol><li>เปิดหน้าต่างไม่ระบุตัวตนของ Chrome แล้วเข้าลิงก์สาย uat-radar.takra.ai/aff/0000001 แล้วกรอก "ชื่อผู้ใช้" (ชื่อใหม่) "อีเมล" "รหัสผ่าน" "ยืนยันรหัสผ่าน" ให้ครบ แล้วกด "สมัครสมาชิก" ในชื่อ D8</li><li>เปิดเว็บ Takra Radar (UAT) ใน Chrome แล้วเข้าสู่ระบบด้วยบัญชี D8 ไปที่เมนู "แพ็กเกจ" เลือกแพ็กเกจราคาต่ำสุด แล้ว แนบสลิปทดสอบที่ "2. แนบสลิปการโอน" แล้วส่งสลิป · จดรหัสสลิปจาก "ประวัติการชำระเงิน"</li><li>เปิดเว็บ Takra Radar (UAT) ใน Chrome แล้วเข้าสู่ระบบด้วยบัญชี แอดมิน ไปที่ "ผู้ดูแลระบบ" › "แจ้งชำระเงิน" พิมพ์ชื่อผู้ใช้ของ D8 ในช่องค้นหา แล้วกด "ตรวจสลิป" ที่สลิปล่าสุด ดูป้ายในแถวของสลิปนี้ แล้วกด "อนุมัติ · เปิดสิทธิ์ … วัน" แล้วกด "ยืนยันอนุมัติ"</li><li>รอ 5 นาที แล้วเปิดระบบ Shopgenix (dev) ไปหน้ารายการออเดอร์ที่ Takra ส่งมา ค้นด้วยรหัสสลิปของ D8</li></ol></div>
+  <div class="grid">
+    <div class="sec"><h4>Expected Result</h4><ul><li>ส่งสลิปและอนุมัติได้ตามปกติ ขึ้น "อนุมัติสำเร็จ"</li><li>แถวของสลิปนี้ในหน้า "แจ้งชำระเงิน" ไม่มีป้าย "ค่าคอมต้องดูแล"</li><li>ฝั่ง Shopgenix: ไม่มีออเดอร์ หรือมีออเดอร์ที่ขึ้นว่าหาเจ้าของสายไม่เจอ (จดสิ่งที่เห็นจริง)</li></ul><div class="hint" style="margin-top:6px">ที่มา: TKRD-933 Exceptional "missing_member → ถือว่าส่งแล้ว"</div></div>
+    <div class="sec"><h4>Actual Result</h4><textarea class="actualbox" rows="4" placeholder="— บันทึกผลตอนทดสอบ —"></textarea></div>
+  </div>
+  <div class="sec"><h4>Status</h4><div class="statusrow">
+    <span class="opt pass" data-uid="tc-24416" data-st="pass">PASS</span>
+    <span class="opt fail" data-uid="tc-24416" data-st="fail">FAIL</span>
+    <span class="opt hold" data-uid="tc-24416" data-st="hold">HOLD</span>
+    <span class="opt block" data-uid="tc-24416" data-st="block">BLOCKED</span>
+    <span class="opt skip" data-uid="tc-24416" data-st="skip">SKIP</span>
+  </div></div>
+  <div class="sec jira-sec"><h4>🐞 Jira / Bug (ใส่ได้หลายลิงก์)</h4>
+    <div class="jira-list" data-uid="tc-24416"></div>
+    <div class="jira-add"><input type="text" class="jira-input" data-uid="tc-24416" placeholder="วางลิงก์ Jira หรือพิมพ์ TKH-123 แล้ว Enter"><button class="btn jira-btn" data-uid="tc-24416">+ เพิ่มลิงก์</button></div>
+  </div>
+
+</div></td></tr>
+
+<tr class="trow" data-feat="m-shopgenix-deep" data-level="e2e" data-prio="P2" data-kind="negative" data-ui="yes" onclick="tg(this)">
+  <td><span class="tog">▸</span></td><td class="cid">TC-SGX-B.9</td>
+  <td class="ctitle">ลูกค้าของสายได้แพ็กเกจจากรหัสโปรโมชันโดยไม่จ่ายเงิน → Shopgenix ไม่มีออเดอร์ <span class="kd kd-neg">Negative</span></td>
+  <td class="lvl"><span class="lv lvl-e2e">E2E</span></td>
+  <td><span class="prio p2">P2</span></td>
+  <td class="status" data-uid="tc-24417"><span class="stb pending">รอเทส</span></td>
+  <td class="jira-cell" data-uid="tc-24417"></td>
+</tr>
+<tr class="detail"><td colspan="7"><div class="card">
+  <div class="h-title">ลูกค้าของสายได้แพ็กเกจจากรหัสโปรโมชันโดยไม่จ่ายเงิน → Shopgenix ไม่มีออเดอร์</div>
+  <div class="h-prio"><a class="epic-tag" href="https://kitdi.atlassian.net/browse/https://kitdi.atlassian.net/browse/TKRD-931" target="_blank" rel="noopener" onclick="event.stopPropagation()" title="Epic https://kitdi.atlassian.net/browse/TKRD-931 ใน Jira">🧩 Epic https://kitdi.atlassian.net/browse/TKRD-931</a> · Priority: <b>P2</b> · E2E · ประเภท: <b>Negative</b> <span class="hint">(ระบบต้องไม่ผูกสาย / ไม่แจ้ง Shopgenix)</span> · ขายผ่านพาร์ทเนอร์ Shopgenix ด้วยลิงก์ของแต่ละสาย (TKRD-931) · เคสละเอียด + หาบั๊ก</div>
+  <div class="sec"><div class="hint" style="padding:6px 8px;border-left:3px solid #d97706;background:rgba(217,119,6,.07)">📌 <b>หมายเหตุ:</b> กด "หยุดใช้งาน" รหัสที่สร้างเมื่อเทสเสร็จ</div></div>
+  <div class="sec"><h4>Precondition</h4><ul><li>D8 ผูกสายแล้ว (B.8)</li></ul></div>
+  <div class="sec"><h4>Test Steps</h4><ol><li>เปิดเว็บ Takra Radar (UAT) ใน Chrome แล้วเข้าสู่ระบบด้วยบัญชี แอดมิน ไปที่ "ผู้ดูแลระบบ" › "โปรโมชั่น" สร้างรหัสโปรโมชันที่ให้แพ็กเกจ 1 รหัส</li><li>เปิดเว็บ Takra Radar (UAT) ใน Chrome แล้วเข้าสู่ระบบด้วยบัญชี D8 ไปที่เมนู "ตั้งค่า" หาหัวข้อ "โค้ดกิจกรรม" ใส่รหัสนั้นในช่อง "รหัสที่ได้รับ" แล้วกด "ใช้โค้ด"</li><li>รอ 5 นาที แล้วเปิดระบบ Shopgenix (dev) ไปหน้ารายการออเดอร์ที่ Takra ส่งมา ดูออเดอร์ทั้งหมดของสาย 0000001 (หรือค้นด้วยชื่อแพ็กเกจและเวลาที่ใช้รหัส)</li></ol></div>
+  <div class="grid">
+    <div class="sec"><h4>Expected Result</h4><ul><li>ขึ้น "ใช้โค้ดสำเร็จ" และ D8 ได้แพ็กเกจตามรหัส</li><li>ฝั่ง Shopgenix ไม่มีออเดอร์ใหม่จากการใช้รหัสนี้ (ไม่ได้จ่ายเงิน จึงไม่มีสลิป)</li></ul><div class="hint" style="margin-top:6px">ที่มา: TKRD-933 "ส่งเมื่อลูกค้าส่งสลิป" · เคสนอกเอกสาร</div></div>
+    <div class="sec"><h4>Actual Result</h4><textarea class="actualbox" rows="4" placeholder="— บันทึกผลตอนทดสอบ —"></textarea></div>
+  </div>
+  <div class="sec"><h4>Status</h4><div class="statusrow">
+    <span class="opt pass" data-uid="tc-24417" data-st="pass">PASS</span>
+    <span class="opt fail" data-uid="tc-24417" data-st="fail">FAIL</span>
+    <span class="opt hold" data-uid="tc-24417" data-st="hold">HOLD</span>
+    <span class="opt block" data-uid="tc-24417" data-st="block">BLOCKED</span>
+    <span class="opt skip" data-uid="tc-24417" data-st="skip">SKIP</span>
+  </div></div>
+  <div class="sec jira-sec"><h4>🐞 Jira / Bug (ใส่ได้หลายลิงก์)</h4>
+    <div class="jira-list" data-uid="tc-24417"></div>
+    <div class="jira-add"><input type="text" class="jira-input" data-uid="tc-24417" placeholder="วางลิงก์ Jira หรือพิมพ์ TKH-123 แล้ว Enter"><button class="btn jira-btn" data-uid="tc-24417">+ เพิ่มลิงก์</button></div>
+  </div>
+
+</div></td></tr>
+
+<tr class="featrow" data-featkey="sgx-commission"><td colspan="7">📁 C · ค่าคอม approved / paid (TKRD-934) <span class="rp"> <span class="lv lvl-e2e">🔄 4</span></span> <span class="epic-owner-wrap">👤 <select class="feat-owner" data-featkey="sgx-commission"><option value="">— ผู้รับผิดชอบ —</option><option>Wanlee T (Ice)</option><option>Kachain B (Moss)</option></select></span></td></tr>
+<tr class="trow" data-feat="m-shopgenix-deep" data-level="e2e" data-prio="P1" data-kind="boundary" data-ui="yes" onclick="tg(this)">
+  <td><span class="tog">▸</span></td><td class="cid">TC-SGX-C.1</td>
+  <td class="ctitle">Shopgenix ถอนค่าคอมแค่บางส่วน → ออเดอร์ยังเป็น approved ไม่เปลี่ยนเป็น paid <span class="kd kd-bnd">Boundary</span></td>
+  <td class="lvl"><span class="lv lvl-e2e">E2E</span></td>
+  <td><span class="prio p1">P1</span></td>
+  <td class="status" data-uid="tc-24418"><span class="stb pending">รอเทส</span></td>
+  <td class="jira-cell" data-uid="tc-24418"></td>
+</tr>
+<tr class="detail"><td colspan="7"><div class="card">
+  <div class="h-title">Shopgenix ถอนค่าคอมแค่บางส่วน → ออเดอร์ยังเป็น approved ไม่เปลี่ยนเป็น paid</div>
+  <div class="h-prio"><a class="epic-tag" href="https://kitdi.atlassian.net/browse/https://kitdi.atlassian.net/browse/TKRD-931" target="_blank" rel="noopener" onclick="event.stopPropagation()" title="Epic https://kitdi.atlassian.net/browse/TKRD-931 ใน Jira">🧩 Epic https://kitdi.atlassian.net/browse/TKRD-931</a> · Priority: <b>P1</b> · E2E · ประเภท: <b>Boundary</b> <span class="hint">(ก่อนขอบ · ตรงขอบ · เกินขอบ)</span> · ขายผ่านพาร์ทเนอร์ Shopgenix ด้วยลิงก์ของแต่ละสาย (TKRD-931) · เคสละเอียด + หาบั๊ก</div>
+  <div class="sec"><div class="hint" style="padding:6px 8px;border-left:3px solid #d97706;background:rgba(217,119,6,.07)">📌 <b>หมายเหตุ:</b> ถ้าออเดอร์เปลี่ยนเป็น paid ทั้งที่ค่าคอมของออเดอร์นี้ยังไม่ได้โอนครบ = FAIL · ทำก่อนชีต API TC-SGAPI-C.2 (ซึ่งถอนครบทั้งหมด)</div></div>
+  <div class="sec"><h4>Precondition</h4><ul><li>ทำ B.1 แล้วอย่างน้อย 7 วัน</li><li>ยอดค่าคอมของ shopgenix-uat ที่ปลดล็อกแล้วมากกว่ายอดของออเดอร์ D1 (ระบบตัดยอดก้อนเก่าสุดก่อน)</li></ul></div>
+  <div class="sec"><h4>Test Steps</h4><ol><li>หลังค่าคอมของออเดอร์ D1 (B.1) ปลดล็อก (7 วันหลังอนุมัติ) เปิดระบบ Realfactory UAT ด้วยบัญชีสมาชิก shopgenix-uat แล้วขอถอนเงินน้อยกว่ายอดค่าคอมของออเดอร์นี้</li><li>ให้แอดมิน Realfactory ยืนยันการโอนของรายการถอนนี้</li><li>รอ 10 นาที แล้วเปิดระบบ Shopgenix (dev) ไปหน้ารายการออเดอร์ที่ Takra ส่งมา หาออเดอร์ของสลิป D1 จาก B.1</li></ol></div>
+  <div class="grid">
+    <div class="sec"><h4>Expected Result</h4><ul><li>ออเดอร์ยังเป็น approved</li><li>ค่าคอมในออเดอร์ยังเท่าเดิม ไม่ลดลงตามยอดที่ถอน</li></ul><div class="hint" style="margin-top:6px">ที่มา: TKRD-934 AC ข้อ 2 · เคสนอกเอกสาร (จ่ายบางส่วน)</div></div>
+    <div class="sec"><h4>Actual Result</h4><textarea class="actualbox" rows="4" placeholder="— บันทึกผลตอนทดสอบ —"></textarea></div>
+  </div>
+  <div class="sec"><h4>Status</h4><div class="statusrow">
+    <span class="opt pass" data-uid="tc-24418" data-st="pass">PASS</span>
+    <span class="opt fail" data-uid="tc-24418" data-st="fail">FAIL</span>
+    <span class="opt hold" data-uid="tc-24418" data-st="hold">HOLD</span>
+    <span class="opt block" data-uid="tc-24418" data-st="block">BLOCKED</span>
+    <span class="opt skip" data-uid="tc-24418" data-st="skip">SKIP</span>
+  </div></div>
+  <div class="sec jira-sec"><h4>🐞 Jira / Bug (ใส่ได้หลายลิงก์)</h4>
+    <div class="jira-list" data-uid="tc-24418"></div>
+    <div class="jira-add"><input type="text" class="jira-input" data-uid="tc-24418" placeholder="วางลิงก์ Jira หรือพิมพ์ TKH-123 แล้ว Enter"><button class="btn jira-btn" data-uid="tc-24418">+ เพิ่มลิงก์</button></div>
+  </div>
+
+</div></td></tr>
+
+<tr class="trow" data-feat="m-shopgenix-deep" data-level="e2e" data-prio="P2" data-kind="data" data-ui="yes" onclick="tg(this)">
+  <td><span class="tog">▸</span></td><td class="cid">TC-SGX-C.2</td>
+  <td class="ctitle">ยืนยันโอนค่าคอมตอนดึก (หลัง 23:00) → วันที่จ่ายที่ Shopgenix เป็นวันตามเวลาไทย <span class="kd kd-data">Data</span></td>
+  <td class="lvl"><span class="lv lvl-e2e">E2E</span></td>
+  <td><span class="prio p2">P2</span></td>
+  <td class="status" data-uid="tc-24419"><span class="stb pending">รอเทส</span></td>
+  <td class="jira-cell" data-uid="tc-24419"></td>
+</tr>
+<tr class="detail"><td colspan="7"><div class="card">
+  <div class="h-title">ยืนยันโอนค่าคอมตอนดึก (หลัง 23:00) → วันที่จ่ายที่ Shopgenix เป็นวันตามเวลาไทย</div>
+  <div class="h-prio"><a class="epic-tag" href="https://kitdi.atlassian.net/browse/https://kitdi.atlassian.net/browse/TKRD-931" target="_blank" rel="noopener" onclick="event.stopPropagation()" title="Epic https://kitdi.atlassian.net/browse/TKRD-931 ใน Jira">🧩 Epic https://kitdi.atlassian.net/browse/TKRD-931</a> · Priority: <b>P2</b> · E2E · ประเภท: <b>Data</b> <span class="hint">(ตัวเลขและข้อมูลที่ส่งไปต้องตรงกัน)</span> · ขายผ่านพาร์ทเนอร์ Shopgenix ด้วยลิงก์ของแต่ละสาย (TKRD-931) · เคสละเอียด + หาบั๊ก</div>
+  <div class="sec"><div class="hint" style="padding:6px 8px;border-left:3px solid #d97706;background:rgba(217,119,6,.07)">📌 <b>หมายเหตุ:</b> ถ้าวันที่จ่ายช้ากว่าวันจริง 1 วัน (คิดเป็นเวลาสากล) = FAIL · ใช้แทนชีต API TC-SGAPI-C.2 ได้ถ้านัดคนช่วยตอนดึกได้</div></div>
+  <div class="sec"><h4>Precondition</h4><ul><li>มีค่าคอมของ shopgenix-uat ที่ปลดล็อกแล้ว</li><li>มีแอดมิน Realfactory ช่วยยืนยันโอนตอนดึก</li></ul></div>
+  <div class="sec"><h4>Test Steps</h4><ol><li>เปิดระบบ Realfactory UAT ด้วยบัญชีสมาชิก shopgenix-uat แล้วขอถอนเงินให้ครอบยอดค่าคอมที่ปลดล็อกทั้งหมด</li><li>ให้แอดมิน Realfactory ยืนยันการโอนระหว่าง 23:00–23:59 (เวลาไทย) จดวันที่และเวลา</li><li>รอ 10 นาที แล้วเปิดระบบ Shopgenix (dev) ไปหน้ารายการออเดอร์ที่ Takra ส่งมา หาออเดอร์ที่เพิ่งเปลี่ยนเป็น paid</li></ol></div>
+  <div class="grid">
+    <div class="sec"><h4>Expected Result</h4><ul><li>ออเดอร์เปลี่ยนเป็น paid</li><li>วันที่จ่ายเป็นวันเดียวกับที่ยืนยันโอนตามเวลาไทย ไม่ใช่วันก่อนหน้า</li></ul><div class="hint" style="margin-top:6px">ที่มา: TKRD-934 AC ข้อ 2 "paid พร้อม paid_date" · เคสนอกเอกสาร (เขตเวลา)</div></div>
+    <div class="sec"><h4>Actual Result</h4><textarea class="actualbox" rows="4" placeholder="— บันทึกผลตอนทดสอบ —"></textarea></div>
+  </div>
+  <div class="sec"><h4>Status</h4><div class="statusrow">
+    <span class="opt pass" data-uid="tc-24419" data-st="pass">PASS</span>
+    <span class="opt fail" data-uid="tc-24419" data-st="fail">FAIL</span>
+    <span class="opt hold" data-uid="tc-24419" data-st="hold">HOLD</span>
+    <span class="opt block" data-uid="tc-24419" data-st="block">BLOCKED</span>
+    <span class="opt skip" data-uid="tc-24419" data-st="skip">SKIP</span>
+  </div></div>
+  <div class="sec jira-sec"><h4>🐞 Jira / Bug (ใส่ได้หลายลิงก์)</h4>
+    <div class="jira-list" data-uid="tc-24419"></div>
+    <div class="jira-add"><input type="text" class="jira-input" data-uid="tc-24419" placeholder="วางลิงก์ Jira หรือพิมพ์ TKH-123 แล้ว Enter"><button class="btn jira-btn" data-uid="tc-24419">+ เพิ่มลิงก์</button></div>
+  </div>
+
+</div></td></tr>
+
+<tr class="trow" data-feat="m-shopgenix-deep" data-level="e2e" data-prio="P1" data-kind="negative" data-ui="yes" onclick="tg(this)">
+  <td><span class="tog">▸</span></td><td class="cid">TC-SGX-C.3</td>
+  <td class="ctitle">ลูกค้าที่เกินเพดาน (ใบที่ 8) ได้รับการอนุมัติ → ค่าคอมไม่ถูกแจ้ง Shopgenix และ Realfactory ไม่มีค่าคอมของ Shopgenix <span class="kd kd-neg">Negative</span></td>
+  <td class="lvl"><span class="lv lvl-e2e">E2E</span></td>
+  <td><span class="prio p1">P1</span></td>
+  <td class="status" data-uid="tc-24420"><span class="stb pending">รอเทส</span></td>
+  <td class="jira-cell" data-uid="tc-24420"></td>
+</tr>
+<tr class="detail"><td colspan="7"><div class="card">
+  <div class="h-title">ลูกค้าที่เกินเพดาน (ใบที่ 8) ได้รับการอนุมัติ → ค่าคอมไม่ถูกแจ้ง Shopgenix และ Realfactory ไม่มีค่าคอมของ Shopgenix</div>
+  <div class="h-prio"><a class="epic-tag" href="https://kitdi.atlassian.net/browse/https://kitdi.atlassian.net/browse/TKRD-931" target="_blank" rel="noopener" onclick="event.stopPropagation()" title="Epic https://kitdi.atlassian.net/browse/TKRD-931 ใน Jira">🧩 Epic https://kitdi.atlassian.net/browse/TKRD-931</a> · Priority: <b>P1</b> · E2E · ประเภท: <b>Negative</b> <span class="hint">(ระบบต้องไม่ผูกสาย / ไม่แจ้ง Shopgenix)</span> · ขายผ่านพาร์ทเนอร์ Shopgenix ด้วยลิงก์ของแต่ละสาย (TKRD-931) · เคสละเอียด + หาบั๊ก</div>
+  <div class="sec"><h4>Precondition</h4><ul><li>ทำ B.6 แล้ว</li></ul></div>
+  <div class="sec"><h4>Test Steps</h4><ol><li>รอ 1 วันหลัง B.6 แล้วเปิดระบบ Shopgenix (dev) ไปหน้ารายการออเดอร์ที่ Takra ส่งมา ดูออเดอร์ทั้งหมดของสาย 5768639</li><li>เปิดระบบ Realfactory UAT ด้วยบัญชีสมาชิก shopgenix-uat ค้นค่าคอมด้วยรหัสสลิปของใบที่ไม่ไปถึง Shopgenix (จาก B.6)</li></ol></div>
+  <div class="grid">
+    <div class="sec"><h4>Expected Result</h4><ul><li>ฝั่ง Shopgenix ไม่มีออเดอร์ของใบที่เกินเพดาน และไม่มีออเดอร์ใหม่เพิ่มขึ้นมาทีหลัง</li><li>Realfactory ไม่มีค่าคอมของ shopgenix-uat จากสลิปใบนั้น</li></ul><div class="hint" style="margin-top:6px">ที่มา: TKRD-933 AC ข้อ 5 "ยอดที่ส่ง Realfactory ไม่มี ref ของ Shopgenix (ไม่จ่ายค่าคอม)" · TKRD-934</div></div>
+    <div class="sec"><h4>Actual Result</h4><textarea class="actualbox" rows="4" placeholder="— บันทึกผลตอนทดสอบ —"></textarea></div>
+  </div>
+  <div class="sec"><h4>Status</h4><div class="statusrow">
+    <span class="opt pass" data-uid="tc-24420" data-st="pass">PASS</span>
+    <span class="opt fail" data-uid="tc-24420" data-st="fail">FAIL</span>
+    <span class="opt hold" data-uid="tc-24420" data-st="hold">HOLD</span>
+    <span class="opt block" data-uid="tc-24420" data-st="block">BLOCKED</span>
+    <span class="opt skip" data-uid="tc-24420" data-st="skip">SKIP</span>
+  </div></div>
+  <div class="sec jira-sec"><h4>🐞 Jira / Bug (ใส่ได้หลายลิงก์)</h4>
+    <div class="jira-list" data-uid="tc-24420"></div>
+    <div class="jira-add"><input type="text" class="jira-input" data-uid="tc-24420" placeholder="วางลิงก์ Jira หรือพิมพ์ TKH-123 แล้ว Enter"><button class="btn jira-btn" data-uid="tc-24420">+ เพิ่มลิงก์</button></div>
+  </div>
+
+</div></td></tr>
+
+<tr class="trow" data-feat="m-shopgenix-deep" data-level="e2e" data-prio="P2" data-kind="negative" data-ui="yes" onclick="tg(this)">
+  <td><span class="tog">▸</span></td><td class="cid">TC-SGX-C.4</td>
+  <td class="ctitle">ออเดอร์ที่ถูกยกเลิกที่ Shopgenix แล้ว → ป้าย "ค่าคอมต้องดูแล" ไม่ขึ้นเองโดยไม่มีเหตุ <span class="kd kd-neg">Negative</span></td>
+  <td class="lvl"><span class="lv lvl-e2e">E2E</span></td>
+  <td><span class="prio p2">P2</span></td>
+  <td class="status" data-uid="tc-24421"><span class="stb pending">รอเทส</span></td>
+  <td class="jira-cell" data-uid="tc-24421"></td>
+</tr>
+<tr class="detail"><td colspan="7"><div class="card">
+  <div class="h-title">ออเดอร์ที่ถูกยกเลิกที่ Shopgenix แล้ว → ป้าย "ค่าคอมต้องดูแล" ไม่ขึ้นเองโดยไม่มีเหตุ</div>
+  <div class="h-prio"><a class="epic-tag" href="https://kitdi.atlassian.net/browse/https://kitdi.atlassian.net/browse/TKRD-931" target="_blank" rel="noopener" onclick="event.stopPropagation()" title="Epic https://kitdi.atlassian.net/browse/TKRD-931 ใน Jira">🧩 Epic https://kitdi.atlassian.net/browse/TKRD-931</a> · Priority: <b>P2</b> · E2E · ประเภท: <b>Negative</b> <span class="hint">(ระบบต้องไม่ผูกสาย / ไม่แจ้ง Shopgenix)</span> · ขายผ่านพาร์ทเนอร์ Shopgenix ด้วยลิงก์ของแต่ละสาย (TKRD-931) · เคสละเอียด + หาบั๊ก</div>
+  <div class="sec"><div class="hint" style="padding:6px 8px;border-left:3px solid #d97706;background:rgba(217,119,6,.07)">📌 <b>หมายเหตุ:</b> ป้ายขึ้นทั้งที่ Realfactory คืนค่าคอมแล้ว = ส่ง DEV ดู (แอดมินจะต้องตามงานที่ไม่ต้องทำ)</div></div>
+  <div class="sec"><h4>Precondition</h4><ul><li>ทำ B.3 แล้ว</li></ul></div>
+  <div class="sec"><h4>Test Steps</h4><ol><li>รอ 1 วันหลัง B.3 แล้วเปิดเว็บ Takra Radar (UAT) ใน Chrome แล้วเข้าสู่ระบบด้วยบัญชี แอดมิน ไปที่ "ผู้ดูแลระบบ" › "แจ้งชำระเงิน" พิมพ์ชื่อผู้ใช้ของ D2 ในช่องค้นหา แล้วกด "ตรวจสลิป" ที่สลิปล่าสุด เปิดสลิปที่ยกเลิกการอนุมัติจาก B.3</li><li>กลับไปหน้า "แจ้งชำระเงิน" ดูการ์ด "ค่าคอมต้องดูแล" แล้วกดการ์ดนั้น</li></ol></div>
+  <div class="grid">
+    <div class="sec"><h4>Expected Result</h4><ul><li>สลิปของ D2 ไม่อยู่ในรายการ "ค่าคอมต้องดูแล"</li><li>ถ้าอยู่: เอาเมาส์ชี้ป้ายแล้วจดข้อความ (เช่น "มีค่าคอมทั้งที่ออเดอร์ปิดที่ Shopgenix แล้ว ต้องแจ้ง Shopgenix เอง")</li></ul><div class="hint" style="margin-top:6px">ที่มา: TKRD-934 Exceptional "reversed / canceled" · เคสนอกเอกสาร</div></div>
+    <div class="sec"><h4>Actual Result</h4><textarea class="actualbox" rows="4" placeholder="— บันทึกผลตอนทดสอบ —"></textarea></div>
+  </div>
+  <div class="sec"><h4>Status</h4><div class="statusrow">
+    <span class="opt pass" data-uid="tc-24421" data-st="pass">PASS</span>
+    <span class="opt fail" data-uid="tc-24421" data-st="fail">FAIL</span>
+    <span class="opt hold" data-uid="tc-24421" data-st="hold">HOLD</span>
+    <span class="opt block" data-uid="tc-24421" data-st="block">BLOCKED</span>
+    <span class="opt skip" data-uid="tc-24421" data-st="skip">SKIP</span>
+  </div></div>
+  <div class="sec jira-sec"><h4>🐞 Jira / Bug (ใส่ได้หลายลิงก์)</h4>
+    <div class="jira-list" data-uid="tc-24421"></div>
+    <div class="jira-add"><input type="text" class="jira-input" data-uid="tc-24421" placeholder="วางลิงก์ Jira หรือพิมพ์ TKH-123 แล้ว Enter"><button class="btn jira-btn" data-uid="tc-24421">+ เพิ่มลิงก์</button></div>
+  </div>
+
+</div></td></tr>
+
+</tbody>
+  </table>
+  </div>
+
+</div>
+<footer>TAKRA Radar — ขายผ่านพาร์ทเนอร์ Shopgenix ด้วยลิงก์ของแต่ละสาย (TKRD-931) · เคสละเอียด + หาบั๊ก · 3 UI + 18 E2E = 21 TCs · UI only (manual) · Takra Radar (takra-radar) UAT · Shopgenix (dev) · Realfactory UAT · TKRD-931 เคสละเอียด + หาบั๊ก</footer>
+
+<script>
+// ── Load store from embedded JSON ──
+var storeEl = document.getElementById('store-data');
+var store = {};
+try { store = JSON.parse(storeEl.textContent || '{}'); } catch(_) {}
+
+var SMAP = {
+  pass:  ['pass',  'PASS'],
+  fail:  ['fail',  'FAIL'],
+  hold:  ['hold',  'HOLD'],
+  block: ['block', 'BLOCKED'],
+  skip:  ['skip',  'SKIP'],
+};
+
+// Restore saved statuses
+Object.keys(store).forEach(function(uid) {
+  var st = store[uid] && store[uid].st;
+  if (!st || !SMAP[st]) return;
+  // badge
+  var rowStatus = document.querySelector('tr.trow td.status[data-uid="' + uid + '"]');
+  if (rowStatus) {
+    var stb = rowStatus.querySelector('.stb');
+    if (stb) { stb.className = 'stb ' + SMAP[st][0]; stb.textContent = SMAP[st][1]; }
+  }
+  // opt button
+  var opt = document.querySelector('.opt[data-uid="' + uid + '"][data-st="' + st + '"]');
+  if (opt) opt.classList.add('sel');
+  // also restore actual result text
+  if (store[uid].actual || store[uid].actualw) {
+    var boxes = document.querySelectorAll('tr.detail');
+    boxes.forEach(function(d) {
+      var badge = d.querySelector('.opt[data-uid="' + uid + '"]');
+      if (!badge) return;
+      d.querySelectorAll('.actualbox').forEach(function(box) {
+        var field = box.dataset.os === 'win' ? 'actualw' : 'actual';
+        if (store[uid][field]) { box.value = store[uid][field]; box.classList.add('filled'); }
+      });
+    });
+  }
+});
+
+// ── Toggle row expand ──
+function tg(row) {
+  var detail = row.nextElementSibling;
+  var isOpen = row.classList.contains('open');
+  row.classList.toggle('open', !isOpen);
+  if (detail && detail.classList.contains('detail')) {
+    detail.classList.toggle('show', !isOpen);
+  }
+}
+function toggleAll(open) {
+  document.querySelectorAll('tr.trow').forEach(function(r) {
+    if (r.classList.contains('hide')) return;
+    r.classList.toggle('open', open);
+    var d = r.nextElementSibling;
+    if (d && d.classList.contains('detail')) d.classList.toggle('show', open);
+  });
+}
+
+// ── Save store back into the embedded script tag ──
+function save() {
+  storeEl.textContent = '\n' + JSON.stringify(store, null, 2).replace(/</g, '\\u003c') + '\n';
+}
+
+// ── Status opt buttons ──
+document.querySelectorAll('.opt').forEach(function(o) {
+  o.addEventListener('click', function(e) {
+    e.stopPropagation();
+    var uid = o.dataset.uid, st = o.dataset.st;
+    var allOpts = document.querySelectorAll('.opt[data-uid="' + uid + '"]');
+    var alreadySel = o.classList.contains('sel');
+    allOpts.forEach(function(x) { x.classList.remove('sel'); });
+    store[uid] = store[uid] || {};
+    if (alreadySel) {
+      delete store[uid].st;
+    } else {
+      o.classList.add('sel');
+      store[uid].st = st;
+    }
+    var rowStatus = document.querySelector('tr.trow td.status[data-uid="' + uid + '"]');
+    if (rowStatus) {
+      var stb = rowStatus.querySelector('.stb');
+      if (stb) {
+        if (!alreadySel && SMAP[st]) { stb.className = 'stb ' + SMAP[st][0]; stb.textContent = SMAP[st][1]; }
+        else { stb.className = 'stb pending'; stb.textContent = 'รอเทส'; }
+      }
+    }
+    save();
+    applyFilters();   // re-filter (recounts too) so an active สถานะ filter updates live
+    markDirty();
+  });
+});
+
+// ── Actual result editable on blur ──
+document.querySelectorAll('.actualbox').forEach(function(box) {
+  // a <textarea> — clicking/typing must not bubble up to the row toggle
+  box.addEventListener('click', function(ev) { ev.stopPropagation(); });
+  box.addEventListener('input', function() { box.classList.toggle('filled', box.value.trim() !== ''); });
+  box.addEventListener('blur', function() {
+    // find uid from nearest .opt
+    var opts = box.closest('tr.detail').querySelectorAll('.opt');
+    if (!opts.length) return;
+    var uid = opts[0].dataset.uid;
+    var field = box.dataset.os === 'win' ? 'actualw' : 'actual';
+    var txt = box.value.trim();
+    var prev = (store[uid] && store[uid][field]) || '';
+    if (txt === prev) return;   // nothing typed → don't dirty the file
+    store[uid] = store[uid] || {};
+    if (txt) { store[uid][field] = txt; }
+    else { delete store[uid][field]; if (!Object.keys(store[uid]).length) delete store[uid]; }
+    save();
+    markDirty();
+  });
+});
+
+// ── Filters ──
+var filters = { feat: new Set(), level: new Set(), prio: new Set(), status: new Set(), kind: new Set(), ui: new Set() };
+document.querySelectorAll('.fchip').forEach(function(c) {
+  c.addEventListener('click', function() {
+    var f = c.dataset.f, v = c.dataset.v;
+    if (filters[f].has(v)) { filters[f].delete(v); c.classList.remove('active'); }
+    else { filters[f].add(v); c.classList.add('active'); }
+    applyFilters();
+  });
+});
+document.querySelectorAll('.clearbtn').forEach(function(b) {
+  b.addEventListener('click', function() {
+    var key = b.dataset.clear;
+    filters[key].clear();
+    document.querySelectorAll('.fchip[data-f="' + key + '"]').forEach(function(c) { c.classList.remove('active'); });
+    applyFilters();
+  });
+});
+function applyFilters() {
+  document.querySelectorAll('tr.trow').forEach(function(row) {
+    var ok = true;
+    if (filters.feat.size  && !filters.feat.has(row.dataset.feat))   ok = false;
+    if (filters.level.size && !filters.level.has(row.dataset.level)) ok = false;
+    if (filters.prio.size  && !filters.prio.has(row.dataset.prio))   ok = false;
+    if (filters.kind.size  && !filters.kind.has(row.dataset.kind))   ok = false;
+    if (filters.ui.size    && !filters.ui.has(row.dataset.ui))       ok = false;
+    if (filters.status.size) {
+      var stb = row.querySelector('td.status .stb');
+      var scls = stb ? stb.className.replace('stb', '').trim().split(' ')[0] : 'pending';
+      if (!filters.status.has(scls)) ok = false;
+    }
+    row.classList.toggle('hide', !ok);
+    var d = row.nextElementSibling;
+    if (d && d.classList.contains('detail')) d.classList.toggle('hide', !ok);
+  });
+  document.querySelectorAll('tr.featrow').forEach(function(fr) {
+    var n = fr.nextElementSibling, any = false;
+    while (n && !n.classList.contains('featrow') && !n.classList.contains('epicrow')) {
+      if (n.classList.contains('trow') && !n.classList.contains('hide')) { any = true; break; }
+      n = n.nextElementSibling;
+    }
+    fr.classList.toggle('hide', !any);
+  });
+  document.querySelectorAll('tr.epicrow').forEach(function(er) {
+    var n = er.nextElementSibling, any = false;
+    while (n && !n.classList.contains('epicrow')) {
+      if (n.classList.contains('trow') && !n.classList.contains('hide')) { any = true; break; }
+      n = n.nextElementSibling;
+    }
+    er.classList.toggle('hide', !any);
+  });
+  recount();
+}
+
+function recount() {
+  var c = { pass:0, fail:0, hold:0, block:0, skip:0, pending:0 };
+  document.querySelectorAll('tr.trow').forEach(function(row) {
+    var stb = row.querySelector('td.status .stb');
+    if (!stb) return;
+    var cls = stb.className.replace('stb','').trim().split(' ')[0];
+    if (c.hasOwnProperty(cls)) c[cls]++; else c.pending++;
+  });
+  var total    = c.pass + c.fail + c.hold + c.block + c.skip + c.pending;
+  var done     = c.pass + c.fail + c.hold + c.block;
+  var testable = total - c.skip;               // SKIP = ตั้งใจข้าม ไม่นับเป็นเป้าที่ต้องทดสอบ
+  var pct      = testable ? Math.round(done / testable * 100) : 0;
+  ['pass','fail','hold','block','skip'].forEach(function(k) {
+    var e = document.getElementById('sum-'+k); if (e) e.textContent = c[k];
+    var h = document.getElementById('hdr-'+k); if (h) h.textContent = c[k];
+  });
+  var ep = document.getElementById('sum-pending'); if (ep) ep.textContent = c.pending;
+  var hp = document.getElementById('hdr-pending'); if (hp) hp.textContent = c.pending;
+  var bar = document.getElementById('sumbar'); if (bar) bar.style.width = pct + '%';
+  var pctEl = document.getElementById('sumpct');
+  if (pctEl) pctEl.textContent = pct + '% ทดสอบแล้ว (' + done + '/' + testable + ')' + (c.skip ? ' · ข้าม ' + c.skip : '');
+}
+
+// ── GitHub publish config ──
+var GH_OWNER  = 'wanlee-tankunnatam';
+var GH_REPO   = 'qa-test-reports';
+var GH_PATH   = 'projects/takra-radar/2026/12/reports/takra-radar-shopgenix-mcode-bughunt-ui-test-cases-table.html';
+var GH_BRANCH = 'master';
+var GH_API    = 'https://api.github.com/repos/' + GH_OWNER + '/' + GH_REPO + '/contents/' + GH_PATH;
+
+// ── Save state (dirty tracking + auto-publish) ──
+var dirty = false;
+var autoTimer = null;
+var publishing = false;
+
+function ghToken() {
+  var t = localStorage.getItem('gh_pat');
+  if (!t) {
+    t = prompt(
+      'ใส่ GitHub Personal Access Token (ใส่ครั้งเดียว จำไว้ในเบราว์เซอร์นี้)\n\n' +
+      'สร้าง token:\n' +
+      'github.com → Settings → Developer settings →\n' +
+      'Personal access tokens → Tokens (classic) → Generate new token (classic)\n' +
+      '→ ติ๊ก scope: repo  (หรือ public_repo เพราะ repo นี้ public)\n\n' +
+      'หรือ Fine-grained token: เลือก repo "qa-test-reports" →\n' +
+      'Permissions → Contents = Read and write'
+    );
+    if (t) localStorage.setItem('gh_pat', t.trim());
+  }
+  return t ? t.trim() : null;
+}
+function clearToken() { localStorage.removeItem('gh_pat'); }
+
+async function publishToGH(auto) {
+  if (publishing) return;
+  var btn = document.getElementById('btn-publish');
+  var token = auto ? localStorage.getItem('gh_pat') : ghToken();
+  if (!token) return;          // auto-save stays quiet until a token exists
+  publishing = true;
+  if (autoTimer) { clearTimeout(autoTimer); autoTimer = null; }
+
+  btn.disabled = true;
+  btn.textContent = '⏳ กำลังบันทึก…';
+  save();
+
+  var API = 'https://api.github.com/repos/' + GH_OWNER + '/' + GH_REPO + '/contents/' + GH_PATH;
+
+  // Serialize the page with the button forced to its idle/enabled state, so the
+  // committed file is never frozen mid-save (otherwise reopening it shows a
+  // permanently-disabled "⏳ กำลังบันทึก…" button).
+  function buildEncoded() {
+    var dis = btn.disabled, txt = btn.textContent;
+    btn.disabled = false;
+    btn.textContent = '☁️ บันทึกขึ้น GitHub';
+    var html = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+    btn.disabled = dis;
+    btn.textContent = txt;
+    return btoa(unescape(encodeURIComponent(html)));
+  }
+
+  // Fetch current remote file (sha + content), bypassing any cache.
+  async function fetchRemote() {
+    var r = await fetch(
+      API + '?ref=' + GH_BRANCH + '&t=' + Date.now(),
+      { cache: 'no-store', headers: { Authorization: 'token ' + token, Accept: 'application/vnd.github+json' } }
+    );
+    if (!r.ok) {
+      if (r.status === 401) { localStorage.removeItem('gh_pat'); }
+      throw new Error('ดึงไฟล์ไม่ได้ (HTTP ' + r.status + ') — ตรวจ token หรือ branch');
+    }
+    var j = await r.json();
+    if (!j.content && j.sha) {
+      var rr = await fetch(
+        API + '?ref=' + GH_BRANCH + '&t=' + Date.now(),
+        { cache: 'no-store', headers: { Authorization: 'token ' + token, Accept: 'application/vnd.github.raw' } }
+      );
+      if (!rr.ok) throw new Error('ดึงไฟล์ไม่ได้ (HTTP ' + rr.status + ') — ลองบันทึกใหม่อีกครั้ง');
+      var raw = await rr.text();
+      if (!/<script id="store-data"/.test(raw)) throw new Error('ไฟล์บน GitHub อ่านไม่ครบ — ยังไม่บันทึก ลองใหม่อีกครั้ง');
+      j.content = btoa(unescape(encodeURIComponent(raw)));
+    }
+    return j;
+  }
+
+  // Merge statuses that exist on the remote copy but NOT locally, so a
+  // teammate's concurrent edit is not silently overwritten (local always wins
+  // for keys we changed; we only add keys we don't have).
+  function mergeRemote(remote) {
+    try {
+      var remoteHtml = decodeURIComponent(escape(atob((remote.content || '').replace(/\s/g, ''))));
+      var m = remoteHtml.match(/<script id="store-data"[^>]*>([\s\S]*?)<\/script>/);
+      if (!m) return;
+      var rs = JSON.parse((m[1] || '{}').trim() || '{}');
+      var added = 0;
+      Object.keys(rs).forEach(function(uid) {
+        if (uid in store) return;
+        store[uid] = rs[uid];
+        added++;
+        var st = rs[uid] && rs[uid].st;
+        if (st && SMAP[st]) {
+          var cell = document.querySelector('tr.trow td.status[data-uid="' + uid + '"] .stb');
+          if (cell) { cell.className = 'stb ' + SMAP[st][0]; cell.textContent = SMAP[st][1]; }
+          var opt = document.querySelector('.opt[data-uid="' + uid + '"][data-st="' + st + '"]');
+          if (opt) opt.classList.add('sel');
+        }
+      });
+      if (added) { save(); recount(); }
+    } catch (_) {}
+  }
+
+  // Commit content = the LATEST remote file with ONLY its store-data block
+  // swapped for our (merged) results. This makes auto-save a results-only
+  // overlay: a stale tab can never overwrite the repo's structure/layout —
+  // it always publishes on top of whatever structure is currently on GitHub.
+  function buildFromRemote(remote) {
+    try {
+      var remoteHtml = decodeURIComponent(escape(atob((remote.content || '').replace(/\s/g, ''))));
+      if (!/<script id="store-data"[^>]*>[\s\S]*?<\/script>/.test(remoteHtml)) return buildEncoded();
+      var json = '\n' + JSON.stringify(store, null, 2).replace(/</g, '\\u003c') + '\n';
+      var replaced = remoteHtml.replace(
+        /(<script id="store-data"[^>]*>)[\s\S]*?(<\/script>)/,
+        function(_m, o, c) { return o + json + c; }
+      );
+      return btoa(unescape(encodeURIComponent(replaced)));
+    } catch (_) {
+      return buildEncoded();   // fallback: serialize local DOM
+    }
+  }
+
+  async function commit(remote) {
+    var ts = new Date().toISOString().slice(0, 16).replace('T', ' ');
+    return fetch(API, {
+      method: 'PUT',
+      headers: { Authorization: 'token ' + token, Accept: 'application/vnd.github+json', 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        message: 'chore(qa): update test results ' + ts,
+        content: buildFromRemote(remote),
+        sha: remote.sha,
+        branch: GH_BRANCH
+      })
+    });
+  }
+
+  try {
+    var r2, lastErr;
+    // Up to 4 attempts. Re-fetch the SHA and merge remote statuses each time;
+    // a stale SHA returns 409/422 ("does not match …") which we retry.
+    for (var attempt = 0; attempt < 4; attempt++) {
+      var remote = await fetchRemote();
+      mergeRemote(remote);
+      r2 = await commit(remote);
+      if (r2.ok) break;
+      if (r2.status === 409 || r2.status === 422) {
+        lastErr = 'SHA ชนกัน (HTTP ' + r2.status + ')';
+        await new Promise(function(res) { setTimeout(res, 400 * (attempt + 1)); });
+        continue;
+      }
+      // Bad/expired token or insufficient scope — drop it so the next attempt re-prompts.
+      if (r2.status === 401 || r2.status === 403) {
+        clearToken();
+        var pe = await r2.json().catch(function() { return {}; });
+        throw new Error(
+          (pe.message || 'HTTP ' + r2.status) +
+          '\n\n→ Token สิทธิ์ไม่พอ/หมดอายุ ลบให้แล้ว ครั้งหน้าจะถามใหม่\n' +
+          '   ใช้ classic token scope "repo" (หรือ public_repo) หรือ fine-grained ที่ให้ Contents = Read and write กับ repo นี้'
+        );
+      }
+      var e = await r2.json();
+      throw new Error(e.message || 'HTTP ' + r2.status);
+    }
+    if (!r2.ok) {
+      throw new Error((lastErr || 'conflict') + ' — มีการแก้ไฟล์พร้อมกัน ลองกดบันทึกอีกครั้ง หรือ refresh หน้าก่อนบันทึก');
+    }
+
+    dirty = false;
+    publishing = false;
+    btn.textContent = '✅ บันทึกแล้ว!';
+    btn.style.background = 'var(--pass)';
+    setTimeout(function() {
+      btn.style.background = '';
+      btn.disabled = false;
+      updateIndicator();
+    }, 3000);
+  } catch (err) {
+    publishing = false;
+    if (!auto) alert('❌ บันทึกไม่สำเร็จ: ' + err.message);
+    btn.disabled = false;
+    updateIndicator();
+  }
+}
+
+document.getElementById('btn-publish').addEventListener('click', function() { publishToGH(false); });
+
+// ── Dirty tracking / unsaved indicator ──
+function autoOn() {
+  var c = document.getElementById('chk-autosave');
+  return c ? c.checked : false;
+}
+function updateIndicator() {
+  var s = document.getElementById('save-status');
+  var b = document.getElementById('btn-publish');
+  if (dirty) {
+    if (s) { s.textContent = '● ยังไม่ได้บันทึก'; s.style.color = 'var(--hold)'; }
+    if (b && !b.disabled && b.textContent.indexOf('✅') < 0) b.textContent = '☁️ บันทึกขึ้น GitHub *';
+  } else {
+    if (s) { s.textContent = '✓ ตรงกับ GitHub'; s.style.color = 'var(--muted)'; }
+    if (b && !b.disabled && b.textContent.indexOf('✅') < 0) b.textContent = '☁️ บันทึกขึ้น GitHub';
+  }
+}
+function markDirty() {
+  dirty = true;
+  updateIndicator();
+  // Auto-publish after the user stops editing — only once a token exists,
+  // so we never interrupt with a token prompt mid-edit.
+  if (autoOn() && localStorage.getItem('gh_pat')) {
+    if (autoTimer) clearTimeout(autoTimer);
+    autoTimer = setTimeout(function() { autoTimer = null; publishToGH(true); }, 5000);
+  }
+}
+window.addEventListener('beforeunload', function(e) {
+  if (dirty) { e.preventDefault(); e.returnValue = 'มีงานที่ยังไม่ได้บันทึกขึ้น GitHub'; return e.returnValue; }
+});
+
+// ── Re-render every badge from the store (used after pulling remote) ──
+function applyAllStatuses() {
+  document.querySelectorAll('.opt.sel').forEach(function(o) { o.classList.remove('sel'); });
+  document.querySelectorAll('tr.trow td.status .stb').forEach(function(s) {
+    s.className = 'stb pending'; s.textContent = 'รอเทส';
+  });
+  Object.keys(store).forEach(function(uid) {
+    var st = store[uid] && store[uid].st;
+    if (st && SMAP[st]) {
+      var cell = document.querySelector('tr.trow td.status[data-uid="' + uid + '"] .stb');
+      if (cell) { cell.className = 'stb ' + SMAP[st][0]; cell.textContent = SMAP[st][1]; }
+      var opt = document.querySelector('.opt[data-uid="' + uid + '"][data-st="' + st + '"]');
+      if (opt) opt.classList.add('sel');
+    }
+    if (store[uid] && store[uid].actual) {
+      document.querySelectorAll('tr.detail').forEach(function(d) {
+        if (!d.querySelector('.opt[data-uid="' + uid + '"]')) return;
+        var box = d.querySelector('.actualbox');
+        if (box) { box.value = store[uid].actual; box.classList.toggle('filled', !!store[uid].actual); }
+      });
+    }
+  });
+}
+
+// ── Pull latest results from GitHub (remote wins on overlap; keeps local-only) ──
+async function pullLatest() {
+  var rbtn = document.getElementById('btn-refresh');
+  if (dirty && !confirm('มีงานที่ยังไม่ได้บันทึก — การดึงล่าสุดจะใช้สถานะจาก GitHub ทับเฉพาะรายการที่ซ้ำกัน ต้องการต่อ?')) return;
+  if (rbtn) { rbtn.disabled = true; rbtn.textContent = '⏳ กำลังดึง…'; }
+  try {
+    var token = localStorage.getItem('gh_pat');
+    var html;
+    if (token) {
+      var r = await fetch(GH_API + '?ref=' + GH_BRANCH + '&t=' + Date.now(),
+        { cache: 'no-store', headers: { Authorization: 'token ' + token, Accept: 'application/vnd.github+json' } });
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      html = decodeURIComponent(escape(atob(((await r.json()).content || '').replace(/\s/g, ''))));
+    } else {
+      var rr = await fetch('https://raw.githubusercontent.com/' + GH_OWNER + '/' + GH_REPO + '/' + GH_BRANCH + '/' + GH_PATH + '?t=' + Date.now(),
+        { cache: 'no-store' });
+      if (!rr.ok) throw new Error('HTTP ' + rr.status);
+      html = await rr.text();
+    }
+    var m = html.match(/<script id="store-data"[^>]*>([\s\S]*?)<\/script>/);
+    var rs = m ? JSON.parse((m[1] || '{}').trim() || '{}') : {};
+    Object.keys(rs).forEach(function(uid) { store[uid] = rs[uid]; });
+    save();
+    applyAllStatuses();
+    recount();
+    dirty = false;
+    updateIndicator();
+    if (rbtn) { rbtn.textContent = '✅ ดึงแล้ว'; setTimeout(function() { rbtn.textContent = '🔄 ดึงล่าสุด'; rbtn.disabled = false; }, 2000); }
+  } catch (err) {
+    alert('❌ ดึงล่าสุดไม่สำเร็จ: ' + err.message);
+    if (rbtn) { rbtn.textContent = '🔄 ดึงล่าสุด'; rbtn.disabled = false; }
+  }
+}
+document.getElementById('btn-refresh').addEventListener('click', pullLatest);
+
+// ── Set / change GitHub token (one click to escape a bad/expired token) ──
+document.getElementById('btn-token').addEventListener('click', function() {
+  clearToken();
+  var t = ghToken();   // prompts for a fresh token
+  if (t) {
+    alert('บันทึก token แล้ว ✅\nลองกดเปลี่ยนสถานะ TC สัก 1 อัน — ปุ่มควรเด้ง "✅ บันทึกแล้ว!" ใน ~5 วิ');
+    updateIndicator();
+  }
+});
+
+// ── Download file (offline backup) ──
+document.getElementById('btn-save-file').addEventListener('click', function() {
+  save();
+  var html = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+  var blob = new Blob([html], { type: 'text/html; charset=utf-8' });
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'takra-radar-shopgenix-mcode-bughunt-test-cases.html';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(a.href);
+});
+
+document.getElementById('btn-reset').addEventListener('click', function() {
+  if (!confirm('ล้างผลทดสอบทั้งหมด?')) return;
+  store = {};
+  save();
+  dirty = false;
+  location.reload();
+});
+
+// Set TC-AD.1 default to BLOCKED
+(function() {
+  if (!store['tc-29'] || !store['tc-29'].st) {
+    store['tc-29'] = { st: 'block' };
+    save();
+  }
+})();
+
+// Footer date
+var gd = document.getElementById('gen-date');
+if (gd) gd.textContent = document.lastModified || '';
+
+recount();
+updateIndicator();
+
+// Jira / Bug links (per test case · multiple)
+function jiraLabel(u){var m=String(u).match(/([A-Za-z]+-\d+)/);return m?m[1].toUpperCase():u;}
+function normJira(u){u=(u||'').trim();if(!u)return'';if(!/^https?:\/\//i.test(u)){var m=u.match(/^[A-Za-z]+-\d+$/);if(m)return'https://kitdi.atlassian.net/browse/'+u.toUpperCase();}return u;}
+function renderJira(uid){var box=document.querySelector('.jira-list[data-uid="'+uid+'"]');if(!box)return;var arr=(store[uid]&&store[uid].jira)||[];box.innerHTML='';arr.forEach(function(url,i){var row=document.createElement('div');row.className='jira-item';var a=document.createElement('a');a.href=url;a.target='_blank';a.rel='noopener';a.textContent=jiraLabel(url);var del=document.createElement('span');del.className='jira-del';del.textContent='✕';del.title='ลบลิงก์';del.addEventListener('click',function(){store[uid].jira.splice(i,1);if(!store[uid].jira.length)delete store[uid].jira;save();markDirty();renderJira(uid);});row.appendChild(a);row.appendChild(del);box.appendChild(row);});var cell=document.querySelector('td.jira-cell[data-uid="'+uid+'"]');if(cell){cell.innerHTML='';arr.forEach(function(url){var a2=document.createElement('a');a2.href=url;a2.target='_blank';a2.rel='noopener';a2.className='jira-chip';a2.textContent=jiraLabel(url);a2.addEventListener('click',function(e){e.stopPropagation();});cell.appendChild(a2);});}}
+function addJira(uid,val){var url=normJira(val);if(!url)return;store[uid]=store[uid]||{};store[uid].jira=store[uid].jira||[];store[uid].jira.push(url);save();markDirty();renderJira(uid);}
+document.querySelectorAll('.jira-btn').forEach(function(b){b.addEventListener('click',function(e){e.stopPropagation();var u=b.dataset.uid;var inp=document.querySelector('.jira-input[data-uid="'+u+'"]');addJira(u,inp.value);inp.value='';});});
+document.querySelectorAll('.jira-input').forEach(function(inp){inp.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();addJira(inp.dataset.uid,inp.value);inp.value='';}});inp.addEventListener('click',function(e){e.stopPropagation();});});
+document.querySelectorAll('.jira-list').forEach(function(box){renderJira(box.dataset.uid);});
+function applyFeatColor(e,owner){var cls=owner==='Wanlee T (Ice)'?'owner-ice':(owner==='Kachain B (Moss)'?'owner-moss':'');var er=document.querySelector('tr.featrow[data-featkey="'+e+'"]');if(!er)return;er.classList.remove('owner-ice','owner-moss');if(cls)er.classList.add(cls);var s=er.querySelector('.feat-owner');if(s){s.classList.remove('owner-ice','owner-moss');if(cls)s.classList.add(cls);}var n=er.nextElementSibling;while(n&&!n.classList.contains('featrow')&&!n.classList.contains('epicrow')){n.classList.remove('sec-ice','sec-moss');if(cls)n.classList.add(cls==='owner-ice'?'sec-ice':'sec-moss');n=n.nextElementSibling;}}
+document.querySelectorAll('.feat-owner').forEach(function(sel){var e=sel.dataset.featkey,k='feat-'+e;var cur=(store[k]&&store[k].owner)||'';sel.value=cur;applyFeatColor(e,cur);sel.addEventListener('click',function(ev){ev.stopPropagation();});sel.addEventListener('change',function(){var v=sel.value;if(v){store[k]=store[k]||{};store[k].owner=v;}else if(store[k]){delete store[k].owner;if(!Object.keys(store[k]).length)delete store[k];}save();markDirty();applyFeatColor(e,v);});});
+</script>
+
+
+</body></html>
