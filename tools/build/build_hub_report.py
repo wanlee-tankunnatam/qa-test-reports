@@ -20,6 +20,7 @@ harness (CSS + JS ปุ่ม ☁️ เซฟ/ตัวกรอง/Jira/owner
       rerunquality = rerun_quality_cases.py (TAKRA Rerun · คุณภาพ/ประสิทธิภาพการไลฟ์รีรัน)
       rerunbanner = rerun_banner_cases.py (TAKRA Rerun · แบนเนอร์โปรโมชันจาก Hub · TAK-836)
       rerunanomaly = rerun_anomaly_stop_cases.py (TAKRA Rerun · ภาพค้าง/เสียงหาย/ตะกร้าเข้าไม่ได้ แล้วลงไลฟ์เอง · Epic 46 · TAK-1029)
+      aigpu = ai_gpu_rental_cases.py (TAKRA AI · โหมดเช่าเครื่อง GPU · Epic TAKRA-2052)
       rerunfb = rerun_facebook_cases.py (TAKRA Rerun · เชื่อมเพจ Facebook · Epic 42 · TAK-902)
       radarci = radar_ci_cases.py (TAKRA Radar · ความเสถียรเทสต์ api ใน CI · TKRD-520 · ไม่มีหน้าจอ)
       radarslip = radar_slip_verify_cases.py (TAKRA Radar · ตรวจสลิปอัตโนมัติด้วย GoSaaS · TKRD-532)
@@ -67,7 +68,7 @@ MODULES = {'mvp1': 'hub_cases', 'mvp2': 'hub_mvp2_cases', 'mvp2rbac': 'hub_mvp2_
            'insightalertpres': 'insight_alerts_presenters_cases',
            'insightm3': 'insight_m3_features_cases', 'insightuiclip': 'insight_ui_nov_cases:clip', 'insightuipast': 'insight_ui_nov_cases:past', 'insightuialert': 'insight_ui_nov_cases:alert',
            'rerunquality': 'rerun_quality_cases',
-           'rerunbanner': 'rerun_banner_cases', 'rerunfb': 'rerun_facebook_cases', 'rerunanomaly': 'rerun_anomaly_stop_cases', 'aibanner': 'ai_banner_cases', 'aifeatnov': 'ai_features_nov_cases', 'radarci': 'radar_ci_cases', 'radarslip': 'radar_slip_verify_cases', 'radarreceipt': 'radar_receipt_form_cases', 'radarext': 'radar_ext_cases', 'radarlive': 'radar_live_check_cases', 'radarlivedeep': 'radar_live_check_deep_cases', 'radarbasket': 'radar_basket_flash_cases', 'radarbasketdeep': 'radar_basket_flash_deep_cases', 'radarpromotrial': 'radar_promo_trial_cases', 'radarshopgenix': 'radar_shopgenix_cases', 'radarshopgenixapi': 'radar_shopgenix_api_cases', 'radarshopgenixdeep': 'radar_shopgenix_deep_cases', 'hubjourneydec': 'hub_journey_dec_cases', 'srsonline': 'srs_online_room_cases',
+           'rerunbanner': 'rerun_banner_cases', 'rerunfb': 'rerun_facebook_cases', 'rerunanomaly': 'rerun_anomaly_stop_cases', 'aibanner': 'ai_banner_cases', 'aifeatnov': 'ai_features_nov_cases', 'aigpu': 'ai_gpu_rental_cases', 'radarci': 'radar_ci_cases', 'radarslip': 'radar_slip_verify_cases', 'radarreceipt': 'radar_receipt_form_cases', 'radarext': 'radar_ext_cases', 'radarlive': 'radar_live_check_cases', 'radarlivedeep': 'radar_live_check_deep_cases', 'radarbasket': 'radar_basket_flash_cases', 'radarbasketdeep': 'radar_basket_flash_deep_cases', 'radarpromotrial': 'radar_promo_trial_cases', 'radarshopgenix': 'radar_shopgenix_cases', 'radarshopgenixapi': 'radar_shopgenix_api_cases', 'radarshopgenixdeep': 'radar_shopgenix_deep_cases', 'hubjourneydec': 'hub_journey_dec_cases', 'srsonline': 'srs_online_room_cases',
            'aiquality': 'ai_quality_cases',
            'lipsync': 'lipsync_cases', 'lipsyncp0': 'lipsync_p0_cases',
            'radar': 'radar_cases', 'radar404': 'radar_tkrd404_cases', 'radar403': 'radar_tkrd403_cases',
