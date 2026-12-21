@@ -1,0 +1,1600 @@
+<!DOCTYPE html>
+<html lang="th"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TAKRA Hub — เครื่องเรนเดอร์ GPU ของร้าน · Manual Test Cases</title>
+<style>
+:root{
+  --bg:#f5f6f8;--card:#fff;--card2:#f0f2f5;--line:#dce0e7;
+  --txt:#1f2430;--muted:#6b7280;--accent:#2563eb;
+  --p0:#dc2626;--p1:#ea7a18;--p2:#2563eb;--p3:#94a3b8;
+  --pass:#16a34a;--fail:#dc2626;--hold:#d97706;--skip:#9ca3af;--block:#7c3aed;
+  --lv-ui:#db2777;--lv-e2e:#ea580c;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--txt);font-family:"Segoe UI","Sarabun",system-ui,sans-serif;line-height:1.5;font-size:13px}
+a{color:var(--accent)}
+header.top{padding:20px 28px 14px;border-bottom:1px solid var(--line);background:linear-gradient(135deg,#1e3a8a,#2563eb);color:#fff}
+header.top h1{margin:0 0 4px;font-size:20px}
+header.top .sub{font-size:12.5px;opacity:.88}
+header.top .meta{margin-top:10px;display:flex;flex-wrap:wrap;gap:8px}
+.pill{display:inline-block;padding:3px 10px;border-radius:999px;font-size:11px;font-weight:600;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35);color:#fff}
+.wrap{padding:16px 22px 80px;max-width:1280px;margin:0 auto}
+.counts{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+.cnt{font-size:12px;font-weight:700;padding:5px 12px;border-radius:8px;border:1px solid var(--line);background:#fff}
+.cnt b{font-size:14px}
+.cnt.pass{color:var(--pass);border-color:#bbf7d0}.cnt.fail{color:var(--fail);border-color:#fecaca}
+.cnt.hold{color:var(--hold);border-color:#fde68a}.cnt.block{color:var(--block);border-color:#e9d5ff}
+.cnt.pending{color:var(--muted)}.cnt.skip{color:var(--skip)}
+.runsum{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin:0 0 14px}
+.runsum h3{margin:0 0 8px;font-size:13px}
+.sumchips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+.progress{height:10px;background:var(--card2);border-radius:6px;overflow:hidden;border:1px solid var(--line)}
+.progressbar{height:100%;background:var(--pass);width:0;transition:width .3s}
+.hint{color:var(--muted);font-size:12px}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:0 0 12px}
+.btn{font-size:12px;font-weight:600;padding:5px 12px;border-radius:7px;border:1px solid var(--line);background:#fff;color:var(--txt);cursor:pointer}
+.btn:hover{border-color:var(--accent);color:var(--accent)}
+.btn.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+.btn.primary:hover{opacity:.88}
+.filters{background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:0 0 14px}
+.filters .row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:3px 0}
+.filters label{font-size:11px;font-weight:700;color:var(--muted);min-width:60px}
+.fchip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:3px 11px;font-size:11.5px;cursor:pointer;color:var(--txt)}
+.fchip:hover{border-color:var(--accent);color:var(--accent)}
+.fchip.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+.clearbtn{font-size:11px;padding:3px 10px;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--muted);cursor:pointer;margin-left:4px}
+.clearbtn:hover{color:var(--fail);border-color:var(--fail)}
+.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:#fff}
+table.tc{border-collapse:collapse;width:100%;min-width:900px;background:#fff}
+table.tc th,table.tc td{padding:8px 10px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
+table.tc thead th{position:sticky;top:0;background:var(--card2);color:var(--muted);font-size:10px;text-transform:uppercase;letter-spacing:.4px;z-index:3;border-bottom:2px solid var(--line)}
+tr.epicrow td{background:#1e3a8a;color:#fff;font-weight:700;font-size:13px;padding:9px 12px}
+tr.epicrow .rp{font-weight:400;font-size:11px;opacity:.75;margin-left:6px}
+tr.featrow td{background:#eaf1fb;color:#1d4ed8;font-weight:700;font-size:12px}
+tr.featrow .rp{font-weight:500;font-size:11px;color:#3b6fc4;margin-left:8px}
+tr.trow{cursor:pointer}tr.trow:hover{background:#f7f9fc}tr.trow.open{background:#eef4fe}
+.tog{display:inline-block;width:14px;color:var(--muted);transition:transform .15s;font-size:11px}
+tr.trow.open .tog{transform:rotate(90deg);color:var(--accent)}
+.cid{font-family:monospace;font-size:10px;color:var(--muted);white-space:nowrap}
+td.jira{white-space:nowrap}td.jira a{font-family:monospace;font-size:10.5px;font-weight:700;color:var(--accent);text-decoration:none}td.jira a:hover{text-decoration:underline}
+.ctitle{font-weight:600;font-size:12.5px;max-width:400px}
+td.lvl{white-space:nowrap}
+.lv{font-size:10px;font-weight:700;padding:2px 7px;border-radius:5px;border:1px solid;background:#fff;display:inline-block;vertical-align:middle}
+.lv.lvl-ui{color:var(--lv-ui);border-color:var(--lv-ui)}
+.lv.lvl-e2e{color:var(--lv-e2e);border-color:var(--lv-e2e)}
+.ac{font-size:10px;color:var(--muted);font-family:monospace;margin-left:4px}
+.prio{font-weight:800;font-size:10px;padding:3px 7px;border-radius:5px;color:#fff;display:inline-block;white-space:nowrap}
+.p0{background:var(--p0)}.p1{background:var(--p1)}.p2{background:var(--p2)}
+td.status{white-space:nowrap}
+.stb{font-weight:700;font-size:10px;padding:3px 8px;border-radius:5px;display:inline-block}
+.stb.pending{background:#fff;border:1px solid var(--line);color:var(--muted)}
+.stb.pass{background:var(--pass);color:#fff}.stb.fail{background:var(--fail);color:#fff}
+.stb.hold{background:var(--hold);color:#fff}.stb.block{background:var(--block);color:#fff}
+.stb.skip{background:var(--skip);color:#fff}
+tr.detail{display:none}tr.detail.show{display:table-row}
+tr.detail>td{background:#fafbfc;padding:0;border-bottom:2px solid var(--line)}
+.card{padding:16px 20px}
+.card .h-title{font-size:14px;font-weight:700;margin:0 0 3px}
+.card .h-prio{font-size:12px;color:var(--muted);margin:0 0 12px}
+.card .sec{margin:0 0 12px}.card .sec:last-child{margin-bottom:0}
+.card .sec h4{margin:0 0 5px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.3px;color:#374151}
+.card .sec ol,.card .sec ul{margin:0;padding-left:18px}
+.card .sec li{margin:2px 0;font-size:12.5px}
+.card .grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:760px){.card .grid{grid-template-columns:1fr}}
+.actualbox{display:block;width:100%;box-sizing:border-box;background:#fff;border:1px dashed var(--line);border-radius:7px;padding:7px 11px;color:var(--txt);font:inherit;font-size:12px;line-height:1.55;min-height:78px;resize:vertical}
+.actualbox::placeholder{color:var(--muted);font-style:italic}
+.actualbox:focus{outline:none;border-style:solid;border-color:var(--accent);box-shadow:0 0 0 3px rgba(37,99,235,.13)}
+.actualbox.filled{border-style:solid;border-color:var(--accent)}
+.statusrow{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.opt{font-size:11px;font-weight:700;padding:4px 11px;border-radius:6px;border:1px solid var(--line);background:#fff;color:var(--muted);cursor:pointer}
+.opt:hover{opacity:.8}
+.opt.pass{border-color:var(--pass)}.opt.fail{border-color:var(--fail)}
+.opt.hold{border-color:var(--hold)}.opt.block{border-color:var(--block)}.opt.skip{border-color:var(--skip)}
+.opt.sel.pass{background:var(--pass);color:#fff}
+.opt.sel.fail{background:var(--fail);color:#fff}
+.opt.sel.hold{background:var(--hold);color:#fff}
+.opt.sel.block{background:var(--block);color:#fff}
+.opt.sel.skip{background:var(--skip);color:#fff}
+tr.trow.hide,tr.detail.hide{display:none!important}
+tr.epicrow.hide,tr.featrow.hide{display:none!important}
+.note-box{background:#fffbeb;border:1px solid #fde68a;border-radius:8px;padding:8px 12px;font-size:12px;color:#92400e;margin:0 0 12px}
+footer{color:var(--muted);font-size:12px;text-align:center;padding:20px}
+@media print{.tablewrap{overflow:visible}table.tc{min-width:0}tr.detail{display:table-row!important}.toolbar,.filters,.runsum{display:none}}
+/* Jira per-case links */
+.jira-sec .jira-list{display:flex;flex-direction:column;gap:4px;margin-bottom:6px}
+.jira-item{display:flex;align-items:center;gap:8px;font-size:12px}
+.jira-item a{color:var(--accent);text-decoration:none;font-family:monospace;font-weight:700}
+.jira-item a:hover{text-decoration:underline}
+.jira-del{cursor:pointer;color:var(--fail);font-weight:700;font-size:11px;user-select:none}
+.jira-add{display:flex;gap:6px}
+.jira-input{flex:1;min-width:0;padding:5px 8px;border:1px solid var(--line);border-radius:6px;font-size:12px;font-family:inherit;background:#fff;color:var(--txt)}
+.jira-btn{white-space:nowrap}
+.edge-badge{display:inline-block;margin-left:6px;padding:0 6px;border-radius:4px;font-size:9.5px;font-weight:700;color:#92400e;background:#fef3c7;border:1px solid #fde68a;vertical-align:middle}
+.jira-cell{white-space:normal}
+.jira-chip{display:inline-block;margin:1px 3px 1px 0;padding:1px 6px;border:1px solid var(--line);border-radius:5px;font-family:monospace;font-size:10.5px;font-weight:700;color:var(--accent);text-decoration:none;background:var(--card2)}
+.jira-chip:hover{text-decoration:underline}
+/* Epic assignee + section color */
+.epic-owner-wrap{margin-left:12px;font-weight:400;font-size:11px}
+.feat-owner{font-size:11px;padding:2px 6px;border:1px solid var(--line);border-radius:5px;background:#fff;color:var(--txt);cursor:pointer}
+tr.featrow.owner-ice td{background:#60a5fa;border-left:4px solid #1d4ed8}
+tr.featrow.owner-moss td{background:#a78bfa;border-left:4px solid #6d28d9}
+tr.sec-ice>td:first-child{box-shadow:inset 5px 0 0 #2563eb}
+tr.sec-moss>td:first-child{box-shadow:inset 5px 0 0 #7c3aed}
+.feat-owner.owner-ice{border-color:#2563eb;color:#2563eb;font-weight:700}
+.feat-owner.owner-moss{border-color:#7c3aed;color:#7c3aed;font-weight:700}
+
+/* ประเภทเคส (kind) */
+.kd{display:inline-block;margin-left:6px;padding:0 6px;border-radius:4px;font-size:9.5px;font-weight:700;vertical-align:middle;border:1px solid;white-space:nowrap}
+.kd-happy{color:#15803d;background:#f0fdf4;border-color:#bbf7d0}
+.kd-neg{color:#b91c1c;background:#fef2f2;border-color:#fecaca}
+.kd-bnd{color:#b45309;background:#fffbeb;border-color:#fde68a}
+.kd-val{color:#6d28d9;background:#f5f3ff;border-color:#ddd6fe}
+.kd-exc{color:#be123c;background:#fff1f2;border-color:#fecdd3}
+.kd-perm{color:#0f766e;background:#f0fdfa;border-color:#99f6e4}
+.kd-data{color:#1d4ed8;background:#eff6ff;border-color:#bfdbfe}
+.kd-reg{color:#475569;background:#f8fafc;border-color:#cbd5e1}
+.chk{margin-top:4px;padding:6px 8px;border-left:3px solid #16a34a;background:rgba(22,163,74,.07)}
+.livetag{display:inline-block;margin-left:6px;padding:0 6px;border-radius:4px;font-size:9.5px;font-weight:700;vertical-align:middle;color:#9f1239;background:#ffe4e6;border:1px solid #fda4af;white-space:nowrap}
+.noui{display:inline-block;margin-left:6px;padding:0 6px;border-radius:4px;font-size:9.5px;font-weight:700;vertical-align:middle;color:#991b1b;background:#fee2e2;border:1px solid #fca5a5;white-space:nowrap}
+
+/* ป้าย epic (Jira) */
+.epic-tag{display:inline-block;margin-left:6px;padding:0 6px;border-radius:4px;font-size:9.5px;font-weight:700;vertical-align:middle;white-space:nowrap;color:#1e3a8a;background:#eef2ff;border:1px solid #c7d2fe;text-decoration:none}
+.epic-tag:hover{background:#e0e7ff;text-decoration:underline}
+.epicrow .epic-tag{font-size:11px;margin-left:8px}
+</style>
+</head>
+<body>
+<a id="hub-back-btn" href="https://wanlee-tankunnatam.github.io/qa-test-reports/?project=hub" title="กลับไปหน้ารวมรายงาน (Hub)" style="position:fixed;top:12px;right:14px;z-index:99999;display:inline-flex;align-items:center;gap:7px;padding:10px 18px;border-radius:999px;background:#ffffff;color:#1e3a8a;font-size:14px;font-weight:800;text-decoration:none;box-shadow:0 4px 16px rgba(0,0,0,.35);border:2px solid #1e3a8a;font-family:'Segoe UI','Sarabun',system-ui,sans-serif">🏠 รายงานทั้งหมด</a>
+
+
+<script id="store-data" type="application/json">
+{}
+</script>
+
+<header class="top">
+  <h1>🖥️ TAKRA Hub — เครื่องเรนเดอร์ GPU ของร้าน · Manual Test Cases</h1>
+  <div class="sub">เทสด้วยมือบนเว็บ TAKRA Hub (UAT) · TKH-352 + TKH-353 · ตามเอกสาร P0 + P1 · เว็บรุ่นวันที่ 18 ธ.ค. 2569 (417ae2a2) ขึ้นไป</div>
+  <div class="meta">
+    <span class="pill">26 เคส + E2E 0 = 26</span>
+    <span class="pill">5 กลุ่ม (A–E)</span>
+    <span class="pill">UI + E2E · manual</span>
+    <span class="pill">P0 13 · P1 13 · P2 0</span>
+    <span class="pill">ประเภท: Happy 9 · Negative 4 · Permission 3 · Boundary 1 · Validation 4 · Exception 1 · Data 4</span>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <div class="note-box">🎯 <b>เรื่องที่ทดสอบ:</b> แอดมินผูกเครื่อง GPU ที่เช่ากับร้านในหน้า subscription (1 ร้าน = 1 เครื่อง) · <a href="https://kitdi.atlassian.net/browse/TKH-352" target="_blank">TKH-352</a> · <a href="https://kitdi.atlassian.net/browse/TKH-353" target="_blank">TKH-353</a><br>🖥️ <b>ที่เทส:</b> https://uat-hub.takra.ai บน Chrome คอมพิวเตอร์ · ห้ามเทสบนเว็บจริง<br>👥 <b>ตัวละคร:</b> <b>แอดมิน</b> = qa@takra.ai · <b>CS</b> = qa-cs@takra.ai · <b>การเงิน</b> = qa-finance@takra.ai · <b>ผู้ตรวจสอบ</b> = qa-compliance@takra.ai · <b>ทีม G1 / G2</b> = ทีมทดสอบ 2 ทีมที่มี subscription และไม่มีใครใช้ไลฟ์จริง · <b>ลูกค้าของทีม G1</b> = เจ้าของทีม G1<br>📖 <b>คำในชีต:</b> <b>token</b> = รหัสลับของเครื่อง · <b>fingerprint</b> = เลขประจำใบรับรองของเครื่อง ใช้ยืนยันว่าต่อถูกเครื่อง · <b>relay</b> = ตัวประกอบภาพในเครื่องเดียวกัน (มีหรือไม่มีก็ได้) · <b>รหัสเชื่อมต่อ</b> = ข้อความบรรทัดเดียวที่เติมทุกช่องให้เอง<br>⚠️ <b>ห้ามแก้หรือถอดเครื่องของทีมอื่น</b> · ทำเสร็จแล้วถอดเครื่องปลอมออกจากทีม G1<br>🔒 รหัสเชื่อมต่อ กุญแจ และ token ของเครื่องจริงเป็นความลับ ห้ามใส่ในชีต Jira หรือรูปหลักฐาน<br>🔗 <b>เทสคู่กับ:</b> ชีต "โหมดเช่าเครื่อง GPU" (TC-GPU-*) = ติดตั้งเครื่องจริงและใช้จากแอป · วางรหัสผิด / แก้พร้อมกัน 2 คน อยู่ใน TC-HJ-G.4<br>🚫 <b>ไม่มีในชีต:</b> ช่องทางที่แอปใช้ถามเครื่องของร้าน และการเก็บ token แบบเข้ารหัส (TKH-352) ดูบนจอไม่ได้ dev มีเทสต์อัตโนมัติแล้ว<br><details><summary style="cursor:pointer"><b>📋 ข้อมูลปลอมที่ใช้กรอก (กดดู · คัดลอกได้)</b></summary>• <b>ที่อยู่ปลอมชุดที่ 1:</b> <code>https://uat-hub.takra.ai</code> (มีอยู่จริงแต่ไม่ใช่เครื่อง GPU) · <b>ชุดที่ 2:</b> <code>https://uat-hub.takra.ai:9443</code> (ไม่มีอะไรตอบ) · ถ้าระบบบอกว่าเป็นที่อยู่ภายใน ให้ใส่ HOLD แล้วขอที่อยู่อื่นจาก dev<br>• <b>fingerprint ปลอม:</b> <code style="word-break:break-all">AB:AB:AB:AB:AB:AB:AB:AB:AB:AB:AB:AB:AB:AB:AB:AB:AB:AB:AB:AB:AB:AB:AB:AB:AB:AB:AB:AB:AB:AB:AB:AB</code><br>• <b>token ปลอมชุดที่ 1:</b> <code>qa-fake-token-000001</code> · <b>ชุดที่ 2:</b> <code>qa-fake-token-000002</code><br>• <b>relay ปลอม:</b> ที่อยู่ <code>https://uat-hub.takra.ai:9443</code> · fingerprint ใช้ตัวเดียวกับข้างบน · กุญแจ <code style="word-break:break-all">a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1</code><br>• <b>ลำดับที่แนะนำ:</b> A.1 → B.1–B.5 → A.2 → A.3 · A.5 · A.6 · A.8 · B.6 · A.9 → C.2 · C.5 · E.1 · E.2 → A.7 · C.3 → A.4 → E.3 → D → C.1 · C.4 (เครื่องจริง)</details></div>
+
+  <div class="runsum">
+    <h3>📊 สรุปผล Manual Test</h3>
+    <div class="sumchips">
+      <span class="cnt pass">PASS <b id="sum-pass">0</b></span>
+      <span class="cnt fail">FAIL <b id="sum-fail">0</b></span>
+      <span class="cnt hold">HOLD <b id="sum-hold">0</b></span>
+      <span class="cnt block">BLOCKED <b id="sum-block">0</b></span>
+      <span class="cnt skip">SKIP <b id="sum-skip">0</b></span>
+      <span class="cnt pending">รอเทส <b id="sum-pending">26</b></span>
+    </div>
+    <div class="progress"><div id="sumbar" class="progressbar" style="width:0%"></div></div>
+    <div class="hint" id="sumpct" style="margin-top:5px">0% ทดสอบแล้ว (0/26)</div>
+  </div>
+
+  <div class="toolbar">
+    <button class="btn" onclick="toggleAll(true)">▸ กางทั้งหมด</button>
+    <button class="btn" onclick="toggleAll(false)">▾ ยุบทั้งหมด</button>
+    <span class="hint">💡 คลิกแถว → ดู Steps / Expected (UI only)</span>
+    <span style="margin-left:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+      <span id="save-status" class="hint" style="white-space: nowrap; color: var(--muted);">✓ ตรงกับ GitHub</span>
+      <label class="hint" style="display:flex;gap:4px;align-items:center;white-space:nowrap;cursor:pointer" title="บันทึกขึ้น GitHub อัตโนมัติหลังหยุดแก้ ~5 วินาที"><input type="checkbox" id="chk-autosave" checked=""> auto-save</label>
+      <button class="btn" id="btn-token" title="ใส่/เปลี่ยน GitHub token (ถ้าเซฟไม่ขึ้น/token เสีย กดอันนี้)">🔑 Token</button>
+      <button class="btn" id="btn-refresh" title="ดึงผลล่าสุดจาก GitHub มา merge (ไม่ต้อง reload)">🔄 ดึงล่าสุด</button>
+      <button class="btn primary" id="btn-publish" style="">☁️ บันทึกขึ้น GitHub</button>
+      <button class="btn" id="btn-save-file" title="ดาวน์โหลด HTML ไว้ใช้ offline">💾 ดาวน์โหลด</button>
+      <button class="btn" style="color:var(--fail)" id="btn-reset">🗑 ล้างผล</button>
+    </span>
+  </div>
+
+  <div class="filters">
+    <div class="row"><label>กลุ่ม</label>
+      <button class="fchip" data-f="feat" data-v="hr-card">🖥️ ผูกเครื่อง (15)</button><button class="fchip" data-f="feat" data-v="hr-test">📶 ทดสอบเครื่อง (5)</button><button class="fchip" data-f="feat" data-v="hr-key">🔑 กุญแจติดตั้ง (3)</button><button class="fchip" data-f="feat" data-v="hr-perm">🔒 สิทธิ์ (3)</button>
+      <button class="clearbtn" data-clear="feat">✕</button>
+    </div>
+    <div class="row"><label>ประเภท</label>
+      <button class="fchip" data-f="kind" data-v="happy" title="flow ปกติ">Happy Path (9)</button><button class="fchip" data-f="kind" data-v="negative" title="สิ่งที่ต้องไม่ผ่าน">Negative (4)</button><button class="fchip" data-f="kind" data-v="permission" title="ข้ามร้าน · ไม่ใช่แอดมิน">Permission (3)</button><button class="fchip" data-f="kind" data-v="boundary" title="รูปแบบที่ต่างกันแต่ค่าเดียวกัน">Boundary (1)</button><button class="fchip" data-f="kind" data-v="validation" title="กรอกผิด · กรอกไม่ครบ">Validation (4)</button><button class="fchip" data-f="kind" data-v="exception" title="เครื่องไม่ตอบ">Exception (1)</button><button class="fchip" data-f="kind" data-v="data" title="ข้อมูลตรงกันทุกหน้า">Data (4)</button>
+      <button class="clearbtn" data-clear="kind">✕</button>
+    </div>
+    <div class="row"><label>Priority</label>
+      <button class="fchip" data-f="prio" data-v="P0">P0</button>
+      <button class="fchip" data-f="prio" data-v="P1">P1</button>
+      <button class="fchip" data-f="prio" data-v="P2">P2</button>
+      <button class="clearbtn" data-clear="prio">✕</button>
+    </div>
+    <div class="row"><label>สถานะ</label>
+      <button class="fchip" data-f="status" data-v="pass">✅ PASS</button>
+      <button class="fchip" data-f="status" data-v="fail">❌ FAIL</button>
+      <button class="fchip" data-f="status" data-v="hold">⏸ HOLD</button>
+      <button class="fchip" data-f="status" data-v="block">🚫 BLOCKED</button>
+      <button class="fchip" data-f="status" data-v="skip">⏭ SKIP</button>
+      <button class="fchip" data-f="status" data-v="pending">⏳ รอเทส</button>
+      <button class="clearbtn" data-clear="status">✕</button>
+    </div>
+  </div>
+
+  <div class="tablewrap">
+  <table class="tc" id="main-table">
+    <thead><tr><th style="width:22px"></th><th style="width:130px">TC ID</th><th>Test Case</th><th style="width:74px">Level</th><th style="width:55px">Pri</th><th style="width:80px">Status</th><th style="width:120px">Jira</th></tr></thead>
+    <tbody>
+
+<!-- hr-card -->
+<tr class="epicrow" data-epic="hr-card"><td colspan="7">🖥️ ผูก แก้ และถอดเครื่องของร้าน <span class="rp">(15 เคส)</span> <a class="epic-tag" href="https://kitdi.atlassian.net/browse/TKH-353" target="_blank" rel="noopener" onclick="event.stopPropagation()" title="Epic TKH-353 ใน Jira">🧩 Epic TKH-353</a></td></tr>
+<tr class="featrow" data-featkey="hr-a"><td colspan="7">📁 A · ผูก แก้ ถอดเครื่อง <span class="rp"><span class="lv lvl-ui">🌐 9</span></span> <span class="epic-owner-wrap">👤 <select class="feat-owner" data-featkey="hr-a"><option value="">— ผู้รับผิดชอบ —</option><option>Wanlee T (Ice)</option><option>Kachain B (Moss)</option></select></span></td></tr>
+<tr class="trow" data-feat="hr-card" data-level="ui" data-prio="P0" data-kind="happy" data-ui="yes" onclick="tg(this)">
+  <td><span class="tog">▸</span></td><td class="cid">TC-HGPU-A.1</td>
+  <td class="ctitle">ร้านที่ยังไม่มีเครื่อง → ขึ้นขีด ไม่มีสถานะเขียว <span class="kd kd-happy">Happy Path</span></td>
+  <td class="lvl"><span class="lv lvl-ui">UI</span></td>
+  <td><span class="prio p0">P0</span></td>
+  <td class="status" data-uid="tc-25021"><span class="stb pending">รอเทส</span></td>
+  <td class="jira-cell" data-uid="tc-25021"></td>
+</tr>
+<tr class="detail"><td colspan="7"><div class="card">
+  <div class="h-title">ร้านที่ยังไม่มีเครื่อง → ขึ้นขีด ไม่มีสถานะเขียว</div>
+  <div class="h-prio"><a class="epic-tag" href="https://kitdi.atlassian.net/browse/TKH-353" target="_blank" rel="noopener" onclick="event.stopPropagation()" title="Epic TKH-353 ใน Jira">🧩 Epic TKH-353</a> · Priority: <b>P0</b> · UI · ประเภท: <b>Happy Path</b> <span class="hint">(flow ปกติ)</span> · ผูก แก้ และถอดเครื่องของร้าน</div>
+  <div class="sec"><h4>Precondition</h4><ul><li>ทีม G1 ยังไม่ผูกเครื่อง (ถ้ามีอยู่ ให้กด "ถอดเครื่อง" ก่อน)</li></ul></div>
+  <div class="sec"><h4>Test Steps</h4><ol><li>เปิดเว็บ TAKRA Hub (UAT) แล้วเข้าสู่ระบบด้วยบัญชีแอดมิน กดเมนู "Admin Console" ที่เมนูซ้าย ที่การ์ด "Subscription ล่าสุด" กด "ดูทั้งหมด" ค้นหาทีม G1 แล้วกดแถวของทีม</li><li>เลื่อนไปที่การ์ด "เครื่องเรนเดอร์ GPU" แล้วดูทุกช่องและปุ่ม</li></ol></div>
+  <div class="grid">
+    <div class="sec"><h4>Expected Result</h4><ul><li>ช่อง "ที่อยู่เครื่อง" และ "สถานะ" เป็น —</li><li>มีปุ่ม "เพิ่มเครื่อง" ปุ่มเดียว</li><li>ไม่มีคำว่า "ออนไลน์" หรือป้ายสีเขียวในการ์ด</li></ul><div class="hint" style="margin-top:6px">ที่มา: TKH-353</div></div>
+    <div class="sec"><h4>Actual Result</h4><textarea class="actualbox" rows="4" placeholder="— บันทึกผลตอนทดสอบ —"></textarea></div>
+  </div>
+  <div class="sec"><h4>Status</h4><div class="statusrow">
+    <span class="opt pass" data-uid="tc-25021" data-st="pass">PASS</span>
+    <span class="opt fail" data-uid="tc-25021" data-st="fail">FAIL</span>
+    <span class="opt hold" data-uid="tc-25021" data-st="hold">HOLD</span>
+    <span class="opt block" data-uid="tc-25021" data-st="block">BLOCKED</span>
+    <span class="opt skip" data-uid="tc-25021" data-st="skip">SKIP</span>
+  </div></div>
+  <div class="sec jira-sec"><h4>🐞 Jira / Bug (ใส่ได้หลายลิงก์)</h4>
+    <div class="jira-list" data-uid="tc-25021"></div>
+    <div class="jira-add"><input type="text" class="jira-input" data-uid="tc-25021" placeholder="วางลิงก์ Jira หรือพิมพ์ TKH-123 แล้ว Enter"><button class="btn jira-btn" data-uid="tc-25021">+ เพิ่มลิงก์</button></div>
+  </div>
+
+</div></td></tr>
+
+<tr class="trow" data-feat="hr-card" data-level="ui" data-prio="P0" data-kind="happy" data-ui="yes" onclick="tg(this)">
+  <td><span class="tog">▸</span></td><td class="cid">TC-HGPU-A.2</td>
+  <td class="ctitle">กรอกข้อมูลเครื่องเอง → ผูกกับร้านได้ และ token ไม่โชว์ <span class="kd kd-happy">Happy Path</span></td>
+  <td class="lvl"><span class="lv lvl-ui">UI</span></td>
+  <td><span class="prio p0">P0</span></td>
+  <td class="status" data-uid="tc-25022"><span class="stb pending">รอเทส</span></td>
+  <td class="jira-cell" data-uid="tc-25022"></td>
+</tr>
+<tr class="detail"><td colspan="7"><div class="card">
+  <div class="h-title">กรอกข้อมูลเครื่องเอง → ผูกกับร้านได้ และ token ไม่โชว์</div>
+  <div class="h-prio"><a class="epic-tag" href="https://kitdi.atlassian.net/browse/TKH-353" target="_blank" rel="noopener" onclick="event.stopPropagation()" title="Epic TKH-353 ใน Jira">🧩 Epic TKH-353</a> · Priority: <b>P0</b> · UI · ประเภท: <b>Happy Path</b> <span class="hint">(flow ปกติ)</span> · ผูก แก้ และถอดเครื่องของร้าน</div>
+  <div class="sec"><h4>Precondition</h4><ul><li>ทีม G1 ยังไม่ผูกเครื่อง (ถ้ามีอยู่ ให้กด "ถอดเครื่อง" ก่อน)</li></ul></div>
+  <div class="sec"><h4>Test Steps</h4><ol><li>เปิดเว็บ TAKRA Hub (UAT) แล้วเข้าสู่ระบบด้วยบัญชีแอดมิน กดเมนู "Admin Console" ที่เมนูซ้าย ที่การ์ด "Subscription ล่าสุด" กด "ดูทั้งหมด" ค้นหาทีม G1 แล้วกดแถวของทีม</li><li>ที่การ์ด "เครื่องเรนเดอร์ GPU" กด "เพิ่มเครื่อง" แล้วกรอก "ที่อยู่เครื่อง" "fingerprint ใบรับรอง (sha256)" และ "token ของเครื่อง" ด้วยข้อมูลปลอม</li><li>ใส่ "โน้ต" เป็น QA เครื่องปลอม แล้วกด "บันทึก"</li><li>ดูการ์ด แล้วโหลดหน้าใหม่ดูอีกครั้ง</li></ol></div>
+  <div class="grid">
+    <div class="sec"><h4>Expected Result</h4><ul><li>ขึ้น "ผูกเครื่องเรนเดอร์กับร้านแล้ว"</li><li>ที่อยู่ fingerprint และโน้ตตรงกับที่กรอก ทั้งก่อนและหลังโหลดหน้าใหม่</li><li>ช่อง "token" เป็น •••• ไม่เห็นค่าจริง</li><li>ช่อง "สถานะ" เป็น "(ยังไม่ได้ทดสอบ)" ไม่ขึ้นออนไลน์เอง</li><li>"แก้ล่าสุดโดย" เป็นชื่อหรืออีเมลของแอดมิน และเวลาเป็นตอนที่กดบันทึก</li></ul><div class="hint" style="margin-top:6px">ที่มา: TKH-352 · TKH-353</div></div>
+    <div class="sec"><h4>Actual Result</h4><textarea class="actualbox" rows="4" placeholder="— บันทึกผลตอนทดสอบ —"></textarea></div>
+  </div>
+  <div class="sec"><h4>Status</h4><div class="statusrow">
+    <span class="opt pass" data-uid="tc-25022" data-st="pass">PASS</span>
+    <span class="opt fail" data-uid="tc-25022" data-st="fail">FAIL</span>
+    <span class="opt hold" data-uid="tc-25022" data-st="hold">HOLD</span>
+    <span class="opt block" data-uid="tc-25022" data-st="block">BLOCKED</span>
+    <span class="opt skip" data-uid="tc-25022" data-st="skip">SKIP</span>
+  </div></div>
+  <div class="sec jira-sec"><h4>🐞 Jira / Bug (ใส่ได้หลายลิงก์)</h4>
+    <div class="jira-list" data-uid="tc-25022"></div>
+    <div class="jira-add"><input type="text" class="jira-input" data-uid="tc-25022" placeholder="วางลิงก์ Jira หรือพิมพ์ TKH-123 แล้ว Enter"><button class="btn jira-btn" data-uid="tc-25022">+ เพิ่มลิงก์</button></div>
+  </div>
+
+</div></td></tr>
+
+<tr class="trow" data-feat="hr-card" data-level="ui" data-prio="P0" data-kind="happy" data-ui="yes" onclick="tg(this)">
+  <td><span class="tog">▸</span></td><td class="cid">TC-HGPU-A.3</td>
+  <td class="ctitle">กดแก้ไข → ไม่เห็น token เดิม และใส่ token ใหม่ได้ <span class="kd kd-happy">Happy Path</span></td>
+  <td class="lvl"><span class="lv lvl-ui">UI</span></td>
+  <td><span class="prio p0">P0</span></td>
+  <td class="status" data-uid="tc-25023"><span class="stb pending">รอเทส</span></td>
+  <td class="jira-cell" data-uid="tc-25023"></td>
+</tr>
+<tr class="detail"><td colspan="7"><div class="card">
+  <div class="h-title">กดแก้ไข → ไม่เห็น token เดิม และใส่ token ใหม่ได้</div>
+  <div class="h-prio"><a class="epic-tag" href="https://kitdi.atlassian.net/browse/TKH-353" target="_blank" rel="noopener" onclick="event.stopPropagation()" title="Epic TKH-353 ใน Jira">🧩 Epic TKH-353</a> · Priority: <b>P0</b> · UI · ประเภท: <b>Happy Path</b> <span class="hint">(flow ปกติ)</span> · ผูก แก้ และถอดเครื่องของร้าน</div>
+  <div class="sec"><h4>Precondition</h4><ul><li>ทีม G1 ผูกเครื่องปลอมไว้แล้ว (ทำ A.2)</li></ul></div>
+  <div class="sec"><h4>Test Steps</h4><ol><li>เปิดเว็บ TAKRA Hub (UAT) แล้วเข้าสู่ระบบด้วยบัญชีแอดมิน กดเมนู "Admin Console" ที่เมนูซ้าย ที่การ์ด "Subscription ล่าสุด" กด "ดูทั้งหมด" ค้นหาทีม G1 แล้วกดแถวของทีม</li><li>ที่การ์ด "เครื่องเรนเดอร์ GPU" กด "แก้ไข" แล้วดูช่อง "token ของเครื่อง"</li><li>พิมพ์ token ปลอมชุดที่ 2 แล้วกด "บันทึก"</li><li>กด "แก้ไข" อีกครั้ง ดูช่อง token แล้วกด "ยกเลิก"</li></ol></div>
+  <div class="grid">
+    <div class="sec"><h4>Expected Result</h4><ul><li>ช่อง token ว่าง มีแค่ข้อความจาง "•••• (เว้นว่างเพื่อใช้ token เดิม)" ทั้ง 2 ครั้ง</li><li>ตัวที่พิมพ์ลงไปขึ้นเป็นจุด อ่านไม่ออก</li><li>ขึ้น "บันทึกเครื่องเรนเดอร์แล้ว" และที่อยู่เครื่องไม่เปลี่ยน</li></ul><div class="hint" style="margin-top:6px">ที่มา: TKH-353</div></div>
+    <div class="sec"><h4>Actual Result</h4><textarea class="actualbox" rows="4" placeholder="— บันทึกผลตอนทดสอบ —"></textarea></div>
+  </div>
+  <div class="sec"><h4>Status</h4><div class="statusrow">
+    <span class="opt pass" data-uid="tc-25023" data-st="pass">PASS</span>
+    <span class="opt fail" data-uid="tc-25023" data-st="fail">FAIL</span>
+    <span class="opt hold" data-uid="tc-25023" data-st="hold">HOLD</span>
+    <span class="opt block" data-uid="tc-25023" data-st="block">BLOCKED</span>
+    <span class="opt skip" data-uid="tc-25023" data-st="skip">SKIP</span>
+  </div></div>
+  <div class="sec jira-sec"><h4>🐞 Jira / Bug (ใส่ได้หลายลิงก์)</h4>
+    <div class="jira-list" data-uid="tc-25023"></div>
+    <div class="jira-add"><input type="text" class="jira-input" data-uid="tc-25023" placeholder="วางลิงก์ Jira หรือพิมพ์ TKH-123 แล้ว Enter"><button class="btn jira-btn" data-uid="tc-25023">+ เพิ่มลิงก์</button></div>
+  </div>
+
+</div></td></tr>
+
+<tr class="trow" data-feat="hr-card" data-level="ui" data-prio="P0" data-kind="happy" data-ui="yes" onclick="tg(this)">
+  <td><span class="tog">▸</span></td><td class="cid">TC-HGPU-A.4</td>
+  <td class="ctitle">ถอดเครื่อง → ต้องยืนยันก่อน และผูกกลับต้องใส่ token ใหม่ <span class="kd kd-happy">Happy Path</span></td>
+  <td class="lvl"><span class="lv lvl-ui">UI</span></td>
+  <td><span class="prio p0">P0</span></td>
+  <td class="status" data-uid="tc-25024"><span class="stb pending">รอเทส</span></td>
+  <td class="jira-cell" data-uid="tc-25024"></td>
+</tr>
+<tr class="detail"><td colspan="7"><div class="card">
+  <div class="h-title">ถอดเครื่อง → ต้องยืนยันก่อน และผูกกลับต้องใส่ token ใหม่</div>
+  <div class="h-prio"><a class="epic-tag" href="https://kitdi.atlassian.net/browse/TKH-353" target="_blank" rel="noopener" onclick="event.stopPropagation()" title="Epic TKH-353 ใน Jira">🧩 Epic TKH-353</a> · Priority: <b>P0</b> · UI · ประเภท: <b>Happy Path</b> <span class="hint">(flow ปกติ)</span> · ผูก แก้ และถอดเครื่องของร้าน</div>
+  <div class="sec"><h4>Precondition</h4><ul><li>ทีม G1 ผูกเครื่องปลอมไว้แล้ว (ทำ A.2)</li></ul></div>
+  <div class="sec"><h4>Test Steps</h4><ol><li>เปิดเว็บ TAKRA Hub (UAT) แล้วเข้าสู่ระบบด้วยบัญชีแอดมิน กดเมนู "Admin Console" ที่เมนูซ้าย ที่การ์ด "Subscription ล่าสุด" กด "ดูทั้งหมด" ค้นหาทีม G1 แล้วกดแถวของทีม</li><li>ที่การ์ด "เครื่องเรนเดอร์ GPU" กด "ถอดเครื่อง" อ่านข้อความ แล้วกด "ยกเลิก"</li><li>กด "ถอดเครื่อง" อีกครั้ง แล้วกด "ถอดเครื่อง" ในหน้าต่างยืนยัน</li><li>กด "เพิ่มเครื่อง" แล้วดูทุกช่องในหน้าต่าง</li></ol></div>
+  <div class="grid">
+    <div class="sec"><h4>Expected Result</h4><ul><li>หน้าต่างยืนยันมีชื่อทีม G1 และบอกว่าร้านจะเริ่มไลฟ์ด้วยเครื่องนี้ไม่ได้ทันที</li><li>กด "ยกเลิก" แล้วเครื่องยังอยู่</li><li>ยืนยันแล้วขึ้น "ถอดเครื่องเรนเดอร์ออกจากร้านแล้ว" และการ์ดกลับเป็น — กับปุ่ม "เพิ่มเครื่อง"</li><li>ช่องในหน้าต่างว่างหมด ไม่มีค่าเครื่องเดิมค้าง</li></ul><div class="hint" style="margin-top:6px">ที่มา: TKH-353</div></div>
+    <div class="sec"><h4>Actual Result</h4><textarea class="actualbox" rows="4" placeholder="— บันทึกผลตอนทดสอบ —"></textarea></div>
+  </div>
+  <div class="sec"><h4>Status</h4><div class="statusrow">
+    <span class="opt pass" data-uid="tc-25024" data-st="pass">PASS</span>
+    <span class="opt fail" data-uid="tc-25024" data-st="fail">FAIL</span>
+    <span class="opt hold" data-uid="tc-25024" data-st="hold">HOLD</span>
+    <span class="opt block" data-uid="tc-25024" data-st="block">BLOCKED</span>
+    <span class="opt skip" data-uid="tc-25024" data-st="skip">SKIP</span>
+  </div></div>
+  <div class="sec jira-sec"><h4>🐞 Jira / Bug (ใส่ได้หลายลิงก์)</h4>
+    <div class="jira-list" data-uid="tc-25024"></div>
+    <div class="jira-add"><input type="text" class="jira-input" data-uid="tc-25024" placeholder="วางลิงก์ Jira หรือพิมพ์ TKH-123 แล้ว Enter"><button class="btn jira-btn" data-uid="tc-25024">+ เพิ่มลิงก์</button></div>
+  </div>
+
+</div></td></tr>
+
+<tr class="trow" data-feat="hr-card" data-level="ui" data-prio="P0" data-kind="permission" data-ui="yes" onclick="tg(this)">
+  <td><span class="tog">▸</span></td><td class="cid">TC-HGPU-A.5</td>
+  <td class="ctitle">ผูกเครื่องให้ร้านหนึ่ง → อีกร้านไม่เห็น <span class="kd kd-perm">Permission</span></td>
+  <td class="lvl"><span class="lv lvl-ui">UI</span></td>
+  <td><span class="prio p0">P0</span></td>
+  <td class="status" data-uid="tc-25025"><span class="stb pending">รอเทส</span></td>
+  <td class="jira-cell" data-uid="tc-25025"></td>
+</tr>
+<tr class="detail"><td colspan="7"><div class="card">
+  <div class="h-title">ผูกเครื่องให้ร้านหนึ่ง → อีกร้านไม่เห็น</div>
+  <div class="h-prio"><a class="epic-tag" href="https://kitdi.atlassian.net/browse/TKH-353" target="_blank" rel="noopener" onclick="event.stopPropagation()" title="Epic TKH-353 ใน Jira">🧩 Epic TKH-353</a> · Priority: <b>P0</b> · UI · ประเภท: <b>Permission</b> <span class="hint">(ข้ามร้าน · ไม่ใช่แอดมิน)</span> · ผูก แก้ และถอดเครื่องของร้าน</div>
+  <div class="sec"><h4>Precondition</h4><ul><li>ทีม G1 ผูกเครื่องปลอมไว้แล้ว (ทำ A.2)</li><li>ทีม G2 ยังไม่ผูกเครื่อง</li></ul></div>
+  <div class="sec"><h4>Test Steps</h4><ol><li>เปิดเว็บ TAKRA Hub (UAT) แล้วเข้าสู่ระบบด้วยบัญชีแอดมิน กดเมนู "Admin Console" ที่เมนูซ้าย ที่การ์ด "Subscription ล่าสุด" กด "ดูทั้งหมด" ค้นหาทีม G1 แล้วกดแถวของทีม ดูว่าผูกเครื่องอยู่</li><li>กลับไปหน้ารายการ subscription ค้นหาทีม G2 แล้วกดแถวของทีม</li><li>ดูการ์ด "เครื่องเรนเดอร์ GPU"ของทีม G2</li></ol></div>
+  <div class="grid">
+    <div class="sec"><h4>Expected Result</h4><ul><li>ทีม G2 ขึ้น — และปุ่ม "เพิ่มเครื่อง"</li><li>ไม่มีที่อยู่หรือโน้ตของทีม G1 โผล่มา</li></ul><div class="hint" style="margin-top:6px">ที่มา: TKH-352</div></div>
+    <div class="sec"><h4>Actual Result</h4><textarea class="actualbox" rows="4" placeholder="— บันทึกผลตอนทดสอบ —"></textarea></div>
+  </div>
+  <div class="sec"><h4>Status</h4><div class="statusrow">
+    <span class="opt pass" data-uid="tc-25025" data-st="pass">PASS</span>
+    <span class="opt fail" data-uid="tc-25025" data-st="fail">FAIL</span>
+    <span class="opt hold" data-uid="tc-25025" data-st="hold">HOLD</span>
+    <span class="opt block" data-uid="tc-25025" data-st="block">BLOCKED</span>
+    <span class="opt skip" data-uid="tc-25025" data-st="skip">SKIP</span>
+  </div></div>
+  <div class="sec jira-sec"><h4>🐞 Jira / Bug (ใส่ได้หลายลิงก์)</h4>
+    <div class="jira-list" data-uid="tc-25025"></div>
+    <div class="jira-add"><input type="text" class="jira-input" data-uid="tc-25025" placeholder="วางลิงก์ Jira หรือพิมพ์ TKH-123 แล้ว Enter"><button class="btn jira-btn" data-uid="tc-25025">+ เพิ่มลิงก์</button></div>
+  </div>
+
+</div></td></tr>
+
+<tr class="trow" data-feat="hr-card" data-level="ui" data-prio="P1" data-kind="data" data-ui="yes" onclick="tg(this)">
+  <td><span class="tog">▸</span></td><td class="cid">TC-HGPU-A.6</td>
+  <td class="ctitle">ร้านมี subscription 2 ใบ → เห็นเครื่องเดียวกันทั้ง 2 ใบ <span class="kd kd-data">Data</span></td>
+  <td class="lvl"><span class="lv lvl-ui">UI</span></td>
+  <td><span class="prio p1">P1</span></td>
+  <td class="status" data-uid="tc-25026"><span class="stb pending">รอเทส</span></td>
+  <td class="jira-cell" data-uid="tc-25026"></td>
+</tr>
+<tr class="detail"><td colspan="7"><div class="card">
+  <div class="h-title">ร้านมี subscription 2 ใบ → เห็นเครื่องเดียวกันทั้ง 2 ใบ</div>
+  <div class="h-prio"><a class="epic-tag" href="https://kitdi.atlassian.net/browse/TKH-353" target="_blank" rel="noopener" onclick="event.stopPropagation()" title="Epic TKH-353 ใน Jira">🧩 Epic TKH-353</a> · Priority: <b>P1</b> · UI · ประเภท: <b>Data</b> <span class="hint">(ข้อมูลตรงกันทุกหน้า)</span> · ผูก แก้ และถอดเครื่องของร้าน</div>
+  <div class="sec"><h4>Precondition</h4><ul><li>ทีม G1 ผูกเครื่องปลอมไว้แล้ว (ทำ A.2)</li><li>ทีม G1 มี subscription 2 ใบคนละบริการ</li></ul></div>
+  <div class="sec"><h4>Test Steps</h4><ol><li>เปิดเว็บ TAKRA Hub (UAT) แล้วเข้าสู่ระบบด้วยบัญชีแอดมิน กดเมนู "Admin Console" ที่เมนูซ้าย ที่การ์ด "Subscription ล่าสุด" กด "ดูทั้งหมด" ค้นหาทีม G1 แล้วกดแถวของทีม (ใบแรก) แล้วจดที่อยู่เครื่อง</li><li>กลับไปหน้ารายการ เปิดใบที่ 2 ของทีม G1</li><li>ที่การ์ด "เครื่องเรนเดอร์ GPU" กด "แก้ไข" เปลี่ยนโน้ตเป็น QA ใบที่ 2 แล้วกด "บันทึก"</li><li>กลับไปเปิดใบแรก แล้วดูโน้ต</li></ol></div>
+  <div class="grid">
+    <div class="sec"><h4>Expected Result</h4><ul><li>ใบที่ 2 ขึ้นที่อยู่เครื่องเดียวกับใบแรก</li><li>ใบแรกเห็นโน้ตใหม่ QA ใบที่ 2</li><li>ทั้ง 2 ใบมีเครื่องเดียว</li></ul><div class="hint" style="margin-top:6px">ที่มา: TKH-352 (1 ร้าน = 1 เครื่อง)</div></div>
+    <div class="sec"><h4>Actual Result</h4><textarea class="actualbox" rows="4" placeholder="— บันทึกผลตอนทดสอบ —"></textarea></div>
+  </div>
+  <div class="sec"><h4>Status</h4><div class="statusrow">
+    <span class="opt pass" data-uid="tc-25026" data-st="pass">PASS</span>
+    <span class="opt fail" data-uid="tc-25026" data-st="fail">FAIL</span>
+    <span class="opt hold" data-uid="tc-25026" data-st="hold">HOLD</span>
+    <span class="opt block" data-uid="tc-25026" data-st="block">BLOCKED</span>
+    <span class="opt skip" data-uid="tc-25026" data-st="skip">SKIP</span>
+  </div></div>
+  <div class="sec jira-sec"><h4>🐞 Jira / Bug (ใส่ได้หลายลิงก์)</h4>
+    <div class="jira-list" data-uid="tc-25026"></div>
+    <div class="jira-add"><input type="text" class="jira-input" data-uid="tc-25026" placeholder="วางลิงก์ Jira หรือพิมพ์ TKH-123 แล้ว Enter"><button class="btn jira-btn" data-uid="tc-25026">+ เพิ่มลิงก์</button></div>
+  </div>
+
+</div></td></tr>
+
+<tr class="trow" data-feat="hr-card" data-level="ui" data-prio="P1" data-kind="happy" data-ui="yes" onclick="tg(this)">
+  <td><span class="tog">▸</span></td><td class="cid">TC-HGPU-A.7</td>
+  <td class="ctitle">เปลี่ยนเป็นเครื่องใหม่ → เครื่องใหม่แทนเครื่องเก่า <span class="kd kd-happy">Happy Path</span></td>
+  <td class="lvl"><span class="lv lvl-ui">UI</span></td>
+  <td><span class="prio p1">P1</span></td>
+  <td class="status" data-uid="tc-25027"><span class="stb pending">รอเทส</span></td>
+  <td class="jira-cell" data-uid="tc-25027"></td>
+</tr>
+<tr class="detail"><td colspan="7"><div class="card">
+  <div class="h-title">เปลี่ยนเป็นเครื่องใหม่ → เครื่องใหม่แทนเครื่องเก่า</div>
+  <div class="h-prio"><a class="epic-tag" href="https://kitdi.atlassian.net/browse/TKH-353" target="_blank" rel="noopener" onclick="event.stopPropagation()" title="Epic TKH-353 ใน Jira">🧩 Epic TKH-353</a> · Priority: <b>P1</b> · UI · ประเภท: <b>Happy Path</b> <span class="hint">(flow ปกติ)</span> · ผูก แก้ และถอดเครื่องของร้าน</div>
+  <div class="sec"><h4>Precondition</h4><ul><li>ทีม G1 ผูกเครื่องปลอมไว้แล้ว (ทำ A.2)</li></ul></div>
+  <div class="sec"><h4>Test Steps</h4><ol><li>เปิดเว็บ TAKRA Hub (UAT) แล้วเข้าสู่ระบบด้วยบัญชีแอดมิน กดเมนู "Admin Console" ที่เมนูซ้าย ที่การ์ด "Subscription ล่าสุด" กด "ดูทั้งหมด" ค้นหาทีม G1 แล้วกดแถวของทีม</li><li>ที่การ์ด "เครื่องเรนเดอร์ GPU" กด "แก้ไข" เปลี่ยน "ที่อยู่เครื่อง" เป็นที่อยู่ปลอมชุดที่ 2</li><li>ดูข้อความใต้ช่อง token แล้วใส่ token ปลอมชุดที่ 2 กด "บันทึก"</li><li>ดูการ์ด</li></ol></div>
+  <div class="grid">
+    <div class="sec"><h4>Expected Result</h4><ul><li>พอเปลี่ยนที่อยู่ ใต้ช่อง token ขึ้นข้อความสีแดงว่าต้องใส่ token ของเครื่องใหม่</li><li>บันทึกแล้วการ์ดขึ้นที่อยู่ชุดที่ 2 ที่เดียว</li><li>สถานะเป็น "(ยังไม่ได้ทดสอบ)"</li></ul><div class="hint" style="margin-top:6px">ที่มา: TKH-352</div></div>
+    <div class="sec"><h4>Actual Result</h4><textarea class="actualbox" rows="4" placeholder="— บันทึกผลตอนทดสอบ —"></textarea></div>
+  </div>
+  <div class="sec"><h4>Status</h4><div class="statusrow">
+    <span class="opt pass" data-uid="tc-25027" data-st="pass">PASS</span>
+    <span class="opt fail" data-uid="tc-25027" data-st="fail">FAIL</span>
+    <span class="opt hold" data-uid="tc-25027" data-st="hold">HOLD</span>
+    <span class="opt block" data-uid="tc-25027" data-st="block">BLOCKED</span>
+    <span class="opt skip" data-uid="tc-25027" data-st="skip">SKIP</span>
+  </div></div>
+  <div class="sec jira-sec"><h4>🐞 Jira / Bug (ใส่ได้หลายลิงก์)</h4>
+    <div class="jira-list" data-uid="tc-25027"></div>
+    <div class="jira-add"><input type="text" class="jira-input" data-uid="tc-25027" placeholder="วางลิงก์ Jira หรือพิมพ์ TKH-123 แล้ว Enter"><button class="btn jira-btn" data-uid="tc-25027">+ เพิ่มลิงก์</button></div>
+  </div>
+
+</div></td></tr>
+
+<tr class="trow" data-feat="hr-card" data-level="ui" data-prio="P1" data-kind="boundary" data-ui="yes" onclick="tg(this)">
+  <td><span class="tog">▸</span></td><td class="cid">TC-HGPU-A.8</td>
+  <td class="ctitle">วาง fingerprint แบบทั้งบรรทัดหรือตัวพิมพ์เล็ก → บันทึกเป็นรูปเดียวกัน <span class="kd kd-bnd">Boundary</span></td>
+  <td class="lvl"><span class="lv lvl-ui">UI</span></td>
+  <td><span class="prio p1">P1</span></td>
+  <td class="status" data-uid="tc-25028"><span class="stb pending">รอเทส</span></td>
+  <td class="jira-cell" data-uid="tc-25028"></td>
+</tr>
+<tr class="detail"><td colspan="7"><div class="card">
+  <div class="h-title">วาง fingerprint แบบทั้งบรรทัดหรือตัวพิมพ์เล็ก → บันทึกเป็นรูปเดียวกัน</div>
+  <div class="h-prio"><a class="epic-tag" href="https://kitdi.atlassian.net/browse/TKH-353" target="_blank" rel="noopener" onclick="event.stopPropagation()" title="Epic TKH-353 ใน Jira">🧩 Epic TKH-353</a> · Priority: <b>P1</b> · UI · ประเภท: <b>Boundary</b> <span class="hint">(รูปแบบที่ต่างกันแต่ค่าเดียวกัน)</span> · ผูก แก้ และถอดเครื่องของร้าน</div>
+  <div class="sec"><h4>Precondition</h4><ul><li>ทีม G1 ผูกเครื่องปลอมไว้แล้ว (ทำ A.2)</li></ul></div>
+  <div class="sec"><h4>Test Data</h4><ul><li>ทั้งบรรทัด: sha256 Fingerprint= ตามด้วย fingerprint ปลอม</li><li>ตัวพิมพ์เล็ก: ab พิมพ์ติดกัน 32 ครั้ง</li></ul></div>
+  <div class="sec"><h4>Test Steps</h4><ol><li>เปิดเว็บ TAKRA Hub (UAT) แล้วเข้าสู่ระบบด้วยบัญชีแอดมิน กดเมนู "Admin Console" ที่เมนูซ้าย ที่การ์ด "Subscription ล่าสุด" กด "ดูทั้งหมด" ค้นหาทีม G1 แล้วกดแถวของทีม</li><li>ที่การ์ด "เครื่องเรนเดอร์ GPU" กด "แก้ไข" วาง fingerprint แบบทั้งบรรทัด แล้วกด "บันทึก"</li><li>ที่การ์ด "เครื่องเรนเดอร์ GPU" กด "แก้ไข" วาง fingerprint ตัวพิมพ์เล็กไม่มี : แล้วกด "บันทึก"</li><li>ดูช่อง "fingerprint ใบรับรอง"</li></ol></div>
+  <div class="grid">
+    <div class="sec"><h4>Expected Result</h4><ul><li>บันทึกได้ทั้ง 2 ครั้ง โดยไม่ถูกขอ token ใหม่ (เพราะเป็นค่าเดิม)</li><li>การ์ดขึ้นตัวพิมพ์ใหญ่ คั่นด้วย : ทุก 2 ตัว เหมือนกันทั้ง 2 ครั้ง</li></ul><div class="hint" style="margin-top:6px">ที่มา: TKH-352</div></div>
+    <div class="sec"><h4>Actual Result</h4><textarea class="actualbox" rows="4" placeholder="— บันทึกผลตอนทดสอบ —"></textarea></div>
+  </div>
+  <div class="sec"><h4>Status</h4><div class="statusrow">
+    <span class="opt pass" data-uid="tc-25028" data-st="pass">PASS</span>
+    <span class="opt fail" data-uid="tc-25028" data-st="fail">FAIL</span>
+    <span class="opt hold" data-uid="tc-25028" data-st="hold">HOLD</span>
+    <span class="opt block" data-uid="tc-25028" data-st="block">BLOCKED</span>
+    <span class="opt skip" data-uid="tc-25028" data-st="skip">SKIP</span>
+  </div></div>
+  <div class="sec jira-sec"><h4>🐞 Jira / Bug (ใส่ได้หลายลิงก์)</h4>
+    <div class="jira-list" data-uid="tc-25028"></div>
+    <div class="jira-add"><input type="text" class="jira-input" data-uid="tc-25028" placeholder="วางลิงก์ Jira หรือพิมพ์ TKH-123 แล้ว Enter"><button class="btn jira-btn" data-uid="tc-25028">+ เพิ่มลิงก์</button></div>
+  </div>
+
+</div></td></tr>
+
+<tr class="trow" data-feat="hr-card" data-level="ui" data-prio="P1" data-kind="happy" data-ui="yes" onclick="tg(this)">
+  <td><span class="tog">▸</span></td><td class="cid">TC-HGPU-A.9</td>
+  <td class="ctitle">เพิ่ม relay แล้วล้างช่อง → ถอดเฉพาะ relay เครื่องยังอยู่ <span class="kd kd-happy">Happy Path</span></td>
+  <td class="lvl"><span class="lv lvl-ui">UI</span></td>
+  <td><span class="prio p1">P1</span></td>
+  <td class="status" data-uid="tc-25029"><span class="stb pending">รอเทส</span></td>
+  <td class="jira-cell" data-uid="tc-25029"></td>
+</tr>
+<tr class="detail"><td colspan="7"><div class="card">
+  <div class="h-title">เพิ่ม relay แล้วล้างช่อง → ถอดเฉพาะ relay เครื่องยังอยู่</div>
+  <div class="h-prio"><a class="epic-tag" href="https://kitdi.atlassian.net/browse/TKH-353" target="_blank" rel="noopener" onclick="event.stopPropagation()" title="Epic TKH-353 ใน Jira">🧩 Epic TKH-353</a> · Priority: <b>P1</b> · UI · ประเภท: <b>Happy Path</b> <span class="hint">(flow ปกติ)</span> · ผูก แก้ และถอดเครื่องของร้าน</div>
+  <div class="sec"><h4>Precondition</h4><ul><li>ทีม G1 ผูกเครื่องปลอมไว้แล้ว (ทำ A.2)</li></ul></div>
+  <div class="sec"><h4>Test Steps</h4><ol><li>เปิดเว็บ TAKRA Hub (UAT) แล้วเข้าสู่ระบบด้วยบัญชีแอดมิน กดเมนู "Admin Console" ที่เมนูซ้าย ที่การ์ด "Subscription ล่าสุด" กด "ดูทั้งหมด" ค้นหาทีม G1 แล้วกดแถวของทีม</li><li>ที่การ์ด "เครื่องเรนเดอร์ GPU" กด "แก้ไข" กรอก "ที่อยู่ relay" "fingerprint ใบรับรอง relay (sha256)" และ "กุญแจ relay" ด้วยข้อมูลปลอม แล้วกด "บันทึก"</li><li>ดูการ์ด</li><li>ที่การ์ด "เครื่องเรนเดอร์ GPU" กด "แก้ไข" ลบ "ที่อยู่ relay" และ fingerprint ของ relay ให้ว่าง แล้วกด "บันทึก"</li></ol></div>
+  <div class="grid">
+    <div class="sec"><h4>Expected Result</h4><ul><li>ครั้งแรกการ์ดขึ้นที่อยู่ relay และ "กุญแจ relay" เป็น ••••</li><li>ครั้งที่ 2 ช่องของ relay กลับเป็น — ทั้งหมด</li><li>ที่อยู่เครื่องและ token •••• ยังอยู่เหมือนเดิม</li></ul><div class="hint" style="margin-top:6px">ที่มา: TKH-352</div></div>
+    <div class="sec"><h4>Actual Result</h4><textarea class="actualbox" rows="4" placeholder="— บันทึกผลตอนทดสอบ —"></textarea></div>
+  </div>
+  <div class="sec"><h4>Status</h4><div class="statusrow">
+    <span class="opt pass" data-uid="tc-25029" data-st="pass">PASS</span>
+    <span class="opt fail" data-uid="tc-25029" data-st="fail">FAIL</span>
+    <span class="opt hold" data-uid="tc-25029" data-st="hold">HOLD</span>
+    <span class="opt block" data-uid="tc-25029" data-st="block">BLOCKED</span>
+    <span class="opt skip" data-uid="tc-25029" data-st="skip">SKIP</span>
+  </div></div>
+  <div class="sec jira-sec"><h4>🐞 Jira / Bug (ใส่ได้หลายลิงก์)</h4>
+    <div class="jira-list" data-uid="tc-25029"></div>
+    <div class="jira-add"><input type="text" class="jira-input" data-uid="tc-25029" placeholder="วางลิงก์ Jira หรือพิมพ์ TKH-123 แล้ว Enter"><button class="btn jira-btn" data-uid="tc-25029">+ เพิ่มลิงก์</button></div>
+  </div>
+
+</div></td></tr>
+
+<tr class="featrow" data-featkey="hr-b"><td colspan="7">📁 B · กรอกข้อมูลผิด <span class="rp"><span class="lv lvl-ui">🌐 6</span></span> <span class="epic-owner-wrap">👤 <select class="feat-owner" data-featkey="hr-b"><option value="">— ผู้รับผิดชอบ —</option><option>Wanlee T (Ice)</option><option>Kachain B (Moss)</option></select></span></td></tr>
+<tr class="trow" data-feat="hr-card" data-level="ui" data-prio="P0" data-kind="validation" data-ui="yes" onclick="tg(this)">
+  <td><span class="tog">▸</span></td><td class="cid">TC-HGPU-B.1</td>
+  <td class="ctitle">ผูกครั้งแรกโดยไม่ใส่ token → บันทึกไม่ได้ <span class="kd kd-val">Validation</span></td>
+  <td class="lvl"><span class="lv lvl-ui">UI</span></td>
+  <td><span class="prio p0">P0</span></td>
+  <td class="status" data-uid="tc-25030"><span class="stb pending">รอเทส</span></td>
+  <td class="jira-cell" data-uid="tc-25030"></td>
+</tr>
+<tr class="detail"><td colspan="7"><div class="card">
+  <div class="h-title">ผูกครั้งแรกโดยไม่ใส่ token → บันทึกไม่ได้</div>
+  <div class="h-prio"><a class="epic-tag" href="https://kitdi.atlassian.net/browse/TKH-353" target="_blank" rel="noopener" onclick="event.stopPropagation()" title="Epic TKH-353 ใน Jira">🧩 Epic TKH-353</a> · Priority: <b>P0</b> · UI · ประเภท: <b>Validation</b> <span class="hint">(กรอกผิด · กรอกไม่ครบ)</span> · ผูก แก้ และถอดเครื่องของร้าน</div>
+  <div class="sec"><h4>Precondition</h4><ul><li>ทีม G1 ยังไม่ผูกเครื่อง (ถ้ามีอยู่ ให้กด "ถอดเครื่อง" ก่อน)</li></ul></div>
+  <div class="sec"><h4>Test Steps</h4><ol><li>เปิดเว็บ TAKRA Hub (UAT) แล้วเข้าสู่ระบบด้วยบัญชีแอดมิน กดเมนู "Admin Console" ที่เมนูซ้าย ที่การ์ด "Subscription ล่าสุด" กด "ดูทั้งหมด" ค้นหาทีม G1 แล้วกดแถวของทีม</li><li>ที่การ์ด "เครื่องเรนเดอร์ GPU" กด "เพิ่มเครื่อง" กรอกที่อยู่และ fingerprint ปลอม เว้น "token ของเครื่อง" ว่าง</li><li>กด "บันทึก"</li><li>กด "ยกเลิก" แล้วดูการ์ด</li></ol></div>
+  <div class="grid">
+    <div class="sec"><h4>Expected Result</h4><ul><li>ใต้ช่อง token มีข้อความสีแดง "ผูกเครื่องครั้งแรกต้องใส่ token ของเครื่อง"</li><li>บันทึกไม่ได้ หน้าต่างยังเปิดอยู่</li><li>การ์ดยังเป็น — และมีปุ่ม "เพิ่มเครื่อง"</li></ul><div class="hint" style="margin-top:6px">ที่มา: TKH-352 · TKH-353</div></div>
+    <div class="sec"><h4>Actual Result</h4><textarea class="actualbox" rows="4" placeholder="— บันทึกผลตอนทดสอบ —"></textarea></div>
+  </div>
+  <div class="sec"><h4>Status</h4><div class="statusrow">
+    <span class="opt pass" data-uid="tc-25030" data-st="pass">PASS</span>
+    <span class="opt fail" data-uid="tc-25030" data-st="fail">FAIL</span>
+    <span class="opt hold" data-uid="tc-25030" data-st="hold">HOLD</span>
+    <span class="opt block" data-uid="tc-25030" data-st="block">BLOCKED</span>
+    <span class="opt skip" data-uid="tc-25030" data-st="skip">SKIP</span>
+  </div></div>
+  <div class="sec jira-sec"><h4>🐞 Jira / Bug (ใส่ได้หลายลิงก์)</h4>
+    <div class="jira-list" data-uid="tc-25030"></div>
+    <div class="jira-add"><input type="text" class="jira-input" data-uid="tc-25030" placeholder="วางลิงก์ Jira หรือพิมพ์ TKH-123 แล้ว Enter"><button class="btn jira-btn" data-uid="tc-25030">+ เพิ่มลิงก์</button></div>
+  </div>
+
+</div></td></tr>
+
+<tr class="trow" data-feat="hr-card" data-level="ui" data-prio="P1" data-kind="validation" data-ui="yes" onclick="tg(this)">
+  <td><span class="tog">▸</span></td><td class="cid">TC-HGPU-B.2</td>
+  <td class="ctitle">ที่อยู่เครื่องผิดรูปแบบ → บันทึกไม่ได้พร้อมบอกรูปแบบที่ถูก <span class="kd kd-val">Validation</span></td>
+  <td class="lvl"><span class="lv lvl-ui">UI</span></td>
+  <td><span class="prio p1">P1</span></td>
+  <td class="status" data-uid="tc-25031"><span class="stb pending">รอเทส</span></td>
+  <td class="jira-cell" data-uid="tc-25031"></td>
+</tr>
+<tr class="detail"><td colspan="7"><div class="card">
+  <div class="h-title">ที่อยู่เครื่องผิดรูปแบบ → บันทึกไม่ได้พร้อมบอกรูปแบบที่ถูก</div>
+  <div class="h-prio"><a class="epic-tag" href="https://kitdi.atlassian.net/browse/TKH-353" target="_blank" rel="noopener" onclick="event.stopPropagation()" title="Epic TKH-353 ใน Jira">🧩 Epic TKH-353</a> · Priority: <b>P1</b> · UI · ประเภท: <b>Validation</b> <span class="hint">(กรอกผิด · กรอกไม่ครบ)</span> · ผูก แก้ และถอดเครื่องของร้าน</div>
+  <div class="sec"><h4>Precondition</h4><ul><li>ทีม G1 ยังไม่ผูกเครื่อง (ถ้ามีอยู่ ให้กด "ถอดเครื่อง" ก่อน)</li></ul></div>
+  <div class="sec"><h4>Test Data</h4><ul><li>1) http://uat-hub.takra.ai</li><li>2) https://uat-hub.takra.ai/abc</li><li>3) uat-hub.takra.ai</li></ul></div>
+  <div class="sec"><h4>Test Steps</h4><ol><li>เปิดเว็บ TAKRA Hub (UAT) แล้วเข้าสู่ระบบด้วยบัญชีแอดมิน กดเมนู "Admin Console" ที่เมนูซ้าย ที่การ์ด "Subscription ล่าสุด" กด "ดูทั้งหมด" ค้นหาทีม G1 แล้วกดแถวของทีม</li><li>ที่การ์ด "เครื่องเรนเดอร์ GPU" กด "เพิ่มเครื่อง" แล้วกรอก "ที่อยู่เครื่อง" "fingerprint ใบรับรอง (sha256)" และ "token ของเครื่อง" ด้วยข้อมูลปลอม</li><li>เปลี่ยน "ที่อยู่เครื่อง" เป็นค่าที่ 1 แล้วกด "บันทึก"</li><li>ทำซ้ำกับค่าที่ 2 และ 3 แล้วกด "ยกเลิก"</li></ol></div>
+  <div class="grid">
+    <div class="sec"><h4>Expected Result</h4><ul><li>ทั้ง 3 ค่าบันทึกไม่ได้ ขึ้นข้อความว่าต้องเป็น https://&lt;host&gt;:&lt;port&gt; (ไม่มี path)</li><li>ค่าที่กรอกในช่องอื่นไม่หาย</li><li>การ์ดยังเป็น —</li></ul><div class="hint" style="margin-top:6px">ที่มา: TKH-353</div></div>
+    <div class="sec"><h4>Actual Result</h4><textarea class="actualbox" rows="4" placeholder="— บันทึกผลตอนทดสอบ —"></textarea></div>
+  </div>
+  <div class="sec"><h4>Status</h4><div class="statusrow">
+    <span class="opt pass" data-uid="tc-25031" data-st="pass">PASS</span>
+    <span class="opt fail" data-uid="tc-25031" data-st="fail">FAIL</span>
+    <span class="opt hold" data-uid="tc-25031" data-st="hold">HOLD</span>
+    <span class="opt block" data-uid="tc-25031" data-st="block">BLOCKED</span>
+    <span class="opt skip" data-uid="tc-25031" data-st="skip">SKIP</span>
+  </div></div>
+  <div class="sec jira-sec"><h4>🐞 Jira / Bug (ใส่ได้หลายลิงก์)</h4>
+    <div class="jira-list" data-uid="tc-25031"></div>
+    <div class="jira-add"><input type="text" class="jira-input" data-uid="tc-25031" placeholder="วางลิงก์ Jira หรือพิมพ์ TKH-123 แล้ว Enter"><button class="btn jira-btn" data-uid="tc-25031">+ เพิ่มลิงก์</button></div>
+  </div>
+
+</div></td></tr>
+
+<tr class="trow" data-feat="hr-card" data-level="ui" data-prio="P1" data-kind="negative" data-ui="yes" onclick="tg(this)">
+  <td><span class="tog">▸</span></td><td class="cid">TC-HGPU-B.3</td>
+  <td class="ctitle">ใส่ที่อยู่ในวงเน็ตภายใน → ไม่ให้ผูก <span class="kd kd-neg">Negative</span></td>
+  <td class="lvl"><span class="lv lvl-ui">UI</span></td>
+  <td><span class="prio p1">P1</span></td>
+  <td class="status" data-uid="tc-25032"><span class="stb pending">รอเทส</span></td>
+  <td class="jira-cell" data-uid="tc-25032"></td>
+</tr>
+<tr class="detail"><td colspan="7"><div class="card">
+  <div class="h-title">ใส่ที่อยู่ในวงเน็ตภายใน → ไม่ให้ผูก</div>
+  <div class="h-prio"><a class="epic-tag" href="https://kitdi.atlassian.net/browse/TKH-353" target="_blank" rel="noopener" onclick="event.stopPropagation()" title="Epic TKH-353 ใน Jira">🧩 Epic TKH-353</a> · Priority: <b>P1</b> · UI · ประเภท: <b>Negative</b> <span class="hint">(สิ่งที่ต้องไม่ผ่าน)</span> · ผูก แก้ และถอดเครื่องของร้าน</div>
+  <div class="sec"><h4>Precondition</h4><ul><li>ทีม G1 ยังไม่ผูกเครื่อง (ถ้ามีอยู่ ให้กด "ถอดเครื่อง" ก่อน)</li></ul></div>
+  <div class="sec"><h4>Test Data</h4><ul><li>1) https://10.0.0.1:8443</li><li>2) https://127.0.0.1:8443</li><li>3) https://localhost:8443</li></ul></div>
+  <div class="sec"><h4>Test Steps</h4><ol><li>เปิดเว็บ TAKRA Hub (UAT) แล้วเข้าสู่ระบบด้วยบัญชีแอดมิน กดเมนู "Admin Console" ที่เมนูซ้าย ที่การ์ด "Subscription ล่าสุด" กด "ดูทั้งหมด" ค้นหาทีม G1 แล้วกดแถวของทีม</li><li>ที่การ์ด "เครื่องเรนเดอร์ GPU" กด "เพิ่มเครื่อง" แล้วกรอก "ที่อยู่เครื่อง" "fingerprint ใบรับรอง (sha256)" และ "token ของเครื่อง" ด้วยข้อมูลปลอม</li><li>เปลี่ยน "ที่อยู่เครื่อง" เป็นค่าที่ 1 แล้วกด "บันทึก"</li><li>ทำซ้ำกับค่าที่ 2 และ 3 แล้วกด "ยกเลิก"</li></ol></div>
+  <div class="grid">
+    <div class="sec"><h4>Expected Result</h4><ul><li>ทั้ง 3 ค่าขึ้นข้อความที่เริ่มด้วย "ที่อยู่เครื่องเรนเดอร์ต้องเป็นเครื่องบนอินเทอร์เน็ต"</li><li>การ์ดยังเป็น —</li></ul><div class="hint" style="margin-top:6px">ที่มา: TKH-352</div></div>
+    <div class="sec"><h4>Actual Result</h4><textarea class="actualbox" rows="4" placeholder="— บันทึกผลตอนทดสอบ —"></textarea></div>
+  </div>
+  <div class="sec"><h4>Status</h4><div class="statusrow">
+    <span class="opt pass" data-uid="tc-25032" data-st="pass">PASS</span>
+    <span class="opt fail" data-uid="tc-25032" data-st="fail">FAIL</span>
+    <span class="opt hold" data-uid="tc-25032" data-st="hold">HOLD</span>
+    <span class="opt block" data-uid="tc-25032" data-st="block">BLOCKED</span>
+    <span class="opt skip" data-uid="tc-25032" data-st="skip">SKIP</span>
+  </div></div>
+  <div class="sec jira-sec"><h4>🐞 Jira / Bug (ใส่ได้หลายลิงก์)</h4>
+    <div class="jira-list" data-uid="tc-25032"></div>
+    <div class="jira-add"><input type="text" class="jira-input" data-uid="tc-25032" placeholder="วางลิงก์ Jira หรือพิมพ์ TKH-123 แล้ว Enter"><button class="btn jira-btn" data-uid="tc-25032">+ เพิ่มลิงก์</button></div>
+  </div>
+
+</div></td></tr>
+
+<tr class="trow" data-feat="hr-card" data-level="ui" data-prio="P1" data-kind="negative" data-ui="yes" onclick="tg(this)">
+  <td><span class="tog">▸</span></td><td class="cid">TC-HGPU-B.4</td>
+  <td class="ctitle">ชื่อเครื่องที่ไม่มีอยู่จริง → บอกว่าหาไม่เจอ <span class="kd kd-neg">Negative</span></td>
+  <td class="lvl"><span class="lv lvl-ui">UI</span></td>
+  <td><span class="prio p1">P1</span></td>
+  <td class="status" data-uid="tc-25033"><span class="stb pending">รอเทส</span></td>
+  <td class="jira-cell" data-uid="tc-25033"></td>
+</tr>
+<tr class="detail"><td colspan="7"><div class="card">
+  <div class="h-title">ชื่อเครื่องที่ไม่มีอยู่จริง → บอกว่าหาไม่เจอ</div>
+  <div class="h-prio"><a class="epic-tag" href="https://kitdi.atlassian.net/browse/TKH-353" target="_blank" rel="noopener" onclick="event.stopPropagation()" title="Epic TKH-353 ใน Jira">🧩 Epic TKH-353</a> · Priority: <b>P1</b> · UI · ประเภท: <b>Negative</b> <span class="hint">(สิ่งที่ต้องไม่ผ่าน)</span> · ผูก แก้ และถอดเครื่องของร้าน</div>
+  <div class="sec"><div class="hint" style="padding:6px 8px;border-left:3px solid #d97706;background:rgba(217,119,6,.07)">📌 <b>หมายเหตุ:</b> ถ้าบันทึกได้ ให้เช็กก่อนว่าชื่อนี้ไม่ได้ถูกตั้งให้ชี้ไปที่ไหน</div></div>
+  <div class="sec"><h4>Precondition</h4><ul><li>ทีม G1 ยังไม่ผูกเครื่อง (ถ้ามีอยู่ ให้กด "ถอดเครื่อง" ก่อน)</li></ul></div>
+  <div class="sec"><h4>Test Steps</h4><ol><li>เปิดเว็บ TAKRA Hub (UAT) แล้วเข้าสู่ระบบด้วยบัญชีแอดมิน กดเมนู "Admin Console" ที่เมนูซ้าย ที่การ์ด "Subscription ล่าสุด" กด "ดูทั้งหมด" ค้นหาทีม G1 แล้วกดแถวของทีม</li><li>ที่การ์ด "เครื่องเรนเดอร์ GPU" กด "เพิ่มเครื่อง" แล้วกรอก "ที่อยู่เครื่อง" "fingerprint ใบรับรอง (sha256)" และ "token ของเครื่อง" ด้วยข้อมูลปลอม</li><li>เปลี่ยน "ที่อยู่เครื่อง" เป็น https://qa-no-such-host.takra.ai:8443 แล้วกด "บันทึก"</li><li>กด "ยกเลิก" แล้วดูการ์ด</li></ol></div>
+  <div class="grid">
+    <div class="sec"><h4>Expected Result</h4><ul><li>ขึ้น "หาที่อยู่เครื่องเรนเดอร์ไม่เจอ — ตรวจชื่อโฮสต์อีกครั้ง"</li><li>การ์ดยังเป็น —</li></ul><div class="hint" style="margin-top:6px">ที่มา: TKH-352</div></div>
+    <div class="sec"><h4>Actual Result</h4><textarea class="actualbox" rows="4" placeholder="— บันทึกผลตอนทดสอบ —"></textarea></div>
+  </div>
+  <div class="sec"><h4>Status</h4><div class="statusrow">
+    <span class="opt pass" data-uid="tc-25033" data-st="pass">PASS</span>
+    <span class="opt fail" data-uid="tc-25033" data-st="fail">FAIL</span>
+    <span class="opt hold" data-uid="tc-25033" data-st="hold">HOLD</span>
+    <span class="opt block" data-uid="tc-25033" data-st="block">BLOCKED</span>
+    <span class="opt skip" data-uid="tc-25033" data-st="skip">SKIP</span>
+  </div></div>
+  <div class="sec jira-sec"><h4>🐞 Jira / Bug (ใส่ได้หลายลิงก์)</h4>
+    <div class="jira-list" data-uid="tc-25033"></div>
+    <div class="jira-add"><input type="text" class="jira-input" data-uid="tc-25033" placeholder="วางลิงก์ Jira หรือพิมพ์ TKH-123 แล้ว Enter"><button class="btn jira-btn" data-uid="tc-25033">+ เพิ่มลิงก์</button></div>
+  </div>
+
+</div></td></tr>
+
+<tr class="trow" data-feat="hr-card" data-level="ui" data-prio="P1" data-kind="validation" data-ui="yes" onclick="tg(this)">
+  <td><span class="tog">▸</span></td><td class="cid">TC-HGPU-B.5</td>
+  <td class="ctitle">fingerprint ไม่ครบ หรือ token สั้น → บันทึกไม่ได้ <span class="kd kd-val">Validation</span></td>
+  <td class="lvl"><span class="lv lvl-ui">UI</span></td>
+  <td><span class="prio p1">P1</span></td>
+  <td class="status" data-uid="tc-25034"><span class="stb pending">รอเทส</span></td>
+  <td class="jira-cell" data-uid="tc-25034"></td>
+</tr>
+<tr class="detail"><td colspan="7"><div class="card">
+  <div class="h-title">fingerprint ไม่ครบ หรือ token สั้น → บันทึกไม่ได้</div>
+  <div class="h-prio"><a class="epic-tag" href="https://kitdi.atlassian.net/browse/TKH-353" target="_blank" rel="noopener" onclick="event.stopPropagation()" title="Epic TKH-353 ใน Jira">🧩 Epic TKH-353</a> · Priority: <b>P1</b> · UI · ประเภท: <b>Validation</b> <span class="hint">(กรอกผิด · กรอกไม่ครบ)</span> · ผูก แก้ และถอดเครื่องของร้าน</div>
+  <div class="sec"><h4>Precondition</h4><ul><li>ทีม G1 ยังไม่ผูกเครื่อง (ถ้ามีอยู่ ให้กด "ถอดเครื่อง" ก่อน)</li></ul></div>
+  <div class="sec"><h4>Test Steps</h4><ol><li>เปิดเว็บ TAKRA Hub (UAT) แล้วเข้าสู่ระบบด้วยบัญชีแอดมิน กดเมนู "Admin Console" ที่เมนูซ้าย ที่การ์ด "Subscription ล่าสุด" กด "ดูทั้งหมด" ค้นหาทีม G1 แล้วกดแถวของทีม</li><li>ที่การ์ด "เครื่องเรนเดอร์ GPU" กด "เพิ่มเครื่อง" แล้วกรอก "ที่อยู่เครื่อง" "fingerprint ใบรับรอง (sha256)" และ "token ของเครื่อง" ด้วยข้อมูลปลอม</li><li>ลบ 2 ตัวท้ายของ fingerprint แล้วกด "บันทึก"</li><li>ใส่ fingerprint ให้ครบ เปลี่ยน token เป็น 1234 แล้วกด "บันทึก"</li><li>กด "ยกเลิก"</li></ol></div>
+  <div class="grid">
+    <div class="sec"><h4>Expected Result</h4><ul><li>ครั้งแรกขึ้น "fingerprint ต้องเป็น sha256 ของใบรับรอง (hex 32 ไบต์)"</li><li>ครั้งที่ 2 ขึ้น "token สั้นเกินไป"</li><li>การ์ดยังเป็น —</li></ul><div class="hint" style="margin-top:6px">ที่มา: TKH-352</div></div>
+    <div class="sec"><h4>Actual Result</h4><textarea class="actualbox" rows="4" placeholder="— บันทึกผลตอนทดสอบ —"></textarea></div>
+  </div>
+  <div class="sec"><h4>Status</h4><div class="statusrow">
+    <span class="opt pass" data-uid="tc-25034" data-st="pass">PASS</span>
+    <span class="opt fail" data-uid="tc-25034" data-st="fail">FAIL</span>
+    <span class="opt hold" data-uid="tc-25034" data-st="hold">HOLD</span>
+    <span class="opt block" data-uid="tc-25034" data-st="block">BLOCKED</span>
+    <span class="opt skip" data-uid="tc-25034" data-st="skip">SKIP</span>
+  </div></div>
+  <div class="sec jira-sec"><h4>🐞 Jira / Bug (ใส่ได้หลายลิงก์)</h4>
+    <div class="jira-list" data-uid="tc-25034"></div>
+    <div class="jira-add"><input type="text" class="jira-input" data-uid="tc-25034" placeholder="วางลิงก์ Jira หรือพิมพ์ TKH-123 แล้ว Enter"><button class="btn jira-btn" data-uid="tc-25034">+ เพิ่มลิงก์</button></div>
+  </div>
+
+</div></td></tr>
+
+<tr class="trow" data-feat="hr-card" data-level="ui" data-prio="P1" data-kind="validation" data-ui="yes" onclick="tg(this)">
+  <td><span class="tog">▸</span></td><td class="cid">TC-HGPU-B.6</td>
+  <td class="ctitle">กรอก relay ไม่ครบหรือกุญแจผิด → บันทึกไม่ได้ เครื่องเดิมไม่หาย <span class="kd kd-val">Validation</span></td>
+  <td class="lvl"><span class="lv lvl-ui">UI</span></td>
+  <td><span class="prio p1">P1</span></td>
+  <td class="status" data-uid="tc-25035"><span class="stb pending">รอเทส</span></td>
+  <td class="jira-cell" data-uid="tc-25035"></td>
+</tr>
+<tr class="detail"><td colspan="7"><div class="card">
+  <div class="h-title">กรอก relay ไม่ครบหรือกุญแจผิด → บันทึกไม่ได้ เครื่องเดิมไม่หาย</div>
+  <div class="h-prio"><a class="epic-tag" href="https://kitdi.atlassian.net/browse/TKH-353" target="_blank" rel="noopener" onclick="event.stopPropagation()" title="Epic TKH-353 ใน Jira">🧩 Epic TKH-353</a> · Priority: <b>P1</b> · UI · ประเภท: <b>Validation</b> <span class="hint">(กรอกผิด · กรอกไม่ครบ)</span> · ผูก แก้ และถอดเครื่องของร้าน</div>
+  <div class="sec"><h4>Precondition</h4><ul><li>ทีม G1 ผูกเครื่องปลอมไว้แล้ว (ทำ A.2)</li><li>ทีม G1 ยังไม่มี relay</li></ul></div>
+  <div class="sec"><h4>Test Steps</h4><ol><li>เปิดเว็บ TAKRA Hub (UAT) แล้วเข้าสู่ระบบด้วยบัญชีแอดมิน กดเมนู "Admin Console" ที่เมนูซ้าย ที่การ์ด "Subscription ล่าสุด" กด "ดูทั้งหมด" ค้นหาทีม G1 แล้วกดแถวของทีม</li><li>ที่การ์ด "เครื่องเรนเดอร์ GPU" กด "แก้ไข" กรอกที่อยู่และ fingerprint ปลอมของ relay เว้น "กุญแจ relay" ว่าง แล้วกด "บันทึก"</li><li>ใส่ "กุญแจ relay" เป็น abc แล้วกด "บันทึก"</li><li>กด "ยกเลิก" แล้วดูการ์ด</li></ol></div>
+  <div class="grid">
+    <div class="sec"><h4>Expected Result</h4><ul><li>ครั้งแรกใต้ช่องขึ้น "ผูก relay ครั้งแรกต้องใส่กุญแจ relay" และบันทึกไม่ได้</li><li>ครั้งที่ 2 ขึ้น "กุญแจ relay ต้องเป็น hex 64 ตัว"</li><li>ที่อยู่เครื่องเดิมยังอยู่ และช่อง relay เป็น —</li></ul><div class="hint" style="margin-top:6px">ที่มา: TKH-352</div></div>
+    <div class="sec"><h4>Actual Result</h4><textarea class="actualbox" rows="4" placeholder="— บันทึกผลตอนทดสอบ —"></textarea></div>
+  </div>
+  <div class="sec"><h4>Status</h4><div class="statusrow">
+    <span class="opt pass" data-uid="tc-25035" data-st="pass">PASS</span>
+    <span class="opt fail" data-uid="tc-25035" data-st="fail">FAIL</span>
+    <span class="opt hold" data-uid="tc-25035" data-st="hold">HOLD</span>
+    <span class="opt block" data-uid="tc-25035" data-st="block">BLOCKED</span>
+    <span class="opt skip" data-uid="tc-25035" data-st="skip">SKIP</span>
+  </div></div>
+  <div class="sec jira-sec"><h4>🐞 Jira / Bug (ใส่ได้หลายลิงก์)</h4>
+    <div class="jira-list" data-uid="tc-25035"></div>
+    <div class="jira-add"><input type="text" class="jira-input" data-uid="tc-25035" placeholder="วางลิงก์ Jira หรือพิมพ์ TKH-123 แล้ว Enter"><button class="btn jira-btn" data-uid="tc-25035">+ เพิ่มลิงก์</button></div>
+  </div>
+
+</div></td></tr>
+
+
+<!-- hr-test -->
+<tr class="epicrow" data-epic="hr-test"><td colspan="7">📶 ปุ่มทดสอบการเชื่อมต่อ <span class="rp">(5 เคส)</span> <a class="epic-tag" href="https://kitdi.atlassian.net/browse/TKH-353" target="_blank" rel="noopener" onclick="event.stopPropagation()" title="Epic TKH-353 ใน Jira">🧩 Epic TKH-353</a></td></tr>
+<tr class="featrow" data-featkey="hr-c"><td colspan="7">📁 C · ทดสอบการเชื่อมต่อ <span class="rp"><span class="lv lvl-ui">🌐 5</span></span> <span class="epic-owner-wrap">👤 <select class="feat-owner" data-featkey="hr-c"><option value="">— ผู้รับผิดชอบ —</option><option>Wanlee T (Ice)</option><option>Kachain B (Moss)</option></select></span></td></tr>
+<tr class="trow" data-feat="hr-test" data-level="ui" data-prio="P0" data-kind="happy" data-ui="yes" onclick="tg(this)">
+  <td><span class="tog">▸</span></td><td class="cid">TC-HGPU-C.1</td>
+  <td class="ctitle">ทดสอบเครื่องจริงที่เปิดอยู่ → ขึ้นออนไลน์ <span class="kd kd-happy">Happy Path</span></td>
+  <td class="lvl"><span class="lv lvl-ui">UI</span></td>
+  <td><span class="prio p0">P0</span></td>
+  <td class="status" data-uid="tc-25036"><span class="stb pending">รอเทส</span></td>
+  <td class="jira-cell" data-uid="tc-25036"></td>
+</tr>
+<tr class="detail"><td colspan="7"><div class="card">
+  <div class="h-title">ทดสอบเครื่องจริงที่เปิดอยู่ → ขึ้นออนไลน์</div>
+  <div class="h-prio"><a class="epic-tag" href="https://kitdi.atlassian.net/browse/TKH-353" target="_blank" rel="noopener" onclick="event.stopPropagation()" title="Epic TKH-353 ใน Jira">🧩 Epic TKH-353</a> · Priority: <b>P0</b> · UI · ประเภท: <b>Happy Path</b> <span class="hint">(flow ปกติ)</span> · ปุ่มทดสอบการเชื่อมต่อ</div>
+  <div class="sec"><div class="hint" style="padding:6px 8px;border-left:3px solid #d97706;background:rgba(217,119,6,.07)">📌 <b>หมายเหตุ:</b> 🖥️ ต้องใช้เครื่อง GPU จริง · ถ้าทำ TC-GPU-A.3 ในชีต "โหมดเช่าเครื่อง GPU" แล้ว ใช้ผลนั้นได้</div></div>
+  <div class="sec"><h4>Precondition</h4><ul><li>ทีม G1 ยังไม่ผูกเครื่อง (ถ้ามีอยู่ ให้กด "ถอดเครื่อง" ก่อน)</li></ul></div>
+  <div class="sec"><h4>Test Steps</h4><ol><li>เปิดเว็บ TAKRA Hub (UAT) แล้วเข้าสู่ระบบด้วยบัญชีแอดมิน กดเมนู "Admin Console" ที่เมนูซ้าย ที่การ์ด "Subscription ล่าสุด" กด "ดูทั้งหมด" ค้นหาทีม G1 แล้วกดแถวของทีม</li><li>ที่การ์ด "เครื่องเรนเดอร์ GPU" กด "เพิ่มเครื่อง" วางรหัสเชื่อมต่อของเครื่องทดสอบ กด "เติมจากรหัส" แล้วกด "บันทึก"</li><li>กด "ทดสอบการเชื่อมต่อ"</li><li>ดูช่อง "สถานะ" และ "สถานะ relay"</li></ol></div>
+  <div class="grid">
+    <div class="sec"><h4>Expected Result</h4><ul><li>ระหว่างรอ ปุ่มขึ้น "กำลังทดสอบ…" และกดซ้ำไม่ได้</li><li>"สถานะ" ขึ้น "ออนไลน์" พร้อมเวลาตอบเป็นมิลลิวินาที</li><li>"สถานะ relay" ขึ้น "ออนไลน์"</li></ul><div class="hint" style="margin-top:6px">ที่มา: TKH-352 · TKH-353</div></div>
+    <div class="sec"><h4>Actual Result</h4><textarea class="actualbox" rows="4" placeholder="— บันทึกผลตอนทดสอบ —"></textarea></div>
+  </div>
+  <div class="sec"><h4>Status</h4><div class="statusrow">
+    <span class="opt pass" data-uid="tc-25036" data-st="pass">PASS</span>
+    <span class="opt fail" data-uid="tc-25036" data-st="fail">FAIL</span>
+    <span class="opt hold" data-uid="tc-25036" data-st="hold">HOLD</span>
+    <span class="opt block" data-uid="tc-25036" data-st="block">BLOCKED</span>
+    <span class="opt skip" data-uid="tc-25036" data-st="skip">SKIP</span>
+  </div></div>
+  <div class="sec jira-sec"><h4>🐞 Jira / Bug (ใส่ได้หลายลิงก์)</h4>
+    <div class="jira-list" data-uid="tc-25036"></div>
+    <div class="jira-add"><input type="text" class="jira-input" data-uid="tc-25036" placeholder="วางลิงก์ Jira หรือพิมพ์ TKH-123 แล้ว Enter"><button class="btn jira-btn" data-uid="tc-25036">+ เพิ่มลิงก์</button></div>
+  </div>
+
+</div></td></tr>
+
+<tr class="trow" data-feat="hr-test" data-level="ui" data-prio="P0" data-kind="negative" data-ui="yes" onclick="tg(this)">
+  <td><span class="tog">▸</span></td><td class="cid">TC-HGPU-C.2</td>
+  <td class="ctitle">fingerprint ไม่ตรงกับเครื่อง → ขึ้นแดง ไม่ขึ้นออนไลน์ <span class="kd kd-neg">Negative</span></td>
+  <td class="lvl"><span class="lv lvl-ui">UI</span></td>
+  <td><span class="prio p0">P0</span></td>
+  <td class="status" data-uid="tc-25037"><span class="stb pending">รอเทส</span></td>
+  <td class="jira-cell" data-uid="tc-25037"></td>
+</tr>
+<tr class="detail"><td colspan="7"><div class="card">
+  <div class="h-title">fingerprint ไม่ตรงกับเครื่อง → ขึ้นแดง ไม่ขึ้นออนไลน์</div>
+  <div class="h-prio"><a class="epic-tag" href="https://kitdi.atlassian.net/browse/TKH-353" target="_blank" rel="noopener" onclick="event.stopPropagation()" title="Epic TKH-353 ใน Jira">🧩 Epic TKH-353</a> · Priority: <b>P0</b> · UI · ประเภท: <b>Negative</b> <span class="hint">(สิ่งที่ต้องไม่ผ่าน)</span> · ปุ่มทดสอบการเชื่อมต่อ</div>
+  <div class="sec"><h4>Precondition</h4><ul><li>ทีม G1 ผูกเครื่องปลอมไว้แล้ว (ทำ A.2)</li></ul></div>
+  <div class="sec"><h4>Test Steps</h4><ol><li>เปิดเว็บ TAKRA Hub (UAT) แล้วเข้าสู่ระบบด้วยบัญชีแอดมิน กดเมนู "Admin Console" ที่เมนูซ้าย ที่การ์ด "Subscription ล่าสุด" กด "ดูทั้งหมด" ค้นหาทีม G1 แล้วกดแถวของทีม</li><li>ที่การ์ด "เครื่องเรนเดอร์ GPU" กด "แก้ไข" ตรวจว่า "ที่อยู่เครื่อง" เป็นที่อยู่ปลอมชุดที่ 1 แล้วกด "ยกเลิก"</li><li>กด "ทดสอบการเชื่อมต่อ"</li><li>ดูช่อง "สถานะ"</li></ol></div>
+  <div class="grid">
+    <div class="sec"><h4>Expected Result</h4><ul><li>ขึ้น "ใบรับรองของเครื่องไม่ตรงกับ fingerprint ที่บันทึกไว้" เป็นสีแดง</li><li>ใต้ข้อความมี fingerprint ที่เครื่องส่งมา</li><li>ไม่มีคำว่า "ออนไลน์"</li></ul><div class="hint" style="margin-top:6px">ที่มา: TKH-352 · TKH-353</div></div>
+    <div class="sec"><h4>Actual Result</h4><textarea class="actualbox" rows="4" placeholder="— บันทึกผลตอนทดสอบ —"></textarea></div>
+  </div>
+  <div class="sec"><h4>Status</h4><div class="statusrow">
+    <span class="opt pass" data-uid="tc-25037" data-st="pass">PASS</span>
+    <span class="opt fail" data-uid="tc-25037" data-st="fail">FAIL</span>
+    <span class="opt hold" data-uid="tc-25037" data-st="hold">HOLD</span>
+    <span class="opt block" data-uid="tc-25037" data-st="block">BLOCKED</span>
+    <span class="opt skip" data-uid="tc-25037" data-st="skip">SKIP</span>
+  </div></div>
+  <div class="sec jira-sec"><h4>🐞 Jira / Bug (ใส่ได้หลายลิงก์)</h4>
+    <div class="jira-list" data-uid="tc-25037"></div>
+    <div class="jira-add"><input type="text" class="jira-input" data-uid="tc-25037" placeholder="วางลิงก์ Jira หรือพิมพ์ TKH-123 แล้ว Enter"><button class="btn jira-btn" data-uid="tc-25037">+ เพิ่มลิงก์</button></div>
+  </div>
+
+</div></td></tr>
+
+<tr class="trow" data-feat="hr-test" data-level="ui" data-prio="P0" data-kind="exception" data-ui="yes" onclick="tg(this)">
+  <td><span class="tog">▸</span></td><td class="cid">TC-HGPU-C.3</td>
+  <td class="ctitle">เครื่องไม่ตอบ → บอกว่าต่อไม่ได้ ไม่ค้าง <span class="kd kd-exc">Exception</span></td>
+  <td class="lvl"><span class="lv lvl-ui">UI</span></td>
+  <td><span class="prio p0">P0</span></td>
+  <td class="status" data-uid="tc-25038"><span class="stb pending">รอเทส</span></td>
+  <td class="jira-cell" data-uid="tc-25038"></td>
+</tr>
+<tr class="detail"><td colspan="7"><div class="card">
+  <div class="h-title">เครื่องไม่ตอบ → บอกว่าต่อไม่ได้ ไม่ค้าง</div>
+  <div class="h-prio"><a class="epic-tag" href="https://kitdi.atlassian.net/browse/TKH-353" target="_blank" rel="noopener" onclick="event.stopPropagation()" title="Epic TKH-353 ใน Jira">🧩 Epic TKH-353</a> · Priority: <b>P0</b> · UI · ประเภท: <b>Exception</b> <span class="hint">(เครื่องไม่ตอบ)</span> · ปุ่มทดสอบการเชื่อมต่อ</div>
+  <div class="sec"><h4>Precondition</h4><ul><li>ทีม G1 ผูกเครื่องปลอมไว้แล้ว (ทำ A.2)</li></ul></div>
+  <div class="sec"><h4>Test Steps</h4><ol><li>เปิดเว็บ TAKRA Hub (UAT) แล้วเข้าสู่ระบบด้วยบัญชีแอดมิน กดเมนู "Admin Console" ที่เมนูซ้าย ที่การ์ด "Subscription ล่าสุด" กด "ดูทั้งหมด" ค้นหาทีม G1 แล้วกดแถวของทีม</li><li>ที่การ์ด "เครื่องเรนเดอร์ GPU" กด "แก้ไข" เปลี่ยน "ที่อยู่เครื่อง" เป็นที่อยู่ปลอมชุดที่ 2 ใส่ token ปลอม แล้วกด "บันทึก"</li><li>กด "ทดสอบการเชื่อมต่อ" แล้วจับเวลา</li><li>ดูช่อง "สถานะ"</li></ol></div>
+  <div class="grid">
+    <div class="sec"><h4>Expected Result</h4><ul><li>ได้ผลภายในประมาณ 5 วินาที</li><li>ขึ้น "เชื่อมต่อเครื่องไม่ได้" หรือ "เครื่องไม่ตอบภายในเวลาที่กำหนด" เป็นสีแดง</li><li>ปุ่มกลับมากดได้อีก</li></ul><div class="hint" style="margin-top:6px">ที่มา: TKH-352 · TKH-353</div></div>
+    <div class="sec"><h4>Actual Result</h4><textarea class="actualbox" rows="4" placeholder="— บันทึกผลตอนทดสอบ —"></textarea></div>
+  </div>
+  <div class="sec"><h4>Status</h4><div class="statusrow">
+    <span class="opt pass" data-uid="tc-25038" data-st="pass">PASS</span>
+    <span class="opt fail" data-uid="tc-25038" data-st="fail">FAIL</span>
+    <span class="opt hold" data-uid="tc-25038" data-st="hold">HOLD</span>
+    <span class="opt block" data-uid="tc-25038" data-st="block">BLOCKED</span>
+    <span class="opt skip" data-uid="tc-25038" data-st="skip">SKIP</span>
+  </div></div>
+  <div class="sec jira-sec"><h4>🐞 Jira / Bug (ใส่ได้หลายลิงก์)</h4>
+    <div class="jira-list" data-uid="tc-25038"></div>
+    <div class="jira-add"><input type="text" class="jira-input" data-uid="tc-25038" placeholder="วางลิงก์ Jira หรือพิมพ์ TKH-123 แล้ว Enter"><button class="btn jira-btn" data-uid="tc-25038">+ เพิ่มลิงก์</button></div>
+  </div>
+
+</div></td></tr>
+
+<tr class="trow" data-feat="hr-test" data-level="ui" data-prio="P1" data-kind="negative" data-ui="yes" onclick="tg(this)">
+  <td><span class="tog">▸</span></td><td class="cid">TC-HGPU-C.4</td>
+  <td class="ctitle">กุญแจ relay ผิด → เครื่องออนไลน์ แต่ relay ขึ้นแดง <span class="kd kd-neg">Negative</span></td>
+  <td class="lvl"><span class="lv lvl-ui">UI</span></td>
+  <td><span class="prio p1">P1</span></td>
+  <td class="status" data-uid="tc-25039"><span class="stb pending">รอเทส</span></td>
+  <td class="jira-cell" data-uid="tc-25039"></td>
+</tr>
+<tr class="detail"><td colspan="7"><div class="card">
+  <div class="h-title">กุญแจ relay ผิด → เครื่องออนไลน์ แต่ relay ขึ้นแดง</div>
+  <div class="h-prio"><a class="epic-tag" href="https://kitdi.atlassian.net/browse/TKH-353" target="_blank" rel="noopener" onclick="event.stopPropagation()" title="Epic TKH-353 ใน Jira">🧩 Epic TKH-353</a> · Priority: <b>P1</b> · UI · ประเภท: <b>Negative</b> <span class="hint">(สิ่งที่ต้องไม่ผ่าน)</span> · ปุ่มทดสอบการเชื่อมต่อ</div>
+  <div class="sec"><div class="hint" style="padding:6px 8px;border-left:3px solid #d97706;background:rgba(217,119,6,.07)">📌 <b>หมายเหตุ:</b> 🖥️ ต้องใช้เครื่อง GPU จริง</div></div>
+  <div class="sec"><h4>Precondition</h4><ul><li>ทำ C.1 แล้ว</li></ul></div>
+  <div class="sec"><h4>Test Steps</h4><ol><li>เปิดเว็บ TAKRA Hub (UAT) แล้วเข้าสู่ระบบด้วยบัญชีแอดมิน กดเมนู "Admin Console" ที่เมนูซ้าย ที่การ์ด "Subscription ล่าสุด" กด "ดูทั้งหมด" ค้นหาทีม G1 แล้วกดแถวของทีม</li><li>ที่การ์ด "เครื่องเรนเดอร์ GPU" กด "แก้ไข" เปลี่ยนแค่ "กุญแจ relay" เป็นกุญแจปลอม แล้วกด "บันทึก"</li><li>กด "ทดสอบการเชื่อมต่อ"</li><li>ที่การ์ด "เครื่องเรนเดอร์ GPU" กด "แก้ไข" วางรหัสเชื่อมต่อของเครื่องจริง กด "เติมจากรหัส" กด "บันทึก" แล้วทดสอบอีกครั้ง</li></ol></div>
+  <div class="grid">
+    <div class="sec"><h4>Expected Result</h4><ul><li>ครั้งแรก "สถานะ" ขึ้น "ออนไลน์" แต่ "สถานะ relay" ขึ้น "กุญแจ relay ไม่ตรงกับเครื่อง"</li><li>ใส่กุญแจจริงกลับแล้ว ขึ้น "ออนไลน์" ทั้ง 2 ช่อง</li></ul><div class="hint" style="margin-top:6px">ที่มา: TKH-352</div></div>
+    <div class="sec"><h4>Actual Result</h4><textarea class="actualbox" rows="4" placeholder="— บันทึกผลตอนทดสอบ —"></textarea></div>
+  </div>
+  <div class="sec"><h4>Status</h4><div class="statusrow">
+    <span class="opt pass" data-uid="tc-25039" data-st="pass">PASS</span>
+    <span class="opt fail" data-uid="tc-25039" data-st="fail">FAIL</span>
+    <span class="opt hold" data-uid="tc-25039" data-st="hold">HOLD</span>
+    <span class="opt block" data-uid="tc-25039" data-st="block">BLOCKED</span>
+    <span class="opt skip" data-uid="tc-25039" data-st="skip">SKIP</span>
+  </div></div>
+  <div class="sec jira-sec"><h4>🐞 Jira / Bug (ใส่ได้หลายลิงก์)</h4>
+    <div class="jira-list" data-uid="tc-25039"></div>
+    <div class="jira-add"><input type="text" class="jira-input" data-uid="tc-25039" placeholder="วางลิงก์ Jira หรือพิมพ์ TKH-123 แล้ว Enter"><button class="btn jira-btn" data-uid="tc-25039">+ เพิ่มลิงก์</button></div>
+  </div>
+
+</div></td></tr>
+
+<tr class="trow" data-feat="hr-test" data-level="ui" data-prio="P1" data-kind="data" data-ui="yes" onclick="tg(this)">
+  <td><span class="tog">▸</span></td><td class="cid">TC-HGPU-C.5</td>
+  <td class="ctitle">โหลดหน้าใหม่หลังทดสอบ → กลับเป็นยังไม่ได้ทดสอบ <span class="kd kd-data">Data</span></td>
+  <td class="lvl"><span class="lv lvl-ui">UI</span></td>
+  <td><span class="prio p1">P1</span></td>
+  <td class="status" data-uid="tc-25040"><span class="stb pending">รอเทส</span></td>
+  <td class="jira-cell" data-uid="tc-25040"></td>
+</tr>
+<tr class="detail"><td colspan="7"><div class="card">
+  <div class="h-title">โหลดหน้าใหม่หลังทดสอบ → กลับเป็นยังไม่ได้ทดสอบ</div>
+  <div class="h-prio"><a class="epic-tag" href="https://kitdi.atlassian.net/browse/TKH-353" target="_blank" rel="noopener" onclick="event.stopPropagation()" title="Epic TKH-353 ใน Jira">🧩 Epic TKH-353</a> · Priority: <b>P1</b> · UI · ประเภท: <b>Data</b> <span class="hint">(ข้อมูลตรงกันทุกหน้า)</span> · ปุ่มทดสอบการเชื่อมต่อ</div>
+  <div class="sec"><h4>Precondition</h4><ul><li>ทีม G1 ผูกเครื่องปลอมไว้แล้ว (ทำ A.2)</li></ul></div>
+  <div class="sec"><h4>Test Steps</h4><ol><li>เปิดเว็บ TAKRA Hub (UAT) แล้วเข้าสู่ระบบด้วยบัญชีแอดมิน กดเมนู "Admin Console" ที่เมนูซ้าย ที่การ์ด "Subscription ล่าสุด" กด "ดูทั้งหมด" ค้นหาทีม G1 แล้วกดแถวของทีม</li><li>กด "ทดสอบการเชื่อมต่อ" รอจนได้ผล</li><li>โหลดหน้าใหม่ แล้วดูช่อง "สถานะ"</li></ol></div>
+  <div class="grid">
+    <div class="sec"><h4>Expected Result</h4><ul><li>ช่อง "สถานะ" กลับเป็น "(ยังไม่ได้ทดสอบ)"</li><li>ไม่มีผลเก่าค้างให้เข้าใจผิด</li></ul><div class="hint" style="margin-top:6px">ที่มา: TKH-353 (ห้ามแสดงสถานะเขียวปลอม)</div></div>
+    <div class="sec"><h4>Actual Result</h4><textarea class="actualbox" rows="4" placeholder="— บันทึกผลตอนทดสอบ —"></textarea></div>
+  </div>
+  <div class="sec"><h4>Status</h4><div class="statusrow">
+    <span class="opt pass" data-uid="tc-25040" data-st="pass">PASS</span>
+    <span class="opt fail" data-uid="tc-25040" data-st="fail">FAIL</span>
+    <span class="opt hold" data-uid="tc-25040" data-st="hold">HOLD</span>
+    <span class="opt block" data-uid="tc-25040" data-st="block">BLOCKED</span>
+    <span class="opt skip" data-uid="tc-25040" data-st="skip">SKIP</span>
+  </div></div>
+  <div class="sec jira-sec"><h4>🐞 Jira / Bug (ใส่ได้หลายลิงก์)</h4>
+    <div class="jira-list" data-uid="tc-25040"></div>
+    <div class="jira-add"><input type="text" class="jira-input" data-uid="tc-25040" placeholder="วางลิงก์ Jira หรือพิมพ์ TKH-123 แล้ว Enter"><button class="btn jira-btn" data-uid="tc-25040">+ เพิ่มลิงก์</button></div>
+  </div>
+
+</div></td></tr>
+
+
+<!-- hr-key -->
+<tr class="epicrow" data-epic="hr-key"><td colspan="7">🔑 กุญแจติดตั้งและเครื่องรอผูก <span class="rp">(3 เคส)</span> <a class="epic-tag" href="https://kitdi.atlassian.net/browse/TKH-352" target="_blank" rel="noopener" onclick="event.stopPropagation()" title="Epic TKH-352 ใน Jira">🧩 Epic TKH-352</a></td></tr>
+<tr class="featrow" data-featkey="hr-d"><td colspan="7">📁 D · กุญแจติดตั้ง + เครื่องรอผูก <span class="rp"><span class="lv lvl-ui">🌐 3</span></span> <span class="epic-owner-wrap">👤 <select class="feat-owner" data-featkey="hr-d"><option value="">— ผู้รับผิดชอบ —</option><option>Wanlee T (Ice)</option><option>Kachain B (Moss)</option></select></span></td></tr>
+<tr class="trow" data-feat="hr-key" data-level="ui" data-prio="P0" data-kind="happy" data-ui="yes" onclick="tg(this)">
+  <td><span class="tog">▸</span></td><td class="cid">TC-HGPU-D.1</td>
+  <td class="ctitle">สร้างกุญแจติดตั้ง → เห็นกุญแจและคำสั่งครั้งเดียว <span class="kd kd-happy">Happy Path</span></td>
+  <td class="lvl"><span class="lv lvl-ui">UI</span></td>
+  <td><span class="prio p0">P0</span></td>
+  <td class="status" data-uid="tc-25041"><span class="stb pending">รอเทส</span></td>
+  <td class="jira-cell" data-uid="tc-25041"></td>
+</tr>
+<tr class="detail"><td colspan="7"><div class="card">
+  <div class="h-title">สร้างกุญแจติดตั้ง → เห็นกุญแจและคำสั่งครั้งเดียว</div>
+  <div class="h-prio"><a class="epic-tag" href="https://kitdi.atlassian.net/browse/TKH-352" target="_blank" rel="noopener" onclick="event.stopPropagation()" title="Epic TKH-352 ใน Jira">🧩 Epic TKH-352</a> · Priority: <b>P0</b> · UI · ประเภท: <b>Happy Path</b> <span class="hint">(flow ปกติ)</span> · กุญแจติดตั้งและเครื่องรอผูก</div>
+  <div class="sec"><div class="hint" style="padding:6px 8px;border-left:3px solid #d97706;background:rgba(217,119,6,.07)">📌 <b>หมายเหตุ:</b> ไม่ต้องเอาคำสั่งไปรันจริง · การติดตั้งเครื่องจริงอยู่ในชีต "โหมดเช่าเครื่อง GPU" (TC-GPU-A.2)</div></div>
+  <div class="sec"><h4>Test Steps</h4><ol><li>เปิดเว็บ TAKRA Hub (UAT) แล้วเข้าสู่ระบบด้วยบัญชีแอดมิน กดเมนู "กุญแจติดตั้งเครื่อง" ที่เมนูซ้าย ใส่ "ชื่อกุญแจ" เป็น QA HGPU แล้วกด "สร้างกุญแจ"</li><li>กด "คัดลอกกุญแจ" และ "คัดลอกคำสั่งติดตั้ง"</li><li>กด "เก็บแล้ว ปิด" แล้วโหลดหน้าใหม่</li><li>ดูรายการ "กุญแจทั้งหมด"</li></ol></div>
+  <div class="grid">
+    <div class="sec"><h4>Expected Result</h4><ul><li>มีข้อความ "แสดงครั้งเดียวเท่านั้น" และหัวข้อ "คำสั่งติดตั้งเครื่อง"</li><li>กดคัดลอกแล้วขึ้น "คัดลอกกุญแจแล้ว" และ "คัดลอกคำสั่งติดตั้งแล้ว"</li><li>หลังปิด ไม่เห็นกุญแจตัวเต็มอีก</li><li>ในรายการมี QA HGPU ป้าย "ใช้งานได้" และ "ใช้ล่าสุด —"</li></ul><div class="hint" style="margin-top:6px">ที่มา: TKH-352</div></div>
+    <div class="sec"><h4>Actual Result</h4><textarea class="actualbox" rows="4" placeholder="— บันทึกผลตอนทดสอบ —"></textarea></div>
+  </div>
+  <div class="sec"><h4>Status</h4><div class="statusrow">
+    <span class="opt pass" data-uid="tc-25041" data-st="pass">PASS</span>
+    <span class="opt fail" data-uid="tc-25041" data-st="fail">FAIL</span>
+    <span class="opt hold" data-uid="tc-25041" data-st="hold">HOLD</span>
+    <span class="opt block" data-uid="tc-25041" data-st="block">BLOCKED</span>
+    <span class="opt skip" data-uid="tc-25041" data-st="skip">SKIP</span>
+  </div></div>
+  <div class="sec jira-sec"><h4>🐞 Jira / Bug (ใส่ได้หลายลิงก์)</h4>
+    <div class="jira-list" data-uid="tc-25041"></div>
+    <div class="jira-add"><input type="text" class="jira-input" data-uid="tc-25041" placeholder="วางลิงก์ Jira หรือพิมพ์ TKH-123 แล้ว Enter"><button class="btn jira-btn" data-uid="tc-25041">+ เพิ่มลิงก์</button></div>
+  </div>
+
+</div></td></tr>
+
+<tr class="trow" data-feat="hr-key" data-level="ui" data-prio="P1" data-kind="happy" data-ui="yes" onclick="tg(this)">
+  <td><span class="tog">▸</span></td><td class="cid">TC-HGPU-D.2</td>
+  <td class="ctitle">ถอนกุญแจ → ต้องยืนยัน และใช้ต่อไม่ได้ <span class="kd kd-happy">Happy Path</span></td>
+  <td class="lvl"><span class="lv lvl-ui">UI</span></td>
+  <td><span class="prio p1">P1</span></td>
+  <td class="status" data-uid="tc-25042"><span class="stb pending">รอเทส</span></td>
+  <td class="jira-cell" data-uid="tc-25042"></td>
+</tr>
+<tr class="detail"><td colspan="7"><div class="card">
+  <div class="h-title">ถอนกุญแจ → ต้องยืนยัน และใช้ต่อไม่ได้</div>
+  <div class="h-prio"><a class="epic-tag" href="https://kitdi.atlassian.net/browse/TKH-352" target="_blank" rel="noopener" onclick="event.stopPropagation()" title="Epic TKH-352 ใน Jira">🧩 Epic TKH-352</a> · Priority: <b>P1</b> · UI · ประเภท: <b>Happy Path</b> <span class="hint">(flow ปกติ)</span> · กุญแจติดตั้งและเครื่องรอผูก</div>
+  <div class="sec"><h4>Precondition</h4><ul><li>ทำ D.1 แล้ว</li></ul></div>
+  <div class="sec"><h4>Test Steps</h4><ol><li>เปิดเว็บ TAKRA Hub (UAT) แล้วเข้าสู่ระบบด้วยบัญชีแอดมิน กดเมนู "กุญแจติดตั้งเครื่อง" ที่เมนูซ้าย ที่แถว QA HGPU กด "ถอนกุญแจ"</li><li>อ่านข้อความในหน้าต่าง แล้วยกเลิก</li><li>กด "ถอนกุญแจ" อีกครั้ง แล้วยืนยัน</li><li>โหลดหน้าใหม่ แล้วดูแถวเดิม</li></ol></div>
+  <div class="grid">
+    <div class="sec"><h4>Expected Result</h4><ul><li>หน้าต่างถามชื่อ QA HGPU และบอกว่ากุญแจนี้จะส่งรหัสเครื่องไม่ได้อีก</li><li>ยกเลิกแล้วยังเป็น "ใช้งานได้"</li><li>ยืนยันแล้วขึ้น "ถอนกุญแจแล้ว" และป้ายเป็น "ถอนแล้ว" พร้อมเวลาถอน</li><li>แถวนั้นไม่มีปุ่ม "ถอนกุญแจ" แล้ว</li></ul><div class="hint" style="margin-top:6px">ที่มา: TKH-352</div></div>
+    <div class="sec"><h4>Actual Result</h4><textarea class="actualbox" rows="4" placeholder="— บันทึกผลตอนทดสอบ —"></textarea></div>
+  </div>
+  <div class="sec"><h4>Status</h4><div class="statusrow">
+    <span class="opt pass" data-uid="tc-25042" data-st="pass">PASS</span>
+    <span class="opt fail" data-uid="tc-25042" data-st="fail">FAIL</span>
+    <span class="opt hold" data-uid="tc-25042" data-st="hold">HOLD</span>
+    <span class="opt block" data-uid="tc-25042" data-st="block">BLOCKED</span>
+    <span class="opt skip" data-uid="tc-25042" data-st="skip">SKIP</span>
+  </div></div>
+  <div class="sec jira-sec"><h4>🐞 Jira / Bug (ใส่ได้หลายลิงก์)</h4>
+    <div class="jira-list" data-uid="tc-25042"></div>
+    <div class="jira-add"><input type="text" class="jira-input" data-uid="tc-25042" placeholder="วางลิงก์ Jira หรือพิมพ์ TKH-123 แล้ว Enter"><button class="btn jira-btn" data-uid="tc-25042">+ เพิ่มลิงก์</button></div>
+  </div>
+
+</div></td></tr>
+
+<tr class="trow" data-feat="hr-key" data-level="ui" data-prio="P1" data-kind="data" data-ui="yes" onclick="tg(this)">
+  <td><span class="tog">▸</span></td><td class="cid">TC-HGPU-D.3</td>
+  <td class="ctitle">รายการเครื่องรอผูก → 2 หน้าแสดงตรงกัน <span class="kd kd-data">Data</span></td>
+  <td class="lvl"><span class="lv lvl-ui">UI</span></td>
+  <td><span class="prio p1">P1</span></td>
+  <td class="status" data-uid="tc-25043"><span class="stb pending">รอเทส</span></td>
+  <td class="jira-cell" data-uid="tc-25043"></td>
+</tr>
+<tr class="detail"><td colspan="7"><div class="card">
+  <div class="h-title">รายการเครื่องรอผูก → 2 หน้าแสดงตรงกัน</div>
+  <div class="h-prio"><a class="epic-tag" href="https://kitdi.atlassian.net/browse/TKH-352" target="_blank" rel="noopener" onclick="event.stopPropagation()" title="Epic TKH-352 ใน Jira">🧩 Epic TKH-352</a> · Priority: <b>P1</b> · UI · ประเภท: <b>Data</b> <span class="hint">(ข้อมูลตรงกันทุกหน้า)</span> · กุญแจติดตั้งและเครื่องรอผูก</div>
+  <div class="sec"><div class="hint" style="padding:6px 8px;border-left:3px solid #d97706;background:rgba(217,119,6,.07)">📌 <b>หมายเหตุ:</b> ห้ามกด "ใช้เครื่องนี้" แล้วบันทึก ถ้าไม่ใช่เครื่องทดสอบของเรา</div></div>
+  <div class="sec"><h4>Precondition</h4><ul><li>ทีม G1 ยังไม่ผูกเครื่อง (ถ้ามีอยู่ ให้กด "ถอดเครื่อง" ก่อน)</li></ul></div>
+  <div class="sec"><h4>Test Steps</h4><ol><li>เปิดเว็บ TAKRA Hub (UAT) แล้วเข้าสู่ระบบด้วยบัญชีแอดมิน กดเมนู "กุญแจติดตั้งเครื่อง" ที่เมนูซ้าย จดจำนวนและเวลาที่การ์ด "เครื่องที่ติดตั้งรอผูก"</li><li>ไปที่ "Admin Console" เปิด subscription ของทีม G1</li><li>ที่การ์ด "เครื่องเรนเดอร์ GPU" กด "เพิ่มเครื่อง" แล้วกด "ดึงรหัสจากเครื่อง"</li><li>เทียบกับที่จดไว้ แล้วกด "ปิด" ที่รายการ และ "ยกเลิก"</li></ol></div>
+  <div class="grid">
+    <div class="sec"><h4>Expected Result</h4><ul><li>จำนวนเครื่องและเวลา "อัปโหลดรหัสล่าสุด" ตรงกันทั้ง 2 หน้า</li><li>ถ้าไม่มีเครื่อง ทั้ง 2 หน้าขึ้นข้อความที่เริ่มด้วย "ยังไม่มีเครื่องที่ติดตั้งรอผูก"</li><li>ในรายการไม่มีรหัสเชื่อมต่อให้เห็น</li></ul><div class="hint" style="margin-top:6px">ที่มา: TKH-352</div></div>
+    <div class="sec"><h4>Actual Result</h4><textarea class="actualbox" rows="4" placeholder="— บันทึกผลตอนทดสอบ —"></textarea></div>
+  </div>
+  <div class="sec"><h4>Status</h4><div class="statusrow">
+    <span class="opt pass" data-uid="tc-25043" data-st="pass">PASS</span>
+    <span class="opt fail" data-uid="tc-25043" data-st="fail">FAIL</span>
+    <span class="opt hold" data-uid="tc-25043" data-st="hold">HOLD</span>
+    <span class="opt block" data-uid="tc-25043" data-st="block">BLOCKED</span>
+    <span class="opt skip" data-uid="tc-25043" data-st="skip">SKIP</span>
+  </div></div>
+  <div class="sec jira-sec"><h4>🐞 Jira / Bug (ใส่ได้หลายลิงก์)</h4>
+    <div class="jira-list" data-uid="tc-25043"></div>
+    <div class="jira-add"><input type="text" class="jira-input" data-uid="tc-25043" placeholder="วางลิงก์ Jira หรือพิมพ์ TKH-123 แล้ว Enter"><button class="btn jira-btn" data-uid="tc-25043">+ เพิ่มลิงก์</button></div>
+  </div>
+
+</div></td></tr>
+
+
+<!-- hr-perm -->
+<tr class="epicrow" data-epic="hr-perm"><td colspan="7">🔒 ใครเห็นได้ และบันทึกการแก้ <span class="rp">(3 เคส)</span> <a class="epic-tag" href="https://kitdi.atlassian.net/browse/TKH-352" target="_blank" rel="noopener" onclick="event.stopPropagation()" title="Epic TKH-352 ใน Jira">🧩 Epic TKH-352</a></td></tr>
+<tr class="featrow" data-featkey="hr-e"><td colspan="7">📁 E · สิทธิ์ + บันทึก <span class="rp"><span class="lv lvl-ui">🌐 3</span></span> <span class="epic-owner-wrap">👤 <select class="feat-owner" data-featkey="hr-e"><option value="">— ผู้รับผิดชอบ —</option><option>Wanlee T (Ice)</option><option>Kachain B (Moss)</option></select></span></td></tr>
+<tr class="trow" data-feat="hr-perm" data-level="ui" data-prio="P0" data-kind="permission" data-ui="yes" onclick="tg(this)">
+  <td><span class="tog">▸</span></td><td class="cid">TC-HGPU-E.1</td>
+  <td class="ctitle">พนักงานที่ไม่ใช่แอดมิน → ไม่เห็นเครื่อง และเปิดหน้ากุญแจตรง ๆ ไม่ได้ <span class="kd kd-perm">Permission</span></td>
+  <td class="lvl"><span class="lv lvl-ui">UI</span></td>
+  <td><span class="prio p0">P0</span></td>
+  <td class="status" data-uid="tc-25044"><span class="stb pending">รอเทส</span></td>
+  <td class="jira-cell" data-uid="tc-25044"></td>
+</tr>
+<tr class="detail"><td colspan="7"><div class="card">
+  <div class="h-title">พนักงานที่ไม่ใช่แอดมิน → ไม่เห็นเครื่อง และเปิดหน้ากุญแจตรง ๆ ไม่ได้</div>
+  <div class="h-prio"><a class="epic-tag" href="https://kitdi.atlassian.net/browse/TKH-352" target="_blank" rel="noopener" onclick="event.stopPropagation()" title="Epic TKH-352 ใน Jira">🧩 Epic TKH-352</a> · Priority: <b>P0</b> · UI · ประเภท: <b>Permission</b> <span class="hint">(ข้ามร้าน · ไม่ใช่แอดมิน)</span> · ใครเห็นได้ และบันทึกการแก้</div>
+  <div class="sec"><h4>Precondition</h4><ul><li>ทีม G1 ผูกเครื่องปลอมไว้แล้ว (ทำ A.2)</li></ul></div>
+  <div class="sec"><h4>Test Steps</h4><ol><li>เปิดเว็บ TAKRA Hub (UAT) แล้วเข้าสู่ระบบด้วยบัญชีCS กดเมนู "Admin Console" ที่เมนูซ้าย ที่การ์ด "Subscription ล่าสุด" กด "ดูทั้งหมด" ค้นหาทีม G1 แล้วกดแถวของทีม เลื่อนดูทั้งหน้า</li><li>ดูเมนูซ้าย แล้วพิมพ์ https://uat-hub.takra.ai/admin/renderer-provision ในช่องที่อยู่เว็บ</li><li>ทำซ้ำด้วยบัญชีการเงิน</li></ol></div>
+  <div class="grid">
+    <div class="sec"><h4>Expected Result</h4><ul><li>เปิดหน้า subscription ได้ แต่ไม่มีการ์ด "เครื่องเรนเดอร์ GPU"</li><li>เมนูซ้ายไม่มี "กุญแจติดตั้งเครื่อง"</li><li>เปิดที่อยู่ตรง ๆ แล้วขึ้น "ไม่มีสิทธิ์เข้าถึง" ไม่เห็นรายการกุญแจ</li></ul><div class="hint" style="margin-top:6px">ที่มา: TKH-352 · TKH-353</div></div>
+    <div class="sec"><h4>Actual Result</h4><textarea class="actualbox" rows="4" placeholder="— บันทึกผลตอนทดสอบ —"></textarea></div>
+  </div>
+  <div class="sec"><h4>Status</h4><div class="statusrow">
+    <span class="opt pass" data-uid="tc-25044" data-st="pass">PASS</span>
+    <span class="opt fail" data-uid="tc-25044" data-st="fail">FAIL</span>
+    <span class="opt hold" data-uid="tc-25044" data-st="hold">HOLD</span>
+    <span class="opt block" data-uid="tc-25044" data-st="block">BLOCKED</span>
+    <span class="opt skip" data-uid="tc-25044" data-st="skip">SKIP</span>
+  </div></div>
+  <div class="sec jira-sec"><h4>🐞 Jira / Bug (ใส่ได้หลายลิงก์)</h4>
+    <div class="jira-list" data-uid="tc-25044"></div>
+    <div class="jira-add"><input type="text" class="jira-input" data-uid="tc-25044" placeholder="วางลิงก์ Jira หรือพิมพ์ TKH-123 แล้ว Enter"><button class="btn jira-btn" data-uid="tc-25044">+ เพิ่มลิงก์</button></div>
+  </div>
+
+</div></td></tr>
+
+<tr class="trow" data-feat="hr-perm" data-level="ui" data-prio="P0" data-kind="permission" data-ui="yes" onclick="tg(this)">
+  <td><span class="tog">▸</span></td><td class="cid">TC-HGPU-E.2</td>
+  <td class="ctitle">เจ้าของร้านเอง → ไม่เห็นข้อมูลเครื่องของร้านใน Hub <span class="kd kd-perm">Permission</span></td>
+  <td class="lvl"><span class="lv lvl-ui">UI</span></td>
+  <td><span class="prio p0">P0</span></td>
+  <td class="status" data-uid="tc-25045"><span class="stb pending">รอเทส</span></td>
+  <td class="jira-cell" data-uid="tc-25045"></td>
+</tr>
+<tr class="detail"><td colspan="7"><div class="card">
+  <div class="h-title">เจ้าของร้านเอง → ไม่เห็นข้อมูลเครื่องของร้านใน Hub</div>
+  <div class="h-prio"><a class="epic-tag" href="https://kitdi.atlassian.net/browse/TKH-352" target="_blank" rel="noopener" onclick="event.stopPropagation()" title="Epic TKH-352 ใน Jira">🧩 Epic TKH-352</a> · Priority: <b>P0</b> · UI · ประเภท: <b>Permission</b> <span class="hint">(ข้ามร้าน · ไม่ใช่แอดมิน)</span> · ใครเห็นได้ และบันทึกการแก้</div>
+  <div class="sec"><h4>Precondition</h4><ul><li>ทีม G1 ผูกเครื่องปลอมไว้แล้ว (ทำ A.2)</li></ul></div>
+  <div class="sec"><h4>Test Steps</h4><ol><li>เปิดเว็บ TAKRA Hub (UAT) แล้วเข้าสู่ระบบด้วยบัญชีลูกค้าของทีม G1 ดูเมนูซ้าย "แดชบอร์ด" และ "บริการ"</li><li>พิมพ์ https://uat-hub.takra.ai/admin/renderer-provision ในช่องที่อยู่เว็บ</li><li>เปิดลิงก์หน้า subscription ของทีม G1 ที่คัดลอกมาจากบัญชีแอดมิน</li></ol></div>
+  <div class="grid">
+    <div class="sec"><h4>Expected Result</h4><ul><li>ไม่มีเมนูหรือการ์ดเครื่องเรนเดอร์</li><li>ที่อยู่แรกขึ้น "ไม่มีสิทธิ์เข้าถึง"</li><li>ลิงก์ที่ 2 ไม่แสดงที่อยู่เครื่อง โน้ต หรือปุ่มของเครื่อง</li></ul><div class="hint" style="margin-top:6px">ที่มา: TKH-352</div></div>
+    <div class="sec"><h4>Actual Result</h4><textarea class="actualbox" rows="4" placeholder="— บันทึกผลตอนทดสอบ —"></textarea></div>
+  </div>
+  <div class="sec"><h4>Status</h4><div class="statusrow">
+    <span class="opt pass" data-uid="tc-25045" data-st="pass">PASS</span>
+    <span class="opt fail" data-uid="tc-25045" data-st="fail">FAIL</span>
+    <span class="opt hold" data-uid="tc-25045" data-st="hold">HOLD</span>
+    <span class="opt block" data-uid="tc-25045" data-st="block">BLOCKED</span>
+    <span class="opt skip" data-uid="tc-25045" data-st="skip">SKIP</span>
+  </div></div>
+  <div class="sec jira-sec"><h4>🐞 Jira / Bug (ใส่ได้หลายลิงก์)</h4>
+    <div class="jira-list" data-uid="tc-25045"></div>
+    <div class="jira-add"><input type="text" class="jira-input" data-uid="tc-25045" placeholder="วางลิงก์ Jira หรือพิมพ์ TKH-123 แล้ว Enter"><button class="btn jira-btn" data-uid="tc-25045">+ เพิ่มลิงก์</button></div>
+  </div>
+
+</div></td></tr>
+
+<tr class="trow" data-feat="hr-perm" data-level="ui" data-prio="P0" data-kind="data" data-ui="yes" onclick="tg(this)">
+  <td><span class="tog">▸</span></td><td class="cid">TC-HGPU-E.3</td>
+  <td class="ctitle">ผูก แก้ ทดสอบ ถอด → มีบันทึกครบทุกครั้ง <span class="kd kd-data">Data</span></td>
+  <td class="lvl"><span class="lv lvl-ui">UI</span></td>
+  <td><span class="prio p0">P0</span></td>
+  <td class="status" data-uid="tc-25046"><span class="stb pending">รอเทส</span></td>
+  <td class="jira-cell" data-uid="tc-25046"></td>
+</tr>
+<tr class="detail"><td colspan="7"><div class="card">
+  <div class="h-title">ผูก แก้ ทดสอบ ถอด → มีบันทึกครบทุกครั้ง</div>
+  <div class="h-prio"><a class="epic-tag" href="https://kitdi.atlassian.net/browse/TKH-352" target="_blank" rel="noopener" onclick="event.stopPropagation()" title="Epic TKH-352 ใน Jira">🧩 Epic TKH-352</a> · Priority: <b>P0</b> · UI · ประเภท: <b>Data</b> <span class="hint">(ข้อมูลตรงกันทุกหน้า)</span> · ใครเห็นได้ และบันทึกการแก้</div>
+  <div class="sec"><div class="hint" style="padding:6px 8px;border-left:3px solid #d97706;background:rgba(217,119,6,.07)">📌 <b>หมายเหตุ:</b> ตารางไม่บอกว่าเป็นร้านไหน จึงต้องทำ 4 อย่างติดกันและไม่ทำที่ร้านอื่นคั่น · ถ้าบัญชีแอดมินไม่เห็นเมนูนี้ ใช้บัญชีผู้ตรวจสอบ</div></div>
+  <div class="sec"><h4>Precondition</h4><ul><li>ทีม G1 ยังไม่ผูกเครื่อง (ถ้ามีอยู่ ให้กด "ถอดเครื่อง" ก่อน)</li></ul></div>
+  <div class="sec"><h4>Test Steps</h4><ol><li>เปิดเว็บ TAKRA Hub (UAT) แล้วเข้าสู่ระบบด้วยบัญชีแอดมิน กดเมนู "Admin Console" ที่เมนูซ้าย ที่การ์ด "Subscription ล่าสุด" กด "ดูทั้งหมด" ค้นหาทีม G1 แล้วกดแถวของทีม จดเวลา แล้วผูกเครื่องปลอม แก้โน้ต กด "ทดสอบการเชื่อมต่อ" และถอดเครื่อง อย่างละ 1 ครั้ง</li><li>กดเมนู "บันทึกสิทธิ์" ที่เมนูซ้าย พิมพ์ renderer ในช่อง "รหัสสิทธิ์ (ขึ้นต้นด้วย)" และอีเมลแอดมินในช่อง "อีเมลผู้ทำ" แล้วกด "กรอง"</li><li>ดูแถวตั้งแต่เวลาที่จดไว้</li></ol></div>
+  <div class="grid">
+    <div class="sec"><h4>Expected Result</h4><ul><li>มีแถว "ผูก/แก้/ถอด/ทดสอบเครื่องเรนเดอร์ของร้าน" 4 แถว ผลเป็น "อนุญาต"</li><li>ช่อง "ผู้ทำ" เป็นอีเมลแอดมินที่ใช้เทส และเวลาตรงกับตอนที่กด</li><li>ไม่มี token หรือที่อยู่เครื่องในตาราง</li></ul><div class="hint" style="margin-top:6px">ที่มา: TKH-352 (ทุกการแก้ต้องมีบันทึก)</div></div>
+    <div class="sec"><h4>Actual Result</h4><textarea class="actualbox" rows="4" placeholder="— บันทึกผลตอนทดสอบ —"></textarea></div>
+  </div>
+  <div class="sec"><h4>Status</h4><div class="statusrow">
+    <span class="opt pass" data-uid="tc-25046" data-st="pass">PASS</span>
+    <span class="opt fail" data-uid="tc-25046" data-st="fail">FAIL</span>
+    <span class="opt hold" data-uid="tc-25046" data-st="hold">HOLD</span>
+    <span class="opt block" data-uid="tc-25046" data-st="block">BLOCKED</span>
+    <span class="opt skip" data-uid="tc-25046" data-st="skip">SKIP</span>
+  </div></div>
+  <div class="sec jira-sec"><h4>🐞 Jira / Bug (ใส่ได้หลายลิงก์)</h4>
+    <div class="jira-list" data-uid="tc-25046"></div>
+    <div class="jira-add"><input type="text" class="jira-input" data-uid="tc-25046" placeholder="วางลิงก์ Jira หรือพิมพ์ TKH-123 แล้ว Enter"><button class="btn jira-btn" data-uid="tc-25046">+ เพิ่มลิงก์</button></div>
+  </div>
+
+</div></td></tr>
+
+</tbody>
+  </table>
+  </div>
+
+</div>
+<footer>TAKRA Hub — เครื่องเรนเดอร์ GPU ของร้าน · Manual Test Cases · 26 UI + 0 E2E = 26 TCs · UI only (manual) · TAKRA Hub UAT · เครื่องเรนเดอร์ GPU · TKH-352 · TKH-353 · ธ.ค. 2569</footer>
+
+<script>
+// ── Load store from embedded JSON ──
+var storeEl = document.getElementById('store-data');
+var store = {};
+try { store = JSON.parse(storeEl.textContent || '{}'); } catch(_) {}
+
+var SMAP = {
+  pass:  ['pass',  'PASS'],
+  fail:  ['fail',  'FAIL'],
+  hold:  ['hold',  'HOLD'],
+  block: ['block', 'BLOCKED'],
+  skip:  ['skip',  'SKIP'],
+};
+
+// Restore saved statuses
+Object.keys(store).forEach(function(uid) {
+  var st = store[uid] && store[uid].st;
+  if (!st || !SMAP[st]) return;
+  // badge
+  var rowStatus = document.querySelector('tr.trow td.status[data-uid="' + uid + '"]');
+  if (rowStatus) {
+    var stb = rowStatus.querySelector('.stb');
+    if (stb) { stb.className = 'stb ' + SMAP[st][0]; stb.textContent = SMAP[st][1]; }
+  }
+  // opt button
+  var opt = document.querySelector('.opt[data-uid="' + uid + '"][data-st="' + st + '"]');
+  if (opt) opt.classList.add('sel');
+  // also restore actual result text
+  if (store[uid].actual || store[uid].actualw) {
+    var boxes = document.querySelectorAll('tr.detail');
+    boxes.forEach(function(d) {
+      var badge = d.querySelector('.opt[data-uid="' + uid + '"]');
+      if (!badge) return;
+      d.querySelectorAll('.actualbox').forEach(function(box) {
+        var field = box.dataset.os === 'win' ? 'actualw' : 'actual';
+        if (store[uid][field]) { box.value = store[uid][field]; box.classList.add('filled'); }
+      });
+    });
+  }
+});
+
+// ── Toggle row expand ──
+function tg(row) {
+  var detail = row.nextElementSibling;
+  var isOpen = row.classList.contains('open');
+  row.classList.toggle('open', !isOpen);
+  if (detail && detail.classList.contains('detail')) {
+    detail.classList.toggle('show', !isOpen);
+  }
+}
+function toggleAll(open) {
+  document.querySelectorAll('tr.trow').forEach(function(r) {
+    if (r.classList.contains('hide')) return;
+    r.classList.toggle('open', open);
+    var d = r.nextElementSibling;
+    if (d && d.classList.contains('detail')) d.classList.toggle('show', open);
+  });
+}
+
+// ── Save store back into the embedded script tag ──
+function save() {
+  storeEl.textContent = '\n' + JSON.stringify(store, null, 2).replace(/</g, '\\u003c') + '\n';
+}
+
+// ── Status opt buttons ──
+document.querySelectorAll('.opt').forEach(function(o) {
+  o.addEventListener('click', function(e) {
+    e.stopPropagation();
+    var uid = o.dataset.uid, st = o.dataset.st;
+    var allOpts = document.querySelectorAll('.opt[data-uid="' + uid + '"]');
+    var alreadySel = o.classList.contains('sel');
+    allOpts.forEach(function(x) { x.classList.remove('sel'); });
+    store[uid] = store[uid] || {};
+    if (alreadySel) {
+      delete store[uid].st;
+    } else {
+      o.classList.add('sel');
+      store[uid].st = st;
+    }
+    var rowStatus = document.querySelector('tr.trow td.status[data-uid="' + uid + '"]');
+    if (rowStatus) {
+      var stb = rowStatus.querySelector('.stb');
+      if (stb) {
+        if (!alreadySel && SMAP[st]) { stb.className = 'stb ' + SMAP[st][0]; stb.textContent = SMAP[st][1]; }
+        else { stb.className = 'stb pending'; stb.textContent = 'รอเทส'; }
+      }
+    }
+    save();
+    applyFilters();   // re-filter (recounts too) so an active สถานะ filter updates live
+    markDirty();
+  });
+});
+
+// ── Actual result editable on blur ──
+document.querySelectorAll('.actualbox').forEach(function(box) {
+  // a <textarea> — clicking/typing must not bubble up to the row toggle
+  box.addEventListener('click', function(ev) { ev.stopPropagation(); });
+  box.addEventListener('input', function() { box.classList.toggle('filled', box.value.trim() !== ''); });
+  box.addEventListener('blur', function() {
+    // find uid from nearest .opt
+    var opts = box.closest('tr.detail').querySelectorAll('.opt');
+    if (!opts.length) return;
+    var uid = opts[0].dataset.uid;
+    var field = box.dataset.os === 'win' ? 'actualw' : 'actual';
+    var txt = box.value.trim();
+    var prev = (store[uid] && store[uid][field]) || '';
+    if (txt === prev) return;   // nothing typed → don't dirty the file
+    store[uid] = store[uid] || {};
+    if (txt) { store[uid][field] = txt; }
+    else { delete store[uid][field]; if (!Object.keys(store[uid]).length) delete store[uid]; }
+    save();
+    markDirty();
+  });
+});
+
+// ── Filters ──
+var filters = { feat: new Set(), level: new Set(), prio: new Set(), status: new Set(), kind: new Set(), ui: new Set() };
+document.querySelectorAll('.fchip').forEach(function(c) {
+  c.addEventListener('click', function() {
+    var f = c.dataset.f, v = c.dataset.v;
+    if (filters[f].has(v)) { filters[f].delete(v); c.classList.remove('active'); }
+    else { filters[f].add(v); c.classList.add('active'); }
+    applyFilters();
+  });
+});
+document.querySelectorAll('.clearbtn').forEach(function(b) {
+  b.addEventListener('click', function() {
+    var key = b.dataset.clear;
+    filters[key].clear();
+    document.querySelectorAll('.fchip[data-f="' + key + '"]').forEach(function(c) { c.classList.remove('active'); });
+    applyFilters();
+  });
+});
+function applyFilters() {
+  document.querySelectorAll('tr.trow').forEach(function(row) {
+    var ok = true;
+    if (filters.feat.size  && !filters.feat.has(row.dataset.feat))   ok = false;
+    if (filters.level.size && !filters.level.has(row.dataset.level)) ok = false;
+    if (filters.prio.size  && !filters.prio.has(row.dataset.prio))   ok = false;
+    if (filters.kind.size  && !filters.kind.has(row.dataset.kind))   ok = false;
+    if (filters.ui.size    && !filters.ui.has(row.dataset.ui))       ok = false;
+    if (filters.status.size) {
+      var stb = row.querySelector('td.status .stb');
+      var scls = stb ? stb.className.replace('stb', '').trim().split(' ')[0] : 'pending';
+      if (!filters.status.has(scls)) ok = false;
+    }
+    row.classList.toggle('hide', !ok);
+    var d = row.nextElementSibling;
+    if (d && d.classList.contains('detail')) d.classList.toggle('hide', !ok);
+  });
+  document.querySelectorAll('tr.featrow').forEach(function(fr) {
+    var n = fr.nextElementSibling, any = false;
+    while (n && !n.classList.contains('featrow') && !n.classList.contains('epicrow')) {
+      if (n.classList.contains('trow') && !n.classList.contains('hide')) { any = true; break; }
+      n = n.nextElementSibling;
+    }
+    fr.classList.toggle('hide', !any);
+  });
+  document.querySelectorAll('tr.epicrow').forEach(function(er) {
+    var n = er.nextElementSibling, any = false;
+    while (n && !n.classList.contains('epicrow')) {
+      if (n.classList.contains('trow') && !n.classList.contains('hide')) { any = true; break; }
+      n = n.nextElementSibling;
+    }
+    er.classList.toggle('hide', !any);
+  });
+  recount();
+}
+
+function recount() {
+  var c = { pass:0, fail:0, hold:0, block:0, skip:0, pending:0 };
+  document.querySelectorAll('tr.trow').forEach(function(row) {
+    var stb = row.querySelector('td.status .stb');
+    if (!stb) return;
+    var cls = stb.className.replace('stb','').trim().split(' ')[0];
+    if (c.hasOwnProperty(cls)) c[cls]++; else c.pending++;
+  });
+  var total    = c.pass + c.fail + c.hold + c.block + c.skip + c.pending;
+  var done     = c.pass + c.fail + c.hold + c.block;
+  var testable = total - c.skip;               // SKIP = ตั้งใจข้าม ไม่นับเป็นเป้าที่ต้องทดสอบ
+  var pct      = testable ? Math.round(done / testable * 100) : 0;
+  ['pass','fail','hold','block','skip'].forEach(function(k) {
+    var e = document.getElementById('sum-'+k); if (e) e.textContent = c[k];
+    var h = document.getElementById('hdr-'+k); if (h) h.textContent = c[k];
+  });
+  var ep = document.getElementById('sum-pending'); if (ep) ep.textContent = c.pending;
+  var hp = document.getElementById('hdr-pending'); if (hp) hp.textContent = c.pending;
+  var bar = document.getElementById('sumbar'); if (bar) bar.style.width = pct + '%';
+  var pctEl = document.getElementById('sumpct');
+  if (pctEl) pctEl.textContent = pct + '% ทดสอบแล้ว (' + done + '/' + testable + ')' + (c.skip ? ' · ข้าม ' + c.skip : '');
+}
+
+// ── GitHub publish config ──
+var GH_OWNER  = 'wanlee-tankunnatam';
+var GH_REPO   = 'qa-test-reports';
+var GH_PATH   = 'projects/takra-hub/2026/12/reports/takra-hub-gpu-renderer-dec-ui-test-cases-table.html';
+var GH_BRANCH = 'master';
+var GH_API    = 'https://api.github.com/repos/' + GH_OWNER + '/' + GH_REPO + '/contents/' + GH_PATH;
+
+// ── Save state (dirty tracking + auto-publish) ──
+var dirty = false;
+var autoTimer = null;
+var publishing = false;
+
+function ghToken() {
+  var t = localStorage.getItem('gh_pat');
+  if (!t) {
+    t = prompt(
+      'ใส่ GitHub Personal Access Token (ใส่ครั้งเดียว จำไว้ในเบราว์เซอร์นี้)\n\n' +
+      'สร้าง token:\n' +
+      'github.com → Settings → Developer settings →\n' +
+      'Personal access tokens → Tokens (classic) → Generate new token (classic)\n' +
+      '→ ติ๊ก scope: repo  (หรือ public_repo เพราะ repo นี้ public)\n\n' +
+      'หรือ Fine-grained token: เลือก repo "qa-test-reports" →\n' +
+      'Permissions → Contents = Read and write'
+    );
+    if (t) localStorage.setItem('gh_pat', t.trim());
+  }
+  return t ? t.trim() : null;
+}
+function clearToken() { localStorage.removeItem('gh_pat'); }
+
+async function publishToGH(auto) {
+  if (publishing) return;
+  var btn = document.getElementById('btn-publish');
+  var token = auto ? localStorage.getItem('gh_pat') : ghToken();
+  if (!token) return;          // auto-save stays quiet until a token exists
+  publishing = true;
+  if (autoTimer) { clearTimeout(autoTimer); autoTimer = null; }
+
+  btn.disabled = true;
+  btn.textContent = '⏳ กำลังบันทึก…';
+  save();
+
+  var API = 'https://api.github.com/repos/' + GH_OWNER + '/' + GH_REPO + '/contents/' + GH_PATH;
+
+  // Serialize the page with the button forced to its idle/enabled state, so the
+  // committed file is never frozen mid-save (otherwise reopening it shows a
+  // permanently-disabled "⏳ กำลังบันทึก…" button).
+  function buildEncoded() {
+    var dis = btn.disabled, txt = btn.textContent;
+    btn.disabled = false;
+    btn.textContent = '☁️ บันทึกขึ้น GitHub';
+    var html = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+    btn.disabled = dis;
+    btn.textContent = txt;
+    return btoa(unescape(encodeURIComponent(html)));
+  }
+
+  // Fetch current remote file (sha + content), bypassing any cache.
+  async function fetchRemote() {
+    var r = await fetch(
+      API + '?ref=' + GH_BRANCH + '&t=' + Date.now(),
+      { cache: 'no-store', headers: { Authorization: 'token ' + token, Accept: 'application/vnd.github+json' } }
+    );
+    if (!r.ok) {
+      if (r.status === 401) { localStorage.removeItem('gh_pat'); }
+      throw new Error('ดึงไฟล์ไม่ได้ (HTTP ' + r.status + ') — ตรวจ token หรือ branch');
+    }
+    var j = await r.json();
+    if (!j.content && j.sha) {
+      var rr = await fetch(
+        API + '?ref=' + GH_BRANCH + '&t=' + Date.now(),
+        { cache: 'no-store', headers: { Authorization: 'token ' + token, Accept: 'application/vnd.github.raw' } }
+      );
+      if (!rr.ok) throw new Error('ดึงไฟล์ไม่ได้ (HTTP ' + rr.status + ') — ลองบันทึกใหม่อีกครั้ง');
+      var raw = await rr.text();
+      if (!/<script id="store-data"/.test(raw)) throw new Error('ไฟล์บน GitHub อ่านไม่ครบ — ยังไม่บันทึก ลองใหม่อีกครั้ง');
+      j.content = btoa(unescape(encodeURIComponent(raw)));
+    }
+    return j;
+  }
+
+  // Merge statuses that exist on the remote copy but NOT locally, so a
+  // teammate's concurrent edit is not silently overwritten (local always wins
+  // for keys we changed; we only add keys we don't have).
+  function mergeRemote(remote) {
+    try {
+      var remoteHtml = decodeURIComponent(escape(atob((remote.content || '').replace(/\s/g, ''))));
+      var m = remoteHtml.match(/<script id="store-data"[^>]*>([\s\S]*?)<\/script>/);
+      if (!m) return;
+      var rs = JSON.parse((m[1] || '{}').trim() || '{}');
+      var added = 0;
+      Object.keys(rs).forEach(function(uid) {
+        if (uid in store) return;
+        store[uid] = rs[uid];
+        added++;
+        var st = rs[uid] && rs[uid].st;
+        if (st && SMAP[st]) {
+          var cell = document.querySelector('tr.trow td.status[data-uid="' + uid + '"] .stb');
+          if (cell) { cell.className = 'stb ' + SMAP[st][0]; cell.textContent = SMAP[st][1]; }
+          var opt = document.querySelector('.opt[data-uid="' + uid + '"][data-st="' + st + '"]');
+          if (opt) opt.classList.add('sel');
+        }
+      });
+      if (added) { save(); recount(); }
+    } catch (_) {}
+  }
+
+  // Commit content = the LATEST remote file with ONLY its store-data block
+  // swapped for our (merged) results. This makes auto-save a results-only
+  // overlay: a stale tab can never overwrite the repo's structure/layout —
+  // it always publishes on top of whatever structure is currently on GitHub.
+  function buildFromRemote(remote) {
+    try {
+      var remoteHtml = decodeURIComponent(escape(atob((remote.content || '').replace(/\s/g, ''))));
+      if (!/<script id="store-data"[^>]*>[\s\S]*?<\/script>/.test(remoteHtml)) return buildEncoded();
+      var json = '\n' + JSON.stringify(store, null, 2).replace(/</g, '\\u003c') + '\n';
+      var replaced = remoteHtml.replace(
+        /(<script id="store-data"[^>]*>)[\s\S]*?(<\/script>)/,
+        function(_m, o, c) { return o + json + c; }
+      );
+      return btoa(unescape(encodeURIComponent(replaced)));
+    } catch (_) {
+      return buildEncoded();   // fallback: serialize local DOM
+    }
+  }
+
+  async function commit(remote) {
+    var ts = new Date().toISOString().slice(0, 16).replace('T', ' ');
+    return fetch(API, {
+      method: 'PUT',
+      headers: { Authorization: 'token ' + token, Accept: 'application/vnd.github+json', 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        message: 'chore(qa): update test results ' + ts,
+        content: buildFromRemote(remote),
+        sha: remote.sha,
+        branch: GH_BRANCH
+      })
+    });
+  }
+
+  try {
+    var r2, lastErr;
+    // Up to 4 attempts. Re-fetch the SHA and merge remote statuses each time;
+    // a stale SHA returns 409/422 ("does not match …") which we retry.
+    for (var attempt = 0; attempt < 4; attempt++) {
+      var remote = await fetchRemote();
+      mergeRemote(remote);
+      r2 = await commit(remote);
+      if (r2.ok) break;
+      if (r2.status === 409 || r2.status === 422) {
+        lastErr = 'SHA ชนกัน (HTTP ' + r2.status + ')';
+        await new Promise(function(res) { setTimeout(res, 400 * (attempt + 1)); });
+        continue;
+      }
+      // Bad/expired token or insufficient scope — drop it so the next attempt re-prompts.
+      if (r2.status === 401 || r2.status === 403) {
+        clearToken();
+        var pe = await r2.json().catch(function() { return {}; });
+        throw new Error(
+          (pe.message || 'HTTP ' + r2.status) +
+          '\n\n→ Token สิทธิ์ไม่พอ/หมดอายุ ลบให้แล้ว ครั้งหน้าจะถามใหม่\n' +
+          '   ใช้ classic token scope "repo" (หรือ public_repo) หรือ fine-grained ที่ให้ Contents = Read and write กับ repo นี้'
+        );
+      }
+      var e = await r2.json();
+      throw new Error(e.message || 'HTTP ' + r2.status);
+    }
+    if (!r2.ok) {
+      throw new Error((lastErr || 'conflict') + ' — มีการแก้ไฟล์พร้อมกัน ลองกดบันทึกอีกครั้ง หรือ refresh หน้าก่อนบันทึก');
+    }
+
+    dirty = false;
+    publishing = false;
+    btn.textContent = '✅ บันทึกแล้ว!';
+    btn.style.background = 'var(--pass)';
+    setTimeout(function() {
+      btn.style.background = '';
+      btn.disabled = false;
+      updateIndicator();
+    }, 3000);
+  } catch (err) {
+    publishing = false;
+    if (!auto) alert('❌ บันทึกไม่สำเร็จ: ' + err.message);
+    btn.disabled = false;
+    updateIndicator();
+  }
+}
+
+document.getElementById('btn-publish').addEventListener('click', function() { publishToGH(false); });
+
+// ── Dirty tracking / unsaved indicator ──
+function autoOn() {
+  var c = document.getElementById('chk-autosave');
+  return c ? c.checked : false;
+}
+function updateIndicator() {
+  var s = document.getElementById('save-status');
+  var b = document.getElementById('btn-publish');
+  if (dirty) {
+    if (s) { s.textContent = '● ยังไม่ได้บันทึก'; s.style.color = 'var(--hold)'; }
+    if (b && !b.disabled && b.textContent.indexOf('✅') < 0) b.textContent = '☁️ บันทึกขึ้น GitHub *';
+  } else {
+    if (s) { s.textContent = '✓ ตรงกับ GitHub'; s.style.color = 'var(--muted)'; }
+    if (b && !b.disabled && b.textContent.indexOf('✅') < 0) b.textContent = '☁️ บันทึกขึ้น GitHub';
+  }
+}
+function markDirty() {
+  dirty = true;
+  updateIndicator();
+  // Auto-publish after the user stops editing — only once a token exists,
+  // so we never interrupt with a token prompt mid-edit.
+  if (autoOn() && localStorage.getItem('gh_pat')) {
+    if (autoTimer) clearTimeout(autoTimer);
+    autoTimer = setTimeout(function() { autoTimer = null; publishToGH(true); }, 5000);
+  }
+}
+window.addEventListener('beforeunload', function(e) {
+  if (dirty) { e.preventDefault(); e.returnValue = 'มีงานที่ยังไม่ได้บันทึกขึ้น GitHub'; return e.returnValue; }
+});
+
+// ── Re-render every badge from the store (used after pulling remote) ──
+function applyAllStatuses() {
+  document.querySelectorAll('.opt.sel').forEach(function(o) { o.classList.remove('sel'); });
+  document.querySelectorAll('tr.trow td.status .stb').forEach(function(s) {
+    s.className = 'stb pending'; s.textContent = 'รอเทส';
+  });
+  Object.keys(store).forEach(function(uid) {
+    var st = store[uid] && store[uid].st;
+    if (st && SMAP[st]) {
+      var cell = document.querySelector('tr.trow td.status[data-uid="' + uid + '"] .stb');
+      if (cell) { cell.className = 'stb ' + SMAP[st][0]; cell.textContent = SMAP[st][1]; }
+      var opt = document.querySelector('.opt[data-uid="' + uid + '"][data-st="' + st + '"]');
+      if (opt) opt.classList.add('sel');
+    }
+    if (store[uid] && store[uid].actual) {
+      document.querySelectorAll('tr.detail').forEach(function(d) {
+        if (!d.querySelector('.opt[data-uid="' + uid + '"]')) return;
+        var box = d.querySelector('.actualbox');
+        if (box) { box.value = store[uid].actual; box.classList.toggle('filled', !!store[uid].actual); }
+      });
+    }
+  });
+}
+
+// ── Pull latest results from GitHub (remote wins on overlap; keeps local-only) ──
+async function pullLatest() {
+  var rbtn = document.getElementById('btn-refresh');
+  if (dirty && !confirm('มีงานที่ยังไม่ได้บันทึก — การดึงล่าสุดจะใช้สถานะจาก GitHub ทับเฉพาะรายการที่ซ้ำกัน ต้องการต่อ?')) return;
+  if (rbtn) { rbtn.disabled = true; rbtn.textContent = '⏳ กำลังดึง…'; }
+  try {
+    var token = localStorage.getItem('gh_pat');
+    var html;
+    if (token) {
+      var r = await fetch(GH_API + '?ref=' + GH_BRANCH + '&t=' + Date.now(),
+        { cache: 'no-store', headers: { Authorization: 'token ' + token, Accept: 'application/vnd.github+json' } });
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      html = decodeURIComponent(escape(atob(((await r.json()).content || '').replace(/\s/g, ''))));
+    } else {
+      var rr = await fetch('https://raw.githubusercontent.com/' + GH_OWNER + '/' + GH_REPO + '/' + GH_BRANCH + '/' + GH_PATH + '?t=' + Date.now(),
+        { cache: 'no-store' });
+      if (!rr.ok) throw new Error('HTTP ' + rr.status);
+      html = await rr.text();
+    }
+    var m = html.match(/<script id="store-data"[^>]*>([\s\S]*?)<\/script>/);
+    var rs = m ? JSON.parse((m[1] || '{}').trim() || '{}') : {};
+    Object.keys(rs).forEach(function(uid) { store[uid] = rs[uid]; });
+    save();
+    applyAllStatuses();
+    recount();
+    dirty = false;
+    updateIndicator();
+    if (rbtn) { rbtn.textContent = '✅ ดึงแล้ว'; setTimeout(function() { rbtn.textContent = '🔄 ดึงล่าสุด'; rbtn.disabled = false; }, 2000); }
+  } catch (err) {
+    alert('❌ ดึงล่าสุดไม่สำเร็จ: ' + err.message);
+    if (rbtn) { rbtn.textContent = '🔄 ดึงล่าสุด'; rbtn.disabled = false; }
+  }
+}
+document.getElementById('btn-refresh').addEventListener('click', pullLatest);
+
+// ── Set / change GitHub token (one click to escape a bad/expired token) ──
+document.getElementById('btn-token').addEventListener('click', function() {
+  clearToken();
+  var t = ghToken();   // prompts for a fresh token
+  if (t) {
+    alert('บันทึก token แล้ว ✅\nลองกดเปลี่ยนสถานะ TC สัก 1 อัน — ปุ่มควรเด้ง "✅ บันทึกแล้ว!" ใน ~5 วิ');
+    updateIndicator();
+  }
+});
+
+// ── Download file (offline backup) ──
+document.getElementById('btn-save-file').addEventListener('click', function() {
+  save();
+  var html = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+  var blob = new Blob([html], { type: 'text/html; charset=utf-8' });
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'takra-hub-gpu-renderer-dec-ui-test-cases.html';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(a.href);
+});
+
+document.getElementById('btn-reset').addEventListener('click', function() {
+  if (!confirm('ล้างผลทดสอบทั้งหมด?')) return;
+  store = {};
+  save();
+  dirty = false;
+  location.reload();
+});
+
+// Set TC-AD.1 default to BLOCKED
+(function() {
+  if (!store['tc-29'] || !store['tc-29'].st) {
+    store['tc-29'] = { st: 'block' };
+    save();
+  }
+})();
+
+// Footer date
+var gd = document.getElementById('gen-date');
+if (gd) gd.textContent = document.lastModified || '';
+
+recount();
+updateIndicator();
+
+// Jira / Bug links (per test case · multiple)
+function jiraLabel(u){var m=String(u).match(/([A-Za-z]+-\d+)/);return m?m[1].toUpperCase():u;}
+function normJira(u){u=(u||'').trim();if(!u)return'';if(!/^https?:\/\//i.test(u)){var m=u.match(/^[A-Za-z]+-\d+$/);if(m)return'https://kitdi.atlassian.net/browse/'+u.toUpperCase();}return u;}
+function renderJira(uid){var box=document.querySelector('.jira-list[data-uid="'+uid+'"]');if(!box)return;var arr=(store[uid]&&store[uid].jira)||[];box.innerHTML='';arr.forEach(function(url,i){var row=document.createElement('div');row.className='jira-item';var a=document.createElement('a');a.href=url;a.target='_blank';a.rel='noopener';a.textContent=jiraLabel(url);var del=document.createElement('span');del.className='jira-del';del.textContent='✕';del.title='ลบลิงก์';del.addEventListener('click',function(){store[uid].jira.splice(i,1);if(!store[uid].jira.length)delete store[uid].jira;save();markDirty();renderJira(uid);});row.appendChild(a);row.appendChild(del);box.appendChild(row);});var cell=document.querySelector('td.jira-cell[data-uid="'+uid+'"]');if(cell){cell.innerHTML='';arr.forEach(function(url){var a2=document.createElement('a');a2.href=url;a2.target='_blank';a2.rel='noopener';a2.className='jira-chip';a2.textContent=jiraLabel(url);a2.addEventListener('click',function(e){e.stopPropagation();});cell.appendChild(a2);});}}
+function addJira(uid,val){var url=normJira(val);if(!url)return;store[uid]=store[uid]||{};store[uid].jira=store[uid].jira||[];store[uid].jira.push(url);save();markDirty();renderJira(uid);}
+document.querySelectorAll('.jira-btn').forEach(function(b){b.addEventListener('click',function(e){e.stopPropagation();var u=b.dataset.uid;var inp=document.querySelector('.jira-input[data-uid="'+u+'"]');addJira(u,inp.value);inp.value='';});});
+document.querySelectorAll('.jira-input').forEach(function(inp){inp.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();addJira(inp.dataset.uid,inp.value);inp.value='';}});inp.addEventListener('click',function(e){e.stopPropagation();});});
+document.querySelectorAll('.jira-list').forEach(function(box){renderJira(box.dataset.uid);});
+function applyFeatColor(e,owner){var cls=owner==='Wanlee T (Ice)'?'owner-ice':(owner==='Kachain B (Moss)'?'owner-moss':'');var er=document.querySelector('tr.featrow[data-featkey="'+e+'"]');if(!er)return;er.classList.remove('owner-ice','owner-moss');if(cls)er.classList.add(cls);var s=er.querySelector('.feat-owner');if(s){s.classList.remove('owner-ice','owner-moss');if(cls)s.classList.add(cls);}var n=er.nextElementSibling;while(n&&!n.classList.contains('featrow')&&!n.classList.contains('epicrow')){n.classList.remove('sec-ice','sec-moss');if(cls)n.classList.add(cls==='owner-ice'?'sec-ice':'sec-moss');n=n.nextElementSibling;}}
+document.querySelectorAll('.feat-owner').forEach(function(sel){var e=sel.dataset.featkey,k='feat-'+e;var cur=(store[k]&&store[k].owner)||'';sel.value=cur;applyFeatColor(e,cur);sel.addEventListener('click',function(ev){ev.stopPropagation();});sel.addEventListener('change',function(){var v=sel.value;if(v){store[k]=store[k]||{};store[k].owner=v;}else if(store[k]){delete store[k].owner;if(!Object.keys(store[k]).length)delete store[k];}save();markDirty();applyFeatColor(e,v);});});
+</script>
+
+
+</body></html>
