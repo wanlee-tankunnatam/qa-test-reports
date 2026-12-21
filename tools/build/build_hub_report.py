@@ -15,6 +15,7 @@ harness (CSS + JS ปุ่ม ☁️ เซฟ/ตัวกรอง/Jira/owner
       insightai = insight_mvp2_ai_insights_cases.py (TAKRA Insight · MVP-2 Epic 6 AI Insights · rework PR #595)
       lrready = insight_live_readiness_cases.py (TAKRA Insight · Live Readiness คุณภาพบนไลฟ์จริง)
       insightm3 = insight_m3_features_cases.py (TAKRA Insight · ฟีเจอร์ใหม่ พ.ย. — Shopee · คลิป · Telegram · เสียงหาย · จับคำ)
+      insightalertpres = insight_alerts_presenters_cases.py (TAKRA Insight · คนไลฟ์ + ตารางเวร · ประวัติการแจ้งเตือน + เรื่องที่เกิดซ้ำ · TI-840 · TI-841)
       insightuiclip / insightuipast / insightuialert = insight_ui_nov_cases.py (TAKRA Insight · UI ใหม่ พ.ย. แบบ journey — แยกชีต A คลิป · B ย้อนดู + แท็ก · C ไลฟ์มีปัญหา + ตั้งค่า)
       rerunquality = rerun_quality_cases.py (TAKRA Rerun · คุณภาพ/ประสิทธิภาพการไลฟ์รีรัน)
       rerunbanner = rerun_banner_cases.py (TAKRA Rerun · แบนเนอร์โปรโมชันจาก Hub · TAK-836)
@@ -62,6 +63,7 @@ MODULES = {'mvp1': 'hub_cases', 'mvp2': 'hub_mvp2_cases', 'mvp2rbac': 'hub_mvp2_
            'insightmem': 'insight_mvp2_membership_cases',
            'insightai': 'insight_mvp2_ai_insights_cases',
            'lrready': 'insight_live_readiness_cases',
+           'insightalertpres': 'insight_alerts_presenters_cases',
            'insightm3': 'insight_m3_features_cases', 'insightuiclip': 'insight_ui_nov_cases:clip', 'insightuipast': 'insight_ui_nov_cases:past', 'insightuialert': 'insight_ui_nov_cases:alert',
            'rerunquality': 'rerun_quality_cases',
            'rerunbanner': 'rerun_banner_cases', 'rerunfb': 'rerun_facebook_cases', 'aibanner': 'ai_banner_cases', 'aifeatnov': 'ai_features_nov_cases', 'radarci': 'radar_ci_cases', 'radarslip': 'radar_slip_verify_cases', 'radarreceipt': 'radar_receipt_form_cases', 'radarext': 'radar_ext_cases', 'radarlive': 'radar_live_check_cases', 'radarlivedeep': 'radar_live_check_deep_cases', 'radarbasket': 'radar_basket_flash_cases', 'radarbasketdeep': 'radar_basket_flash_deep_cases', 'radarpromotrial': 'radar_promo_trial_cases', 'radarshopgenix': 'radar_shopgenix_cases', 'radarshopgenixapi': 'radar_shopgenix_api_cases', 'radarshopgenixdeep': 'radar_shopgenix_deep_cases', 'hubjourneydec': 'hub_journey_dec_cases', 'srsonline': 'srs_online_room_cases',
