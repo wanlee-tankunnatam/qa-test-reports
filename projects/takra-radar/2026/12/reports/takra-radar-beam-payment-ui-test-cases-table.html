@@ -1,0 +1,1334 @@
+<!DOCTYPE html>
+<html lang="th"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TAKRA Radar — จ่ายค่าแพ็กเกจผ่าน Beam (QR พร้อมเพย์) แล้วใช้งานได้ทันที (TKRD-986)</title>
+<style>
+:root{
+  --bg:#f5f6f8;--card:#fff;--card2:#f0f2f5;--line:#dce0e7;
+  --txt:#1f2430;--muted:#6b7280;--accent:#2563eb;
+  --p0:#dc2626;--p1:#ea7a18;--p2:#2563eb;--p3:#94a3b8;
+  --pass:#16a34a;--fail:#dc2626;--hold:#d97706;--skip:#9ca3af;--block:#7c3aed;
+  --lv-ui:#db2777;--lv-e2e:#ea580c;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--txt);font-family:"Segoe UI","Sarabun",system-ui,sans-serif;line-height:1.5;font-size:13px}
+a{color:var(--accent)}
+header.top{padding:20px 28px 14px;border-bottom:1px solid var(--line);background:linear-gradient(135deg,#1e3a8a,#2563eb);color:#fff}
+header.top h1{margin:0 0 4px;font-size:20px}
+header.top .sub{font-size:12.5px;opacity:.88}
+header.top .meta{margin-top:10px;display:flex;flex-wrap:wrap;gap:8px}
+.pill{display:inline-block;padding:3px 10px;border-radius:999px;font-size:11px;font-weight:600;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35);color:#fff}
+.wrap{padding:16px 22px 80px;max-width:1280px;margin:0 auto}
+.counts{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+.cnt{font-size:12px;font-weight:700;padding:5px 12px;border-radius:8px;border:1px solid var(--line);background:#fff}
+.cnt b{font-size:14px}
+.cnt.pass{color:var(--pass);border-color:#bbf7d0}.cnt.fail{color:var(--fail);border-color:#fecaca}
+.cnt.hold{color:var(--hold);border-color:#fde68a}.cnt.block{color:var(--block);border-color:#e9d5ff}
+.cnt.pending{color:var(--muted)}.cnt.skip{color:var(--skip)}
+.runsum{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin:0 0 14px}
+.runsum h3{margin:0 0 8px;font-size:13px}
+.sumchips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+.progress{height:10px;background:var(--card2);border-radius:6px;overflow:hidden;border:1px solid var(--line)}
+.progressbar{height:100%;background:var(--pass);width:0;transition:width .3s}
+.hint{color:var(--muted);font-size:12px}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:0 0 12px}
+.btn{font-size:12px;font-weight:600;padding:5px 12px;border-radius:7px;border:1px solid var(--line);background:#fff;color:var(--txt);cursor:pointer}
+.btn:hover{border-color:var(--accent);color:var(--accent)}
+.btn.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+.btn.primary:hover{opacity:.88}
+.filters{background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:0 0 14px}
+.filters .row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:3px 0}
+.filters label{font-size:11px;font-weight:700;color:var(--muted);min-width:60px}
+.fchip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:3px 11px;font-size:11.5px;cursor:pointer;color:var(--txt)}
+.fchip:hover{border-color:var(--accent);color:var(--accent)}
+.fchip.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+.clearbtn{font-size:11px;padding:3px 10px;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--muted);cursor:pointer;margin-left:4px}
+.clearbtn:hover{color:var(--fail);border-color:var(--fail)}
+.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:#fff}
+table.tc{border-collapse:collapse;width:100%;min-width:900px;background:#fff}
+table.tc th,table.tc td{padding:8px 10px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
+table.tc thead th{position:sticky;top:0;background:var(--card2);color:var(--muted);font-size:10px;text-transform:uppercase;letter-spacing:.4px;z-index:3;border-bottom:2px solid var(--line)}
+tr.epicrow td{background:#1e3a8a;color:#fff;font-weight:700;font-size:13px;padding:9px 12px}
+tr.epicrow .rp{font-weight:400;font-size:11px;opacity:.75;margin-left:6px}
+tr.featrow td{background:#eaf1fb;color:#1d4ed8;font-weight:700;font-size:12px}
+tr.featrow .rp{font-weight:500;font-size:11px;color:#3b6fc4;margin-left:8px}
+tr.trow{cursor:pointer}tr.trow:hover{background:#f7f9fc}tr.trow.open{background:#eef4fe}
+.tog{display:inline-block;width:14px;color:var(--muted);transition:transform .15s;font-size:11px}
+tr.trow.open .tog{transform:rotate(90deg);color:var(--accent)}
+.cid{font-family:monospace;font-size:10px;color:var(--muted);white-space:nowrap}
+td.jira{white-space:nowrap}td.jira a{font-family:monospace;font-size:10.5px;font-weight:700;color:var(--accent);text-decoration:none}td.jira a:hover{text-decoration:underline}
+.ctitle{font-weight:600;font-size:12.5px;max-width:400px}
+td.lvl{white-space:nowrap}
+.lv{font-size:10px;font-weight:700;padding:2px 7px;border-radius:5px;border:1px solid;background:#fff;display:inline-block;vertical-align:middle}
+.lv.lvl-ui{color:var(--lv-ui);border-color:var(--lv-ui)}
+.lv.lvl-e2e{color:var(--lv-e2e);border-color:var(--lv-e2e)}
+.ac{font-size:10px;color:var(--muted);font-family:monospace;margin-left:4px}
+.prio{font-weight:800;font-size:10px;padding:3px 7px;border-radius:5px;color:#fff;display:inline-block;white-space:nowrap}
+.p0{background:var(--p0)}.p1{background:var(--p1)}.p2{background:var(--p2)}
+td.status{white-space:nowrap}
+.stb{font-weight:700;font-size:10px;padding:3px 8px;border-radius:5px;display:inline-block}
+.stb.pending{background:#fff;border:1px solid var(--line);color:var(--muted)}
+.stb.pass{background:var(--pass);color:#fff}.stb.fail{background:var(--fail);color:#fff}
+.stb.hold{background:var(--hold);color:#fff}.stb.block{background:var(--block);color:#fff}
+.stb.skip{background:var(--skip);color:#fff}
+tr.detail{display:none}tr.detail.show{display:table-row}
+tr.detail>td{background:#fafbfc;padding:0;border-bottom:2px solid var(--line)}
+.card{padding:16px 20px}
+.card .h-title{font-size:14px;font-weight:700;margin:0 0 3px}
+.card .h-prio{font-size:12px;color:var(--muted);margin:0 0 12px}
+.card .sec{margin:0 0 12px}.card .sec:last-child{margin-bottom:0}
+.card .sec h4{margin:0 0 5px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.3px;color:#374151}
+.card .sec ol,.card .sec ul{margin:0;padding-left:18px}
+.card .sec li{margin:2px 0;font-size:12.5px}
+.card .grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:760px){.card .grid{grid-template-columns:1fr}}
+.actualbox{display:block;width:100%;box-sizing:border-box;background:#fff;border:1px dashed var(--line);border-radius:7px;padding:7px 11px;color:var(--txt);font:inherit;font-size:12px;line-height:1.55;min-height:78px;resize:vertical}
+.actualbox::placeholder{color:var(--muted);font-style:italic}
+.actualbox:focus{outline:none;border-style:solid;border-color:var(--accent);box-shadow:0 0 0 3px rgba(37,99,235,.13)}
+.actualbox.filled{border-style:solid;border-color:var(--accent)}
+.statusrow{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.opt{font-size:11px;font-weight:700;padding:4px 11px;border-radius:6px;border:1px solid var(--line);background:#fff;color:var(--muted);cursor:pointer}
+.opt:hover{opacity:.8}
+.opt.pass{border-color:var(--pass)}.opt.fail{border-color:var(--fail)}
+.opt.hold{border-color:var(--hold)}.opt.block{border-color:var(--block)}.opt.skip{border-color:var(--skip)}
+.opt.sel.pass{background:var(--pass);color:#fff}
+.opt.sel.fail{background:var(--fail);color:#fff}
+.opt.sel.hold{background:var(--hold);color:#fff}
+.opt.sel.block{background:var(--block);color:#fff}
+.opt.sel.skip{background:var(--skip);color:#fff}
+tr.trow.hide,tr.detail.hide{display:none!important}
+tr.epicrow.hide,tr.featrow.hide{display:none!important}
+.note-box{background:#fffbeb;border:1px solid #fde68a;border-radius:8px;padding:8px 12px;font-size:12px;color:#92400e;margin:0 0 12px}
+footer{color:var(--muted);font-size:12px;text-align:center;padding:20px}
+@media print{.tablewrap{overflow:visible}table.tc{min-width:0}tr.detail{display:table-row!important}.toolbar,.filters,.runsum{display:none}}
+/* Jira per-case links */
+.jira-sec .jira-list{display:flex;flex-direction:column;gap:4px;margin-bottom:6px}
+.jira-item{display:flex;align-items:center;gap:8px;font-size:12px}
+.jira-item a{color:var(--accent);text-decoration:none;font-family:monospace;font-weight:700}
+.jira-item a:hover{text-decoration:underline}
+.jira-del{cursor:pointer;color:var(--fail);font-weight:700;font-size:11px;user-select:none}
+.jira-add{display:flex;gap:6px}
+.jira-input{flex:1;min-width:0;padding:5px 8px;border:1px solid var(--line);border-radius:6px;font-size:12px;font-family:inherit;background:#fff;color:var(--txt)}
+.jira-btn{white-space:nowrap}
+.edge-badge{display:inline-block;margin-left:6px;padding:0 6px;border-radius:4px;font-size:9.5px;font-weight:700;color:#92400e;background:#fef3c7;border:1px solid #fde68a;vertical-align:middle}
+.jira-cell{white-space:normal}
+.jira-chip{display:inline-block;margin:1px 3px 1px 0;padding:1px 6px;border:1px solid var(--line);border-radius:5px;font-family:monospace;font-size:10.5px;font-weight:700;color:var(--accent);text-decoration:none;background:var(--card2)}
+.jira-chip:hover{text-decoration:underline}
+/* Epic assignee + section color */
+.epic-owner-wrap{margin-left:12px;font-weight:400;font-size:11px}
+.feat-owner{font-size:11px;padding:2px 6px;border:1px solid var(--line);border-radius:5px;background:#fff;color:var(--txt);cursor:pointer}
+tr.featrow.owner-ice td{background:#60a5fa;border-left:4px solid #1d4ed8}
+tr.featrow.owner-moss td{background:#a78bfa;border-left:4px solid #6d28d9}
+tr.sec-ice>td:first-child{box-shadow:inset 5px 0 0 #2563eb}
+tr.sec-moss>td:first-child{box-shadow:inset 5px 0 0 #7c3aed}
+.feat-owner.owner-ice{border-color:#2563eb;color:#2563eb;font-weight:700}
+.feat-owner.owner-moss{border-color:#7c3aed;color:#7c3aed;font-weight:700}
+
+/* ประเภทเคส (kind) */
+.kd{display:inline-block;margin-left:6px;padding:0 6px;border-radius:4px;font-size:9.5px;font-weight:700;vertical-align:middle;border:1px solid;white-space:nowrap}
+.kd-happy{color:#15803d;background:#f0fdf4;border-color:#bbf7d0}
+.kd-neg{color:#b91c1c;background:#fef2f2;border-color:#fecaca}
+.kd-bnd{color:#b45309;background:#fffbeb;border-color:#fde68a}
+.kd-val{color:#6d28d9;background:#f5f3ff;border-color:#ddd6fe}
+.kd-exc{color:#be123c;background:#fff1f2;border-color:#fecdd3}
+.kd-perm{color:#0f766e;background:#f0fdfa;border-color:#99f6e4}
+.kd-data{color:#1d4ed8;background:#eff6ff;border-color:#bfdbfe}
+.kd-reg{color:#475569;background:#f8fafc;border-color:#cbd5e1}
+.chk{margin-top:4px;padding:6px 8px;border-left:3px solid #16a34a;background:rgba(22,163,74,.07)}
+.livetag{display:inline-block;margin-left:6px;padding:0 6px;border-radius:4px;font-size:9.5px;font-weight:700;vertical-align:middle;color:#9f1239;background:#ffe4e6;border:1px solid #fda4af;white-space:nowrap}
+.noui{display:inline-block;margin-left:6px;padding:0 6px;border-radius:4px;font-size:9.5px;font-weight:700;vertical-align:middle;color:#991b1b;background:#fee2e2;border:1px solid #fca5a5;white-space:nowrap}
+
+/* ป้าย epic (Jira) */
+.epic-tag{display:inline-block;margin-left:6px;padding:0 6px;border-radius:4px;font-size:9.5px;font-weight:700;vertical-align:middle;white-space:nowrap;color:#1e3a8a;background:#eef2ff;border:1px solid #c7d2fe;text-decoration:none}
+.epic-tag:hover{background:#e0e7ff;text-decoration:underline}
+.epicrow .epic-tag{font-size:11px;margin-left:8px}
+</style>
+</head>
+<body>
+<a id="hub-back-btn" href="https://wanlee-tankunnatam.github.io/qa-test-reports/?project=radar" title="กลับไปหน้ารวมรายงาน (Hub)" style="position:fixed;top:12px;right:14px;z-index:99999;display:inline-flex;align-items:center;gap:7px;padding:10px 18px;border-radius:999px;background:#ffffff;color:#1e3a8a;font-size:14px;font-weight:800;text-decoration:none;box-shadow:0 4px 16px rgba(0,0,0,.35);border:2px solid #1e3a8a;font-family:'Segoe UI','Sarabun',system-ui,sans-serif">🏠 รายงานทั้งหมด</a>
+
+
+<script id="store-data" type="application/json">
+{}
+</script>
+
+<header class="top">
+  <h1>💳 TAKRA Radar — จ่ายค่าแพ็กเกจผ่าน Beam (QR พร้อมเพย์) แล้วใช้งานได้ทันที (TKRD-986)</h1>
+  <div class="sub">เทส UI ด้วยมือ · Chrome บนคอมพิวเตอร์ · เว็บ Takra Radar UAT · <a href="https://kitdi.atlassian.net/browse/TKRD-986" target="_blank">TKRD-986</a> · P0 + P1</div>
+  <div class="meta">
+    <span class="pill">18 เคส + E2E 0 = 18</span>
+    <span class="pill">4 กลุ่ม (A–D)</span>
+    <span class="pill">UI + E2E · manual</span>
+    <span class="pill">P0 7 · P1 11 · P2 0</span>
+    <span class="pill">ประเภท: Happy 13 · Negative 5</span>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <div class="note-box">🖥️ <b>ที่เทส:</b> Google Chrome บนคอมพิวเตอร์ · เว็บ Takra Radar UAT <b>https://uat-radar.takra.ai</b> (ล็อกอิน Cloudflare Access ก่อน) · เว็บรุ่นวันที่ 22 ธ.ค. (PR #853 · #855 · โค้ดที่เทียบ 14822747) · ห้ามทดสอบบนเว็บจริง (PROD)<br>💳 <b>เงินจริง:</b> UAT ต่อกับ <b>Beam Playground</b> (ระบบทดลอง ไม่ใช้เงินจริง) · ที่หน้า Beam ให้สแกน QR ด้วย<b>กล้องมือถือ (ไม่ใช่แอปธนาคาร)</b> แล้วกดปุ่ม <b>"Mark as Succeeded"</b> เพื่อจำลองว่าจ่ายแล้ว · ห้ามสแกนด้วยแอปธนาคารจริง<br>👥 <b>ตัวละคร:</b> <b>แอดมิน</b> = qa01 (ต้องล็อกอินใน Chrome Profile แยกอีกอัน เพื่อให้เปิดหลังบ้านค้างไว้ได้ระหว่างลูกค้าเทส) · <b>A</b> = ลูกค้าทดสอบ (มีหรือไม่มีแพ็กเกจอยู่แล้วก็ได้ แต่ต้องไม่มีสลิปที่ค้างรอตรวจ) · <b>B</b> = ลูกค้าทดสอบอีกคน (ใช้ใน B.5) · <b>แพ็กเกจ P</b> = แพ็กเกจที่ราคาถูกที่สุดที่ขายอยู่ (จดชื่อและราคาไว้ใน Actual ของ TC-BP-B.1 แล้วใช้ต่อทั้งชีต) · ยังไม่ทราบว่าบัญชีทดสอบไหนตรงกับ A / B ให้จดชื่อบัญชีจริงไว้ใน Actual ของ TC-BP-B.1<br>🧰 <b>ของที่ต้องเตรียม:</b> (1) โค้ดส่วนลด 1 โค้ดที่ใช้กับแพ็กเกจ P ได้และ A ยังไม่เคยใช้ (ใช้ใน B.5 · โค้ดจะถูกใช้หมดไปหลังจ่ายสำเร็จ) · (2) รูปสลิปตัวอย่าง 1 รูปสำหรับ B.8 · (3) ใช้เวลารอจริง 1 ชั่วโมงใน B.7 (ทำหน้านั้นทิ้งไว้ก่อน ระหว่างรอทำข้ออื่น) · (4) D.4 ต้องให้ dev ช่วยทำให้มีรายการ "ได้รับเงินแล้วแต่ยังไม่ได้เปิดแพ็กเกจ" หนึ่งรายการ (ถ้ายังไม่มี ให้ตั้งสถานะเคสนี้เป็น HOLD)<br>📖 <b>คำในชีต:</b> <b>สวิตช์</b> = ปุ่มเลื่อนเปิด/ปิดในหน้า "ชำระผ่าน Beam" ของหลังบ้าน (กดแล้วบันทึกเลย ไม่มีปุ่มบันทึก) · <b>หน้า Beam</b> = หน้าชำระเงินของ Beam ที่เว็บพาไปหลังกด "จ่ายผ่าน Beam" (เป็นหน้าของ Beam ไม่ใช่ของ Radar) · <b>กลับมาหน้าเว็บ</b> = หน้า "ชำระเงิน" ของ Radar ที่ Beam พากลับมา (แถบที่อยู่ต่อท้ายด้วย <b>?beam=…</b>) · <b>เปิดแพ็กเกจให้</b> = วันใช้งานของแพ็กเกจเพิ่มขึ้น เห็นที่การ์ดแพ็กเกจในหน้า "แพ็กเกจของฉัน"<br>⏱️ <b>ลำดับ:</b> ทำ A.1 (เปิดสวิตช์) ก่อนทุกข้อ · ทำ B.1 → B.2 → B.3 ต่อกัน · A.2 และ A.3 ปิดสวิตช์ ทำแล้วต้องกลับไปเปิดสวิตช์ทุกครั้ง · B.7 ตั้งทิ้งไว้ 1 ชั่วโมงก่อน<br>⚠️ <b>รู้ไว้ก่อน:</b> ข้อความไทยบนหน้าชำระเงินและหลังบ้านหน้า "ชำระผ่าน Beam" เป็นร่างของ dev รอ BA ยืนยัน — ถ้าคำบนจอไม่ตรงกับในชีตแต่ความหมายเดียวกัน ให้ PASS แล้วจดคำจริงไว้ใน Actual · ปุ่ม "ยกเลิกการอนุมัติ" ในหลังบ้านไม่ได้คืนเงินให้ลูกค้า (ต้องคืนใน Beam Lighthouse เอง) ชีตนี้จึงไม่กดปุ่มนี้<br>🚫 <b>ไม่อยู่ในชีตนี้:</b> ลายเซ็น webhook · webhook ซ้ำหรือสลับลำดับ · ยอด/สกุลเงิน/เลขลิงก์ไม่ตรง · Beam ล่ม · ระบบถามสถานะซ้ำเมื่อ webhook หาย · ค่าคอมผู้ชวน · ส่งข้อมูลเข้า CRM (dev มีเทสต์อัตโนมัติ หรือไม่เห็นบนจอ) · ก่อนขึ้น PROD ต้องลองจ่ายจริงยอดเล็กแล้วคืนเงินอีกรอบ (ตามที่ dev ระบุ ไม่ใช่งานของชีตนี้)<br>📎 <b>ที่มา:</b> คำบนจอลอกจากโค้ด takra-radar (<code>packages/shared/src/messages</code>) · Expected ยึด AC และคอมเมนต์ของ dev (22 ธ.ค.) ใน TKRD-986</div>
+
+  <div class="runsum">
+    <h3>📊 สรุปผล Manual Test</h3>
+    <div class="sumchips">
+      <span class="cnt pass">PASS <b id="sum-pass">0</b></span>
+      <span class="cnt fail">FAIL <b id="sum-fail">0</b></span>
+      <span class="cnt hold">HOLD <b id="sum-hold">0</b></span>
+      <span class="cnt block">BLOCKED <b id="sum-block">0</b></span>
+      <span class="cnt skip">SKIP <b id="sum-skip">0</b></span>
+      <span class="cnt pending">รอเทส <b id="sum-pending">18</b></span>
+    </div>
+    <div class="progress"><div id="sumbar" class="progressbar" style="width:0%"></div></div>
+    <div class="hint" id="sumpct" style="margin-top:5px">0% ทดสอบแล้ว (0/18)</div>
+  </div>
+
+  <div class="toolbar">
+    <button class="btn" onclick="toggleAll(true)">▸ กางทั้งหมด</button>
+    <button class="btn" onclick="toggleAll(false)">▾ ยุบทั้งหมด</button>
+    <span class="hint">💡 คลิกแถว → ดู Steps / Expected (UI only)</span>
+    <span style="margin-left:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+      <span id="save-status" class="hint" style="white-space: nowrap; color: var(--muted);">✓ ตรงกับ GitHub</span>
+      <label class="hint" style="display:flex;gap:4px;align-items:center;white-space:nowrap;cursor:pointer" title="บันทึกขึ้น GitHub อัตโนมัติหลังหยุดแก้ ~5 วินาที"><input type="checkbox" id="chk-autosave" checked=""> auto-save</label>
+      <button class="btn" id="btn-token" title="ใส่/เปลี่ยน GitHub token (ถ้าเซฟไม่ขึ้น/token เสีย กดอันนี้)">🔑 Token</button>
+      <button class="btn" id="btn-refresh" title="ดึงผลล่าสุดจาก GitHub มา merge (ไม่ต้อง reload)">🔄 ดึงล่าสุด</button>
+      <button class="btn primary" id="btn-publish" style="">☁️ บันทึกขึ้น GitHub</button>
+      <button class="btn" id="btn-save-file" title="ดาวน์โหลด HTML ไว้ใช้ offline">💾 ดาวน์โหลด</button>
+      <button class="btn" style="color:var(--fail)" id="btn-reset">🗑 ล้างผล</button>
+    </span>
+  </div>
+
+  <div class="filters">
+    <div class="row"><label>กลุ่ม</label>
+      <button class="fchip" data-f="feat" data-v="m-beam986">💳 จ่ายผ่าน Beam (18)</button>
+      <button class="clearbtn" data-clear="feat">✕</button>
+    </div>
+    <div class="row"><label>ประเภท</label>
+      <button class="fchip" data-f="kind" data-v="happy" title="flow ปกติ">Happy Path (13)</button><button class="fchip" data-f="kind" data-v="negative" title="ระบบต้องไม่เปิดแพ็กเกจเอง / ต้องแจ้งให้ถูก">Negative (5)</button>
+      <button class="clearbtn" data-clear="kind">✕</button>
+    </div>
+    <div class="row"><label>Priority</label>
+      <button class="fchip" data-f="prio" data-v="P0">P0</button>
+      <button class="fchip" data-f="prio" data-v="P1">P1</button>
+      <button class="fchip" data-f="prio" data-v="P2">P2</button>
+      <button class="clearbtn" data-clear="prio">✕</button>
+    </div>
+    <div class="row"><label>สถานะ</label>
+      <button class="fchip" data-f="status" data-v="pass">✅ PASS</button>
+      <button class="fchip" data-f="status" data-v="fail">❌ FAIL</button>
+      <button class="fchip" data-f="status" data-v="hold">⏸ HOLD</button>
+      <button class="fchip" data-f="status" data-v="block">🚫 BLOCKED</button>
+      <button class="fchip" data-f="status" data-v="skip">⏭ SKIP</button>
+      <button class="fchip" data-f="status" data-v="pending">⏳ รอเทส</button>
+      <button class="clearbtn" data-clear="status">✕</button>
+    </div>
+  </div>
+
+  <div class="tablewrap">
+  <table class="tc" id="main-table">
+    <thead><tr><th style="width:22px"></th><th style="width:130px">TC ID</th><th>Test Case</th><th style="width:74px">Level</th><th style="width:55px">Pri</th><th style="width:80px">Status</th><th style="width:120px">Jira</th></tr></thead>
+    <tbody>
+
+<!-- m-beam986 -->
+<tr class="epicrow" data-epic="m-beam986"><td colspan="7">💳 ชำระค่าแพ็กเกจผ่าน Beam (QR พร้อมเพย์) แล้วใช้งานได้ทันที (TKRD-986) <span class="rp">(18 เคส)</span> <a class="epic-tag" href="https://kitdi.atlassian.net/browse/https://kitdi.atlassian.net/browse/TKRD-986" target="_blank" rel="noopener" onclick="event.stopPropagation()" title="Epic https://kitdi.atlassian.net/browse/TKRD-986 ใน Jira">🧩 Epic https://kitdi.atlassian.net/browse/TKRD-986</a></td></tr>
+<tr class="featrow" data-featkey="bp-switch"><td colspan="7">📁 A · สวิตช์เปิด/ปิด Beam ในหลังบ้าน (TKRD-986) <span class="rp"><span class="lv lvl-ui">🌐 3</span></span> <span class="epic-owner-wrap">👤 <select class="feat-owner" data-featkey="bp-switch"><option value="">— ผู้รับผิดชอบ —</option><option>Wanlee T (Ice)</option><option>Kachain B (Moss)</option></select></span></td></tr>
+<tr class="trow" data-feat="m-beam986" data-level="ui" data-prio="P0" data-kind="happy" data-ui="yes" onclick="tg(this)">
+  <td><span class="tog">▸</span></td><td class="cid">TC-BP-A.1</td>
+  <td class="ctitle">แอดมินเปิดสวิตช์ Beam → ลูกค้าเห็นตัวเลือกจ่ายผ่าน Beam <span class="kd kd-happy">Happy Path</span></td>
+  <td class="lvl"><span class="lv lvl-ui">UI</span></td>
+  <td><span class="prio p0">P0</span></td>
+  <td class="status" data-uid="tc-25101"><span class="stb pending">รอเทส</span></td>
+  <td class="jira-cell" data-uid="tc-25101"></td>
+</tr>
+<tr class="detail"><td colspan="7"><div class="card">
+  <div class="h-title">แอดมินเปิดสวิตช์ Beam → ลูกค้าเห็นตัวเลือกจ่ายผ่าน Beam</div>
+  <div class="h-prio"><a class="epic-tag" href="https://kitdi.atlassian.net/browse/https://kitdi.atlassian.net/browse/TKRD-986" target="_blank" rel="noopener" onclick="event.stopPropagation()" title="Epic https://kitdi.atlassian.net/browse/TKRD-986 ใน Jira">🧩 Epic https://kitdi.atlassian.net/browse/TKRD-986</a> · Priority: <b>P0</b> · UI · ประเภท: <b>Happy Path</b> <span class="hint">(flow ปกติ)</span> · ชำระค่าแพ็กเกจผ่าน Beam (QR พร้อมเพย์) แล้วใช้งานได้ทันที (TKRD-986)</div>
+  <div class="sec"><div class="hint" style="padding:6px 8px;border-left:3px solid #d97706;background:rgba(217,119,6,.07)">📌 <b>หมายเหตุ:</b> ก่อนทำข้อนี้ สวิตช์ควรเป็น "ปิดอยู่" (ค่าตั้งต้น) ถ้าเปิดอยู่แล้ว ให้ปิดก่อนแล้วเปิดใหม่ เพื่อเห็นการเปลี่ยน</div></div>
+  <div class="sec"><h4>Test Steps</h4><ol><li>เปิดเว็บ Takra Radar (UAT) ใน Chrome แล้วเข้าสู่ระบบด้วยบัญชีแอดมิน ไปที่ "ผู้ดูแลระบบ" › เมนู "ชำระผ่าน Beam" ดูหน้าที่ขึ้นมา แล้วกดสวิตช์ "เปิดให้ลูกค้าจ่ายผ่าน Beam" ให้เป็น "เปิดอยู่"</li><li>กดรีโหลดหน้า (Cmd+R) ดูสวิตช์อีกครั้ง</li><li>เปิดเว็บ Takra Radar (UAT) ใน Chrome แล้วเข้าสู่ระบบด้วยบัญชีA ไปที่เมนู "แพ็กเกจ" กด "เลือกแพ็กเกจ" แล้วกด "เลือก" ที่แพ็กเกจ P จนถึงหน้า "ชำระเงิน"</li></ol></div>
+  <div class="grid">
+    <div class="sec"><h4>Expected Result</h4><ul><li>หน้าหลังบ้านมีหัวข้อ "ชำระเงินผ่าน Beam" และการ์ด "ได้รับเงินแล้ว แต่ยังไม่ได้เปิดแพ็กเกจ" ที่ใต้สวิตช์</li><li>ไม่มีปุ่ม "บันทึก" — กดสวิตช์แล้วบันทึกเลย และหลังรีโหลดสวิตช์ยังเป็น "เปิดอยู่"</li><li>ไม่ขึ้นข้อความแดง "ยังไม่ได้ตั้งค่าการเชื่อมต่อ Beam ในระบบนี้" (ถ้าขึ้น = FAIL เพราะ UAT ต้องต่อ Beam ไว้แล้ว)</li><li>หน้า "ชำระเงิน" ของลูกค้า A มีหัวข้อ "วิธีชำระเงิน" กับตัวเลือก 2 อัน: "QR พร้อมเพย์ ผ่าน Beam" และ "โอนเงินแล้วแนบสลิป"</li></ul><div class="hint" style="margin-top:6px">ที่มา: TKRD-986 AC ข้อ 1 + สวิตช์ในหลังบ้าน (ค่าตั้งต้นของสวิตช์คือปิด)</div></div>
+    <div class="sec"><h4>Actual Result</h4><textarea class="actualbox" rows="4" placeholder="— บันทึกผลตอนทดสอบ —"></textarea></div>
+  </div>
+  <div class="sec"><h4>Status</h4><div class="statusrow">
+    <span class="opt pass" data-uid="tc-25101" data-st="pass">PASS</span>
+    <span class="opt fail" data-uid="tc-25101" data-st="fail">FAIL</span>
+    <span class="opt hold" data-uid="tc-25101" data-st="hold">HOLD</span>
+    <span class="opt block" data-uid="tc-25101" data-st="block">BLOCKED</span>
+    <span class="opt skip" data-uid="tc-25101" data-st="skip">SKIP</span>
+  </div></div>
+  <div class="sec jira-sec"><h4>🐞 Jira / Bug (ใส่ได้หลายลิงก์)</h4>
+    <div class="jira-list" data-uid="tc-25101"></div>
+    <div class="jira-add"><input type="text" class="jira-input" data-uid="tc-25101" placeholder="วางลิงก์ Jira หรือพิมพ์ TKH-123 แล้ว Enter"><button class="btn jira-btn" data-uid="tc-25101">+ เพิ่มลิงก์</button></div>
+  </div>
+
+</div></td></tr>
+
+<tr class="trow" data-feat="m-beam986" data-level="ui" data-prio="P0" data-kind="happy" data-ui="yes" onclick="tg(this)">
+  <td><span class="tog">▸</span></td><td class="cid">TC-BP-A.2</td>
+  <td class="ctitle">แอดมินปิดสวิตช์ → ลูกค้าเหลือแค่โอนเงินแล้วแนบสลิป <span class="kd kd-happy">Happy Path</span></td>
+  <td class="lvl"><span class="lv lvl-ui">UI</span></td>
+  <td><span class="prio p0">P0</span></td>
+  <td class="status" data-uid="tc-25102"><span class="stb pending">รอเทส</span></td>
+  <td class="jira-cell" data-uid="tc-25102"></td>
+</tr>
+<tr class="detail"><td colspan="7"><div class="card">
+  <div class="h-title">แอดมินปิดสวิตช์ → ลูกค้าเหลือแค่โอนเงินแล้วแนบสลิป</div>
+  <div class="h-prio"><a class="epic-tag" href="https://kitdi.atlassian.net/browse/https://kitdi.atlassian.net/browse/TKRD-986" target="_blank" rel="noopener" onclick="event.stopPropagation()" title="Epic https://kitdi.atlassian.net/browse/TKRD-986 ใน Jira">🧩 Epic https://kitdi.atlassian.net/browse/TKRD-986</a> · Priority: <b>P0</b> · UI · ประเภท: <b>Happy Path</b> <span class="hint">(flow ปกติ)</span> · ชำระค่าแพ็กเกจผ่าน Beam (QR พร้อมเพย์) แล้วใช้งานได้ทันที (TKRD-986)</div>
+  <div class="sec"><div class="hint" style="padding:6px 8px;border-left:3px solid #d97706;background:rgba(217,119,6,.07)">📌 <b>หมายเหตุ:</b> ทำเสร็จแล้วกลับไปเปิดสวิตช์ให้เป็น "เปิดอยู่" ก่อนทำข้ออื่น</div></div>
+  <div class="sec"><h4>Test Steps</h4><ol><li>เปิดเว็บ Takra Radar (UAT) ใน Chrome แล้วเข้าสู่ระบบด้วยบัญชีแอดมิน ไปที่ "ผู้ดูแลระบบ" › เมนู "ชำระผ่าน Beam" กดสวิตช์ "เปิดให้ลูกค้าจ่ายผ่าน Beam" ให้เป็น "ปิดอยู่"</li><li>เปิดเว็บ Takra Radar (UAT) ใน Chrome แล้วเข้าสู่ระบบด้วยบัญชีA ไปที่เมนู "แพ็กเกจ" กด "เลือกแพ็กเกจ" แล้วกด "เลือก" ที่แพ็กเกจ P จนถึงหน้า "ชำระเงิน"</li></ol></div>
+  <div class="grid">
+    <div class="sec"><h4>Expected Result</h4><ul><li>ที่หน้า "ชำระเงิน" ไม่มีหัวข้อ "วิธีชำระเงิน" ไม่มีตัวเลือก "QR พร้อมเพย์ ผ่าน Beam" และไม่มีปุ่ม "จ่ายผ่าน Beam"</li><li>เห็นแค่ฟอร์มเดิม: "1. โอนเงินเข้าบัญชีนี้" และ "2. แนบสลิปการโอน"</li></ul><div class="hint" style="margin-top:6px">ที่มา: TKRD-986 AC ข้อ 4 (ปิดสวิตช์ → ปุ่มหาย)</div></div>
+    <div class="sec"><h4>Actual Result</h4><textarea class="actualbox" rows="4" placeholder="— บันทึกผลตอนทดสอบ —"></textarea></div>
+  </div>
+  <div class="sec"><h4>Status</h4><div class="statusrow">
+    <span class="opt pass" data-uid="tc-25102" data-st="pass">PASS</span>
+    <span class="opt fail" data-uid="tc-25102" data-st="fail">FAIL</span>
+    <span class="opt hold" data-uid="tc-25102" data-st="hold">HOLD</span>
+    <span class="opt block" data-uid="tc-25102" data-st="block">BLOCKED</span>
+    <span class="opt skip" data-uid="tc-25102" data-st="skip">SKIP</span>
+  </div></div>
+  <div class="sec jira-sec"><h4>🐞 Jira / Bug (ใส่ได้หลายลิงก์)</h4>
+    <div class="jira-list" data-uid="tc-25102"></div>
+    <div class="jira-add"><input type="text" class="jira-input" data-uid="tc-25102" placeholder="วางลิงก์ Jira หรือพิมพ์ TKH-123 แล้ว Enter"><button class="btn jira-btn" data-uid="tc-25102">+ เพิ่มลิงก์</button></div>
+  </div>
+
+</div></td></tr>
+
+<tr class="trow" data-feat="m-beam986" data-level="ui" data-prio="P1" data-kind="happy" data-ui="yes" onclick="tg(this)">
+  <td><span class="tog">▸</span></td><td class="cid">TC-BP-A.3</td>
+  <td class="ctitle">ลูกค้ากดจ่ายไปแล้ว แล้วแอดมินปิดสวิตช์ → จ่ายต่อที่หน้า Beam ได้ แพ็กเกจยังเปิดให้ <span class="kd kd-happy">Happy Path</span></td>
+  <td class="lvl"><span class="lv lvl-ui">UI</span></td>
+  <td><span class="prio p1">P1</span></td>
+  <td class="status" data-uid="tc-25103"><span class="stb pending">รอเทส</span></td>
+  <td class="jira-cell" data-uid="tc-25103"></td>
+</tr>
+<tr class="detail"><td colspan="7"><div class="card">
+  <div class="h-title">ลูกค้ากดจ่ายไปแล้ว แล้วแอดมินปิดสวิตช์ → จ่ายต่อที่หน้า Beam ได้ แพ็กเกจยังเปิดให้</div>
+  <div class="h-prio"><a class="epic-tag" href="https://kitdi.atlassian.net/browse/https://kitdi.atlassian.net/browse/TKRD-986" target="_blank" rel="noopener" onclick="event.stopPropagation()" title="Epic https://kitdi.atlassian.net/browse/TKRD-986 ใน Jira">🧩 Epic https://kitdi.atlassian.net/browse/TKRD-986</a> · Priority: <b>P1</b> · UI · ประเภท: <b>Happy Path</b> <span class="hint">(flow ปกติ)</span> · ชำระค่าแพ็กเกจผ่าน Beam (QR พร้อมเพย์) แล้วใช้งานได้ทันที (TKRD-986)</div>
+  <div class="sec"><div class="hint" style="padding:6px 8px;border-left:3px solid #d97706;background:rgba(217,119,6,.07)">📌 <b>หมายเหตุ:</b> ถ้าหน้า Beam ขึ้นว่าลิงก์ใช้ไม่ได้ หรือกลับมาแล้วขึ้น "ได้รับเงินแล้ว แต่ยังเปิดแพ็กเกจให้ไม่ได้" = FAIL · ทำเสร็จแล้วกลับไปเปิดสวิตช์ใหม่</div></div>
+  <div class="sec"><h4>Test Steps</h4><ol><li>(ลูกค้า A) เปิดเว็บ Takra Radar (UAT) ใน Chrome แล้วเข้าสู่ระบบด้วยบัญชีA ไปที่เมนู "แพ็กเกจ" กด "เลือกแพ็กเกจ" แล้วกด "เลือก" ที่แพ็กเกจ P จนถึงหน้า "ชำระเงิน" แล้วกด "จ่ายผ่าน Beam" จนถึงหน้า Beam (ยังไม่ต้องจ่าย) แล้วเปิดแท็บเดิมค้างไว้</li><li>(แอดมิน ใน Chrome Profile อีกอัน) เปิดเว็บ Takra Radar (UAT) ใน Chrome แล้วเข้าสู่ระบบด้วยบัญชีแอดมิน ไปที่ "ผู้ดูแลระบบ" › เมนู "ชำระผ่าน Beam" กดสวิตช์ให้เป็น "ปิดอยู่"</li><li>(ลูกค้า A) กลับมาที่หน้า Beam สแกน QR ด้วยกล้องมือถือ กด "Mark as Succeeded" แล้วรอให้เว็บพากลับมา</li><li>(ลูกค้า A) เปิดหน้า "แพ็กเกจของฉัน" ดูการ์ดแพ็กเกจ</li></ol></div>
+  <div class="grid">
+    <div class="sec"><h4>Expected Result</h4><ul><li>ขั้นที่ 3 จ่ายที่หน้า Beam ได้ตามปกติ (ลิงก์ที่สร้างไปแล้วไม่ถูกตัด)</li><li>หน้าเว็บที่ Beam พากลับมาขึ้น "ชำระเงินสำเร็จ" และ "เปิดใช้งานแพ็กเกจให้แล้ว"</li><li>การ์ดแพ็กเกจในหน้า "แพ็กเกจของฉัน" เป็นแพ็กเกจ P และตัวเลข "วันที่เหลือ" เพิ่มตามจำนวนวันของแพ็กเกจ</li></ul><div class="hint" style="margin-top:6px">ที่มา: TKRD-986 AC ข้อ 4 (ลิงก์ที่จ่ายแล้วยังประมวลผลต่อ)</div></div>
+    <div class="sec"><h4>Actual Result</h4><textarea class="actualbox" rows="4" placeholder="— บันทึกผลตอนทดสอบ —"></textarea></div>
+  </div>
+  <div class="sec"><h4>Status</h4><div class="statusrow">
+    <span class="opt pass" data-uid="tc-25103" data-st="pass">PASS</span>
+    <span class="opt fail" data-uid="tc-25103" data-st="fail">FAIL</span>
+    <span class="opt hold" data-uid="tc-25103" data-st="hold">HOLD</span>
+    <span class="opt block" data-uid="tc-25103" data-st="block">BLOCKED</span>
+    <span class="opt skip" data-uid="tc-25103" data-st="skip">SKIP</span>
+  </div></div>
+  <div class="sec jira-sec"><h4>🐞 Jira / Bug (ใส่ได้หลายลิงก์)</h4>
+    <div class="jira-list" data-uid="tc-25103"></div>
+    <div class="jira-add"><input type="text" class="jira-input" data-uid="tc-25103" placeholder="วางลิงก์ Jira หรือพิมพ์ TKH-123 แล้ว Enter"><button class="btn jira-btn" data-uid="tc-25103">+ เพิ่มลิงก์</button></div>
+  </div>
+
+</div></td></tr>
+
+<tr class="featrow" data-featkey="bp-pay"><td colspan="7">📁 B · ลูกค้าจ่ายผ่าน Beam แล้วแพ็กเกจเปิดเอง (TKRD-986) <span class="rp"><span class="lv lvl-ui">🌐 9</span></span> <span class="epic-owner-wrap">👤 <select class="feat-owner" data-featkey="bp-pay"><option value="">— ผู้รับผิดชอบ —</option><option>Wanlee T (Ice)</option><option>Kachain B (Moss)</option></select></span></td></tr>
+<tr class="trow" data-feat="m-beam986" data-level="ui" data-prio="P0" data-kind="happy" data-ui="yes" onclick="tg(this)">
+  <td><span class="tog">▸</span></td><td class="cid">TC-BP-B.1</td>
+  <td class="ctitle">เข้าหน้าชำระเงิน → Beam ถูกเลือกไว้ให้ก่อน กด "จ่ายผ่าน Beam" ไปหน้า Beam ที่มีเฉพาะ QR พร้อมเพย์ <span class="kd kd-happy">Happy Path</span></td>
+  <td class="lvl"><span class="lv lvl-ui">UI</span></td>
+  <td><span class="prio p0">P0</span></td>
+  <td class="status" data-uid="tc-25104"><span class="stb pending">รอเทส</span></td>
+  <td class="jira-cell" data-uid="tc-25104"></td>
+</tr>
+<tr class="detail"><td colspan="7"><div class="card">
+  <div class="h-title">เข้าหน้าชำระเงิน → Beam ถูกเลือกไว้ให้ก่อน กด "จ่ายผ่าน Beam" ไปหน้า Beam ที่มีเฉพาะ QR พร้อมเพย์</div>
+  <div class="h-prio"><a class="epic-tag" href="https://kitdi.atlassian.net/browse/https://kitdi.atlassian.net/browse/TKRD-986" target="_blank" rel="noopener" onclick="event.stopPropagation()" title="Epic https://kitdi.atlassian.net/browse/TKRD-986 ใน Jira">🧩 Epic https://kitdi.atlassian.net/browse/TKRD-986</a> · Priority: <b>P0</b> · UI · ประเภท: <b>Happy Path</b> <span class="hint">(flow ปกติ)</span> · ชำระค่าแพ็กเกจผ่าน Beam (QR พร้อมเพย์) แล้วใช้งานได้ทันที (TKRD-986)</div>
+  <div class="sec"><div class="hint" style="padding:6px 8px;border-left:3px solid #d97706;background:rgba(217,119,6,.07)">📌 <b>หมายเหตุ:</b> ถ้าหน้า Beam มีวิธีจ่ายอื่นนอกจาก QR พร้อมเพย์ หรือยอดไม่ตรง = FAIL (จดยอดบนหน้า Beam ไว้ใน Actual) · คำบนหน้า Beam เป็นของ Beam ไม่ต้องเทียบคำ</div></div>
+  <div class="sec"><h4>Test Steps</h4><ol><li>เปิดเว็บ Takra Radar (UAT) ใน Chrome แล้วเข้าสู่ระบบด้วยบัญชีA ไปที่เมนู "แพ็กเกจ" กด "เลือกแพ็กเกจ" แล้วกด "เลือก" ที่แพ็กเกจ P จนถึงหน้า "ชำระเงิน" ดูหน้านี้ก่อนกดอะไร</li><li>กด "จ่ายผ่าน Beam" แล้วรอจนเว็บพาไปหน้า Beam</li><li>ดูหน้า Beam ว่ามีวิธีจ่ายอะไรบ้าง และยอดเงินเท่าไร (เทียบกับราคาแพ็กเกจ P ที่จดไว้)</li></ol></div>
+  <div class="grid">
+    <div class="sec"><h4>Expected Result</h4><ul><li>ตัวเลือก "QR พร้อมเพย์ ผ่าน Beam" ถูกติ๊กไว้ให้ก่อน ใต้หัวข้อ "วิธีชำระเงิน" (ตัวเลือก "โอนเงินแล้วแนบสลิป" ไม่ถูกติ๊ก)</li><li>ใต้ตัวเลือกมีข้อความ "สแกนจ่ายแล้วแพ็กเกจเปิดให้เองเมื่อได้รับยอดเงิน ไม่ต้องแนบสลิป" และ "โอนเงินเข้าบัญชีของเรา แล้วรอทีมงานตรวจสลิป"</li><li>แถบขั้นตอนด้านบนเป็น "เลือกแพ็กเกจ · ชำระเงิน · เปิดใช้งาน" มีบรรทัด "ได้รับเงินแล้วเพิ่มให้ … วัน" และ "วันใช้งานเริ่มนับเมื่อได้รับยอดเงิน"</li><li>ปุ่มเขียนว่า "จ่ายผ่าน Beam" ตามด้วยราคาของแพ็กเกจ P · ระหว่างรอเปลี่ยนเป็น "กำลังไปหน้าชำระเงิน…"</li><li>หน้า Beam มีเฉพาะวิธีจ่ายด้วย QR พร้อมเพย์ (ไม่มีบัตรเครดิต หรือวิธีอื่น) และยอดเท่ากับราคาแพ็กเกจ P</li></ul><div class="hint" style="margin-top:6px">ที่มา: TKRD-986 AC ข้อ 1 + คอมเมนต์ dev ข้อ 2–3</div></div>
+    <div class="sec"><h4>Actual Result</h4><textarea class="actualbox" rows="4" placeholder="— บันทึกผลตอนทดสอบ —"></textarea></div>
+  </div>
+  <div class="sec"><h4>Status</h4><div class="statusrow">
+    <span class="opt pass" data-uid="tc-25104" data-st="pass">PASS</span>
+    <span class="opt fail" data-uid="tc-25104" data-st="fail">FAIL</span>
+    <span class="opt hold" data-uid="tc-25104" data-st="hold">HOLD</span>
+    <span class="opt block" data-uid="tc-25104" data-st="block">BLOCKED</span>
+    <span class="opt skip" data-uid="tc-25104" data-st="skip">SKIP</span>
+  </div></div>
+  <div class="sec jira-sec"><h4>🐞 Jira / Bug (ใส่ได้หลายลิงก์)</h4>
+    <div class="jira-list" data-uid="tc-25104"></div>
+    <div class="jira-add"><input type="text" class="jira-input" data-uid="tc-25104" placeholder="วางลิงก์ Jira หรือพิมพ์ TKH-123 แล้ว Enter"><button class="btn jira-btn" data-uid="tc-25104">+ เพิ่มลิงก์</button></div>
+  </div>
+
+</div></td></tr>
+
+<tr class="trow" data-feat="m-beam986" data-level="ui" data-prio="P0" data-kind="happy" data-ui="yes" onclick="tg(this)">
+  <td><span class="tog">▸</span></td><td class="cid">TC-BP-B.2</td>
+  <td class="ctitle">จ่ายที่หน้า Beam สำเร็จ → กลับมาเว็บขึ้น "ชำระเงินสำเร็จ" แพ็กเกจเปิดให้ทันที <span class="kd kd-happy">Happy Path</span></td>
+  <td class="lvl"><span class="lv lvl-ui">UI</span></td>
+  <td><span class="prio p0">P0</span></td>
+  <td class="status" data-uid="tc-25105"><span class="stb pending">รอเทส</span></td>
+  <td class="jira-cell" data-uid="tc-25105"></td>
+</tr>
+<tr class="detail"><td colspan="7"><div class="card">
+  <div class="h-title">จ่ายที่หน้า Beam สำเร็จ → กลับมาเว็บขึ้น "ชำระเงินสำเร็จ" แพ็กเกจเปิดให้ทันที</div>
+  <div class="h-prio"><a class="epic-tag" href="https://kitdi.atlassian.net/browse/https://kitdi.atlassian.net/browse/TKRD-986" target="_blank" rel="noopener" onclick="event.stopPropagation()" title="Epic https://kitdi.atlassian.net/browse/TKRD-986 ใน Jira">🧩 Epic https://kitdi.atlassian.net/browse/TKRD-986</a> · Priority: <b>P0</b> · UI · ประเภท: <b>Happy Path</b> <span class="hint">(flow ปกติ)</span> · ชำระค่าแพ็กเกจผ่าน Beam (QR พร้อมเพย์) แล้วใช้งานได้ทันที (TKRD-986)</div>
+  <div class="sec"><div class="hint" style="padding:6px 8px;border-left:3px solid #d97706;background:rgba(217,119,6,.07)">📌 <b>หมายเหตุ:</b> จับเวลาตั้งแต่กด "Mark as Succeeded" ถึงเห็น "ชำระเงินสำเร็จ" (dev ว่าไม่กี่วินาที) · ถ้าเกิน 1 นาทีให้จดเวลาใน Actual</div></div>
+  <div class="sec"><h4>Test Steps</h4><ol><li>เปิดเว็บ Takra Radar (UAT) ใน Chrome แล้วเข้าสู่ระบบด้วยบัญชีA ไปที่เมนู "แพ็กเกจ" กด "เลือกแพ็กเกจ" แล้วกด "เลือก" ที่แพ็กเกจ P จนถึงหน้า "ชำระเงิน" จดตัวเลข "วันที่เหลือ" ในหน้า "แพ็กเกจของฉัน" ไว้ก่อน (ถ้ายังไม่มีแพ็กเกจให้จดว่ายังไม่มี) แล้วกลับเข้าหน้า "ชำระเงิน"</li><li>กด "จ่ายผ่าน Beam" แล้วรอจนเว็บพาไปหน้า Beam (หน้าชำระเงินของ Beam) สแกน QR ด้วยกล้องมือถือ แล้วกด "Mark as Succeeded" แล้วรอให้เว็บพากลับมา</li><li>ดูหน้าเว็บที่กลับมา แล้วกด "กลับไปหน้าแพ็กเกจของฉัน" ดูการ์ดแพ็กเกจ</li></ol></div>
+  <div class="grid">
+    <div class="sec"><h4>Expected Result</h4><ul><li>หน้าที่กลับมามีเครื่องหมาย ✓ หัวข้อ "ชำระเงินสำเร็จ" และข้อความ "เปิดใช้งานแพ็กเกจให้แล้ว"</li><li>มีปุ่ม "ขอใบเสร็จ / ใบกำกับภาษี" ในหน้านั้น</li><li>ไม่มีปุ่ม "กลับไปเลือกวิธีชำระเงิน" (ปุ่มนี้ขึ้นเฉพาะตอนยังไม่สำเร็จ)</li><li>หน้า "แพ็กเกจของฉัน" ขึ้นแพ็กเกจ P ตัวเลข "วันที่เหลือ" เพิ่มตามจำนวนวันของแพ็กเกจ โดยไม่ต้องรอแอดมิน</li><li>ไม่มีขั้นตอนให้แนบสลิปเลย</li></ul><div class="hint" style="margin-top:6px">ที่มา: TKRD-986 AC ข้อ 2 · User Story "เปิดทันทีโดยไม่ต้องแนบสลิปและรอตรวจ"</div></div>
+    <div class="sec"><h4>Actual Result</h4><textarea class="actualbox" rows="4" placeholder="— บันทึกผลตอนทดสอบ —"></textarea></div>
+  </div>
+  <div class="sec"><h4>Status</h4><div class="statusrow">
+    <span class="opt pass" data-uid="tc-25105" data-st="pass">PASS</span>
+    <span class="opt fail" data-uid="tc-25105" data-st="fail">FAIL</span>
+    <span class="opt hold" data-uid="tc-25105" data-st="hold">HOLD</span>
+    <span class="opt block" data-uid="tc-25105" data-st="block">BLOCKED</span>
+    <span class="opt skip" data-uid="tc-25105" data-st="skip">SKIP</span>
+  </div></div>
+  <div class="sec jira-sec"><h4>🐞 Jira / Bug (ใส่ได้หลายลิงก์)</h4>
+    <div class="jira-list" data-uid="tc-25105"></div>
+    <div class="jira-add"><input type="text" class="jira-input" data-uid="tc-25105" placeholder="วางลิงก์ Jira หรือพิมพ์ TKH-123 แล้ว Enter"><button class="btn jira-btn" data-uid="tc-25105">+ เพิ่มลิงก์</button></div>
+  </div>
+
+</div></td></tr>
+
+<tr class="trow" data-feat="m-beam986" data-level="ui" data-prio="P0" data-kind="happy" data-ui="yes" onclick="tg(this)">
+  <td><span class="tog">▸</span></td><td class="cid">TC-BP-B.3</td>
+  <td class="ctitle">จ่ายแล้วปิดหน้าเว็บทันที → แพ็กเกจยังเปิดให้เอง <span class="kd kd-happy">Happy Path</span></td>
+  <td class="lvl"><span class="lv lvl-ui">UI</span></td>
+  <td><span class="prio p0">P0</span></td>
+  <td class="status" data-uid="tc-25106"><span class="stb pending">รอเทส</span></td>
+  <td class="jira-cell" data-uid="tc-25106"></td>
+</tr>
+<tr class="detail"><td colspan="7"><div class="card">
+  <div class="h-title">จ่ายแล้วปิดหน้าเว็บทันที → แพ็กเกจยังเปิดให้เอง</div>
+  <div class="h-prio"><a class="epic-tag" href="https://kitdi.atlassian.net/browse/https://kitdi.atlassian.net/browse/TKRD-986" target="_blank" rel="noopener" onclick="event.stopPropagation()" title="Epic https://kitdi.atlassian.net/browse/TKRD-986 ใน Jira">🧩 Epic https://kitdi.atlassian.net/browse/TKRD-986</a> · Priority: <b>P0</b> · UI · ประเภท: <b>Happy Path</b> <span class="hint">(flow ปกติ)</span> · ชำระค่าแพ็กเกจผ่าน Beam (QR พร้อมเพย์) แล้วใช้งานได้ทันที (TKRD-986)</div>
+  <div class="sec"><div class="hint" style="padding:6px 8px;border-left:3px solid #d97706;background:rgba(217,119,6,.07)">📌 <b>หมายเหตุ:</b> ถ้ายังไม่เปลี่ยนหลัง 1 นาที ให้รอได้ถึง 5 นาทีแล้วดูอีกครั้ง (dev ว่าถ้า webhook ไม่เข้า ระบบจะถามเองใน ~3 นาที) · ถ้าเกิน 5 นาที = FAIL</div></div>
+  <div class="sec"><h4>Test Steps</h4><ol><li>เปิดเว็บ Takra Radar (UAT) ใน Chrome แล้วเข้าสู่ระบบด้วยบัญชีA ไปที่เมนู "แพ็กเกจ" กด "เลือกแพ็กเกจ" แล้วกด "เลือก" ที่แพ็กเกจ P จนถึงหน้า "ชำระเงิน"</li><li>กด "จ่ายผ่าน Beam" ถึงหน้า Beam สแกน QR กด "Mark as Succeeded" แล้ว &lt;b&gt;ปิดแท็บทันที&lt;/b&gt; ก่อนเว็บพากลับมา</li><li>รอ 1 นาที แล้วเปิดเว็บ Takra Radar (UAT) ใหม่ ไปที่เมนู "แพ็กเกจ" ดูการ์ดแพ็กเกจ</li></ol></div>
+  <div class="grid">
+    <div class="sec"><h4>Expected Result</h4><ul><li>การ์ดแพ็กเกจในหน้า "แพ็กเกจของฉัน" เป็นแพ็กเกจ P และตัวเลข "วันที่เหลือ" เพิ่มขึ้นแล้ว โดยลูกค้าไม่ได้ทำอะไรเพิ่ม</li><li>ไม่มีสลิปค้างรอตรวจในหน้า "ประวัติการชำระเงิน"</li></ul><div class="hint" style="margin-top:6px">ที่มา: TKRD-986 AC ข้อ 3 + หน้ากลับมาเขียนว่า "ปิดหน้านี้ได้ แพ็กเกจจะเปิดให้เอง"</div></div>
+    <div class="sec"><h4>Actual Result</h4><textarea class="actualbox" rows="4" placeholder="— บันทึกผลตอนทดสอบ —"></textarea></div>
+  </div>
+  <div class="sec"><h4>Status</h4><div class="statusrow">
+    <span class="opt pass" data-uid="tc-25106" data-st="pass">PASS</span>
+    <span class="opt fail" data-uid="tc-25106" data-st="fail">FAIL</span>
+    <span class="opt hold" data-uid="tc-25106" data-st="hold">HOLD</span>
+    <span class="opt block" data-uid="tc-25106" data-st="block">BLOCKED</span>
+    <span class="opt skip" data-uid="tc-25106" data-st="skip">SKIP</span>
+  </div></div>
+  <div class="sec jira-sec"><h4>🐞 Jira / Bug (ใส่ได้หลายลิงก์)</h4>
+    <div class="jira-list" data-uid="tc-25106"></div>
+    <div class="jira-add"><input type="text" class="jira-input" data-uid="tc-25106" placeholder="วางลิงก์ Jira หรือพิมพ์ TKH-123 แล้ว Enter"><button class="btn jira-btn" data-uid="tc-25106">+ เพิ่มลิงก์</button></div>
+  </div>
+
+</div></td></tr>
+
+<tr class="trow" data-feat="m-beam986" data-level="ui" data-prio="P1" data-kind="negative" data-ui="yes" onclick="tg(this)">
+  <td><span class="tog">▸</span></td><td class="cid">TC-BP-B.4</td>
+  <td class="ctitle">กลับมาหน้าเว็บก่อนจ่าย → ขึ้น "กำลังตรวจสอบการชำระเงิน" ไม่ถือว่าจ่ายแล้ว <span class="kd kd-neg">Negative</span></td>
+  <td class="lvl"><span class="lv lvl-ui">UI</span></td>
+  <td><span class="prio p1">P1</span></td>
+  <td class="status" data-uid="tc-25107"><span class="stb pending">รอเทส</span></td>
+  <td class="jira-cell" data-uid="tc-25107"></td>
+</tr>
+<tr class="detail"><td colspan="7"><div class="card">
+  <div class="h-title">กลับมาหน้าเว็บก่อนจ่าย → ขึ้น "กำลังตรวจสอบการชำระเงิน" ไม่ถือว่าจ่ายแล้ว</div>
+  <div class="h-prio"><a class="epic-tag" href="https://kitdi.atlassian.net/browse/https://kitdi.atlassian.net/browse/TKRD-986" target="_blank" rel="noopener" onclick="event.stopPropagation()" title="Epic https://kitdi.atlassian.net/browse/TKRD-986 ใน Jira">🧩 Epic https://kitdi.atlassian.net/browse/TKRD-986</a> · Priority: <b>P1</b> · UI · ประเภท: <b>Negative</b> <span class="hint">(ระบบต้องไม่เปิดแพ็กเกจเอง / ต้องแจ้งให้ถูก)</span> · ชำระค่าแพ็กเกจผ่าน Beam (QR พร้อมเพย์) แล้วใช้งานได้ทันที (TKRD-986)</div>
+  <div class="sec"><div class="hint" style="padding:6px 8px;border-left:3px solid #d97706;background:rgba(217,119,6,.07)">📌 <b>หมายเหตุ:</b> ถ้าปุ่มย้อนกลับพากลับไปหน้า "ชำระเงิน" ปกติที่ไม่ใช่หน้า "กำลังตรวจสอบ" ให้จดไว้ใน Actual — หน้า "กำลังตรวจสอบ" ขึ้นเมื่อแถบที่อยู่ต่อท้ายด้วย ?beam=… ซึ่ง Beam ส่งกลับมา (ถ้ากลับมาเองไม่ได้ ให้ปิดข้อนี้เป็น HOLD)</div></div>
+  <div class="sec"><h4>Test Steps</h4><ol><li>เปิดเว็บ Takra Radar (UAT) ใน Chrome แล้วเข้าสู่ระบบด้วยบัญชีA ไปที่เมนู "แพ็กเกจ" กด "เลือกแพ็กเกจ" แล้วกด "เลือก" ที่แพ็กเกจ P จนถึงหน้า "ชำระเงิน"</li><li>กด "จ่ายผ่าน Beam" ถึงหน้า Beam (ยังไม่จ่าย) แล้วกดปุ่มย้อนกลับของ Chrome จนกลับมาที่เว็บ Radar</li><li>ดูหน้าเว็บที่ขึ้นมา รอ 20 วินาที แล้วไปจ่ายที่แท็บ/หน้า Beam ให้สำเร็จ (กด "Mark as Succeeded") โดยไม่ต้องรีโหลดหน้า Radar</li></ol></div>
+  <div class="grid">
+    <div class="sec"><h4>Expected Result</h4><ul><li>ขั้นที่ 2 ขึ้นหัวข้อ "กำลังตรวจสอบการชำระเงิน" และข้อความ "ถ้าจ่ายแล้ว หน้านี้จะเปลี่ยนเองเมื่อได้รับยอดเงิน ปิดหน้านี้ได้ แพ็กเกจจะเปิดให้เอง"</li><li>ไม่มีเครื่องหมาย ✓ ไม่มีคำว่า "ชำระเงินสำเร็จ" และการ์ดใน "แพ็กเกจของฉัน" ยังไม่เปลี่ยน</li><li>ขั้นที่ 3 หน้าเดิมเปลี่ยนเองเป็น "ชำระเงินสำเร็จ" ภายในไม่กี่วินาที โดยไม่ต้องกดรีโหลด</li></ul><div class="hint" style="margin-top:6px">ที่มา: TKRD-986 Exceptional "กลับมาหน้าเว็บก่อนผลมาถึง → แสดง กำลังตรวจสอบ ไม่ถือว่าจ่ายแล้ว"</div></div>
+    <div class="sec"><h4>Actual Result</h4><textarea class="actualbox" rows="4" placeholder="— บันทึกผลตอนทดสอบ —"></textarea></div>
+  </div>
+  <div class="sec"><h4>Status</h4><div class="statusrow">
+    <span class="opt pass" data-uid="tc-25107" data-st="pass">PASS</span>
+    <span class="opt fail" data-uid="tc-25107" data-st="fail">FAIL</span>
+    <span class="opt hold" data-uid="tc-25107" data-st="hold">HOLD</span>
+    <span class="opt block" data-uid="tc-25107" data-st="block">BLOCKED</span>
+    <span class="opt skip" data-uid="tc-25107" data-st="skip">SKIP</span>
+  </div></div>
+  <div class="sec jira-sec"><h4>🐞 Jira / Bug (ใส่ได้หลายลิงก์)</h4>
+    <div class="jira-list" data-uid="tc-25107"></div>
+    <div class="jira-add"><input type="text" class="jira-input" data-uid="tc-25107" placeholder="วางลิงก์ Jira หรือพิมพ์ TKH-123 แล้ว Enter"><button class="btn jira-btn" data-uid="tc-25107">+ เพิ่มลิงก์</button></div>
+  </div>
+
+</div></td></tr>
+
+<tr class="trow" data-feat="m-beam986" data-level="ui" data-prio="P1" data-kind="happy" data-ui="yes" onclick="tg(this)">
+  <td><span class="tog">▸</span></td><td class="cid">TC-BP-B.5</td>
+  <td class="ctitle">ใส่โค้ดส่วนลดก่อนจ่าย → ยอดที่หน้า Beam เท่ากับราคาหลังหักส่วนลด <span class="kd kd-happy">Happy Path</span></td>
+  <td class="lvl"><span class="lv lvl-ui">UI</span></td>
+  <td><span class="prio p1">P1</span></td>
+  <td class="status" data-uid="tc-25108"><span class="stb pending">รอเทส</span></td>
+  <td class="jira-cell" data-uid="tc-25108"></td>
+</tr>
+<tr class="detail"><td colspan="7"><div class="card">
+  <div class="h-title">ใส่โค้ดส่วนลดก่อนจ่าย → ยอดที่หน้า Beam เท่ากับราคาหลังหักส่วนลด</div>
+  <div class="h-prio"><a class="epic-tag" href="https://kitdi.atlassian.net/browse/https://kitdi.atlassian.net/browse/TKRD-986" target="_blank" rel="noopener" onclick="event.stopPropagation()" title="Epic https://kitdi.atlassian.net/browse/TKRD-986 ใน Jira">🧩 Epic https://kitdi.atlassian.net/browse/TKRD-986</a> · Priority: <b>P1</b> · UI · ประเภท: <b>Happy Path</b> <span class="hint">(flow ปกติ)</span> · ชำระค่าแพ็กเกจผ่าน Beam (QR พร้อมเพย์) แล้วใช้งานได้ทันที (TKRD-986)</div>
+  <div class="sec"><div class="hint" style="padding:6px 8px;border-left:3px solid #d97706;background:rgba(217,119,6,.07)">📌 <b>หมายเหตุ:</b> ใช้โค้ดที่ A ยังไม่เคยใช้ · โค้ดที่ใช้แล้วจะใช้ซ้ำกับบัญชี A ไม่ได้อีก ต้องเตรียมโค้ดใหม่ถ้าจะทำข้อนี้ซ้ำ</div></div>
+  <div class="sec"><h4>Test Steps</h4><ol><li>เปิดเว็บ Takra Radar (UAT) ใน Chrome แล้วเข้าสู่ระบบด้วยบัญชีA ไปที่เมนู "แพ็กเกจ" กด "เลือกแพ็กเกจ" แล้วกด "เลือก" ที่แพ็กเกจ P จนถึงหน้า "ชำระเงิน"</li><li>พิมพ์โค้ดส่วนลดในช่อง "โค้ดส่วนลด" (ช่องที่ขึ้น "กรอกโค้ดส่วนลด") แล้วกด "ใช้โค้ด" ดูบรรทัดราคาและปุ่ม</li><li>กด "จ่ายผ่าน Beam" ดูยอดที่หน้า Beam แล้วจ่ายให้สำเร็จ (กด "Mark as Succeeded")</li><li>กลับมาหน้า "ชำระเงิน" ของแพ็กเกจ P อีกครั้ง พิมพ์โค้ดเดิม แล้วกด "ใช้โค้ด"</li></ol></div>
+  <div class="grid">
+    <div class="sec"><h4>Expected Result</h4><ul><li>ขั้นที่ 2 ขึ้น "ใช้โค้ด … แล้ว" และมีบรรทัด "ราคาเต็ม" กับ "ส่วนลด (…)" ปุ่มเปลี่ยนเป็น "จ่ายผ่าน Beam" ตามด้วยราคาหลังหักส่วนลด</li><li>ยอดที่หน้า Beam เท่ากับราคาหลังหักส่วนลด (ไม่ใช่ราคาเต็ม)</li><li>หลังจ่ายสำเร็จ หน้ากลับมาขึ้น "ชำระเงินสำเร็จ"</li><li>ขั้นที่ 4 ขึ้น "บัญชีนี้ใช้โค้ดนี้ไปแล้ว" (โค้ดถูกใช้ไปแล้ว ใช้ซ้ำไม่ได้)</li></ul><div class="hint" style="margin-top:6px">ที่มา: TKRD-986 AC ข้อ 1 "ยอดตรงกับราคาหลังหักส่วนลด" · AC ข้อ 2</div></div>
+    <div class="sec"><h4>Actual Result</h4><textarea class="actualbox" rows="4" placeholder="— บันทึกผลตอนทดสอบ —"></textarea></div>
+  </div>
+  <div class="sec"><h4>Status</h4><div class="statusrow">
+    <span class="opt pass" data-uid="tc-25108" data-st="pass">PASS</span>
+    <span class="opt fail" data-uid="tc-25108" data-st="fail">FAIL</span>
+    <span class="opt hold" data-uid="tc-25108" data-st="hold">HOLD</span>
+    <span class="opt block" data-uid="tc-25108" data-st="block">BLOCKED</span>
+    <span class="opt skip" data-uid="tc-25108" data-st="skip">SKIP</span>
+  </div></div>
+  <div class="sec jira-sec"><h4>🐞 Jira / Bug (ใส่ได้หลายลิงก์)</h4>
+    <div class="jira-list" data-uid="tc-25108"></div>
+    <div class="jira-add"><input type="text" class="jira-input" data-uid="tc-25108" placeholder="วางลิงก์ Jira หรือพิมพ์ TKH-123 แล้ว Enter"><button class="btn jira-btn" data-uid="tc-25108">+ เพิ่มลิงก์</button></div>
+  </div>
+
+</div></td></tr>
+
+<tr class="trow" data-feat="m-beam986" data-level="ui" data-prio="P1" data-kind="negative" data-ui="yes" onclick="tg(this)">
+  <td><span class="tog">▸</span></td><td class="cid">TC-BP-B.6</td>
+  <td class="ctitle">กด "จ่ายผ่าน Beam" ซ้ำ → ไปหน้า Beam ลิงก์เดิม ยอดเดิม <span class="kd kd-neg">Negative</span></td>
+  <td class="lvl"><span class="lv lvl-ui">UI</span></td>
+  <td><span class="prio p1">P1</span></td>
+  <td class="status" data-uid="tc-25109"><span class="stb pending">รอเทส</span></td>
+  <td class="jira-cell" data-uid="tc-25109"></td>
+</tr>
+<tr class="detail"><td colspan="7"><div class="card">
+  <div class="h-title">กด "จ่ายผ่าน Beam" ซ้ำ → ไปหน้า Beam ลิงก์เดิม ยอดเดิม</div>
+  <div class="h-prio"><a class="epic-tag" href="https://kitdi.atlassian.net/browse/https://kitdi.atlassian.net/browse/TKRD-986" target="_blank" rel="noopener" onclick="event.stopPropagation()" title="Epic https://kitdi.atlassian.net/browse/TKRD-986 ใน Jira">🧩 Epic https://kitdi.atlassian.net/browse/TKRD-986</a> · Priority: <b>P1</b> · UI · ประเภท: <b>Negative</b> <span class="hint">(ระบบต้องไม่เปิดแพ็กเกจเอง / ต้องแจ้งให้ถูก)</span> · ชำระค่าแพ็กเกจผ่าน Beam (QR พร้อมเพย์) แล้วใช้งานได้ทันที (TKRD-986)</div>
+  <div class="sec"><div class="hint" style="padding:6px 8px;border-left:3px solid #d97706;background:rgba(217,119,6,.07)">📌 <b>หมายเหตุ:</b> ถ้าลิงก์ต่างกัน แต่ยอดและหน้าใช้ได้ปกติ ให้จดไว้ใน Actual แล้วเป็น FAIL (AC ระบุให้ใช้ลิงก์เดิม)</div></div>
+  <div class="sec"><h4>Test Steps</h4><ol><li>เปิดเว็บ Takra Radar (UAT) ใน Chrome แล้วเข้าสู่ระบบด้วยบัญชีA ไปที่เมนู "แพ็กเกจ" กด "เลือกแพ็กเกจ" แล้วกด "เลือก" ที่แพ็กเกจ P จนถึงหน้า "ชำระเงิน"</li><li>กด "จ่ายผ่าน Beam" จนถึงหน้า Beam จดส่วนท้ายของที่อยู่หน้า (URL) 10 ตัวท้ายไว้ แล้วกดปุ่มย้อนกลับของ Chrome กลับมาหน้า "ชำระเงิน"</li><li>กด "จ่ายผ่าน Beam" อีกครั้ง ดูที่อยู่หน้า Beam และยอดเงิน</li></ol></div>
+  <div class="grid">
+    <div class="sec"><h4>Expected Result</h4><ul><li>ที่อยู่หน้า Beam ครั้งที่ 2 เหมือนครั้งแรกทุกตัวอักษร (ไม่ได้ลิงก์ใหม่)</li><li>ยอดเงินเท่าเดิม และหน้า Beam ยังจ่ายได้ (ไม่ขึ้นว่าหมดอายุ)</li></ul><div class="hint" style="margin-top:6px">ที่มา: TKRD-986 Exceptional "กดจ่ายซ้ำ → ใช้ลิงก์เดิมที่ยังไม่หมดอายุ"</div></div>
+    <div class="sec"><h4>Actual Result</h4><textarea class="actualbox" rows="4" placeholder="— บันทึกผลตอนทดสอบ —"></textarea></div>
+  </div>
+  <div class="sec"><h4>Status</h4><div class="statusrow">
+    <span class="opt pass" data-uid="tc-25109" data-st="pass">PASS</span>
+    <span class="opt fail" data-uid="tc-25109" data-st="fail">FAIL</span>
+    <span class="opt hold" data-uid="tc-25109" data-st="hold">HOLD</span>
+    <span class="opt block" data-uid="tc-25109" data-st="block">BLOCKED</span>
+    <span class="opt skip" data-uid="tc-25109" data-st="skip">SKIP</span>
+  </div></div>
+  <div class="sec jira-sec"><h4>🐞 Jira / Bug (ใส่ได้หลายลิงก์)</h4>
+    <div class="jira-list" data-uid="tc-25109"></div>
+    <div class="jira-add"><input type="text" class="jira-input" data-uid="tc-25109" placeholder="วางลิงก์ Jira หรือพิมพ์ TKH-123 แล้ว Enter"><button class="btn jira-btn" data-uid="tc-25109">+ เพิ่มลิงก์</button></div>
+  </div>
+
+</div></td></tr>
+
+<tr class="trow" data-feat="m-beam986" data-level="ui" data-prio="P1" data-kind="negative" data-ui="yes" onclick="tg(this)">
+  <td><span class="tog">▸</span></td><td class="cid">TC-BP-B.7</td>
+  <td class="ctitle">ไม่จ่ายจนลิงก์หมดอายุ (1 ชั่วโมง) → ขึ้น "ยังไม่พบการชำระเงิน" และเริ่มจ่ายใหม่ได้ <span class="kd kd-neg">Negative</span></td>
+  <td class="lvl"><span class="lv lvl-ui">UI</span></td>
+  <td><span class="prio p1">P1</span></td>
+  <td class="status" data-uid="tc-25110"><span class="stb pending">รอเทส</span></td>
+  <td class="jira-cell" data-uid="tc-25110"></td>
+</tr>
+<tr class="detail"><td colspan="7"><div class="card">
+  <div class="h-title">ไม่จ่ายจนลิงก์หมดอายุ (1 ชั่วโมง) → ขึ้น "ยังไม่พบการชำระเงิน" และเริ่มจ่ายใหม่ได้</div>
+  <div class="h-prio"><a class="epic-tag" href="https://kitdi.atlassian.net/browse/https://kitdi.atlassian.net/browse/TKRD-986" target="_blank" rel="noopener" onclick="event.stopPropagation()" title="Epic https://kitdi.atlassian.net/browse/TKRD-986 ใน Jira">🧩 Epic https://kitdi.atlassian.net/browse/TKRD-986</a> · Priority: <b>P1</b> · UI · ประเภท: <b>Negative</b> <span class="hint">(ระบบต้องไม่เปิดแพ็กเกจเอง / ต้องแจ้งให้ถูก)</span> · ชำระค่าแพ็กเกจผ่าน Beam (QR พร้อมเพย์) แล้วใช้งานได้ทันที (TKRD-986)</div>
+  <div class="sec"><div class="hint" style="padding:6px 8px;border-left:3px solid #d97706;background:rgba(217,119,6,.07)">📌 <b>หมายเหตุ:</b> ถ้าหลัง 1 ชั่วโมงยังขึ้น "กำลังตรวจสอบการชำระเงิน" ให้รอเพิ่มอีก 10 นาทีแล้วรีโหลด · ถ้ายังไม่เปลี่ยน = FAIL</div></div>
+  <div class="sec"><h4>Test Steps</h4><ol><li>เปิดเว็บ Takra Radar (UAT) ใน Chrome แล้วเข้าสู่ระบบด้วยบัญชีA ไปที่เมนู "แพ็กเกจ" กด "เลือกแพ็กเกจ" แล้วกด "เลือก" ที่แพ็กเกจ P จนถึงหน้า "ชำระเงิน"</li><li>กด "จ่ายผ่าน Beam" ถึงหน้า Beam &lt;b&gt;ไม่ต้องจ่าย&lt;/b&gt; แล้วกดย้อนกลับของ Chrome กลับมาหน้าเว็บ Radar เปิดทิ้งไว้ 1 ชั่วโมง 5 นาที (ระหว่างรอทำข้ออื่นได้)</li><li>ครบเวลาแล้วรีโหลดหน้า (Cmd+R) ดูหน้าที่ขึ้นมา แล้วกด "กลับไปเลือกวิธีชำระเงิน"</li><li>กด "จ่ายผ่าน Beam" อีกครั้ง ดูที่อยู่หน้า Beam เทียบกับครั้งแรก</li></ol></div>
+  <div class="grid">
+    <div class="sec"><h4>Expected Result</h4><ul><li>ขั้นที่ 3 ขึ้นหัวข้อ "ยังไม่พบการชำระเงิน" และข้อความที่บอกว่า "ถ้ายังไม่ได้จ่าย ลิงก์หมดอายุแล้ว เริ่มใหม่ได้เลย"</li><li>ไม่มีเครื่องหมาย ✓ และการ์ดใน "แพ็กเกจของฉัน" ไม่เปลี่ยน</li><li>ปุ่ม "กลับไปเลือกวิธีชำระเงิน" พากลับหน้า "ชำระเงิน" ได้</li><li>ขั้นที่ 4 ไปหน้า Beam ด้วยลิงก์ใหม่ (ที่อยู่ต่างจากครั้งแรก) และจ่ายได้</li></ul><div class="hint" style="margin-top:6px">ที่มา: TKRD-986 Exceptional "อายุลิงก์ 1 ชั่วโมง ราคาล็อกตามนั้น" · ข้อความหน้ากลับมา (ร่างของ dev)</div></div>
+    <div class="sec"><h4>Actual Result</h4><textarea class="actualbox" rows="4" placeholder="— บันทึกผลตอนทดสอบ —"></textarea></div>
+  </div>
+  <div class="sec"><h4>Status</h4><div class="statusrow">
+    <span class="opt pass" data-uid="tc-25110" data-st="pass">PASS</span>
+    <span class="opt fail" data-uid="tc-25110" data-st="fail">FAIL</span>
+    <span class="opt hold" data-uid="tc-25110" data-st="hold">HOLD</span>
+    <span class="opt block" data-uid="tc-25110" data-st="block">BLOCKED</span>
+    <span class="opt skip" data-uid="tc-25110" data-st="skip">SKIP</span>
+  </div></div>
+  <div class="sec jira-sec"><h4>🐞 Jira / Bug (ใส่ได้หลายลิงก์)</h4>
+    <div class="jira-list" data-uid="tc-25110"></div>
+    <div class="jira-add"><input type="text" class="jira-input" data-uid="tc-25110" placeholder="วางลิงก์ Jira หรือพิมพ์ TKH-123 แล้ว Enter"><button class="btn jira-btn" data-uid="tc-25110">+ เพิ่มลิงก์</button></div>
+  </div>
+
+</div></td></tr>
+
+<tr class="trow" data-feat="m-beam986" data-level="ui" data-prio="P0" data-kind="happy" data-ui="yes" onclick="tg(this)">
+  <td><span class="tog">▸</span></td><td class="cid">TC-BP-B.8</td>
+  <td class="ctitle">เลือก "โอนเงินแล้วแนบสลิป" → ฟอร์มเดิมใช้ได้เหมือนเดิม และสลับไปมาไม่เสียรูปที่เลือก <span class="kd kd-happy">Happy Path</span></td>
+  <td class="lvl"><span class="lv lvl-ui">UI</span></td>
+  <td><span class="prio p0">P0</span></td>
+  <td class="status" data-uid="tc-25111"><span class="stb pending">รอเทส</span></td>
+  <td class="jira-cell" data-uid="tc-25111"></td>
+</tr>
+<tr class="detail"><td colspan="7"><div class="card">
+  <div class="h-title">เลือก "โอนเงินแล้วแนบสลิป" → ฟอร์มเดิมใช้ได้เหมือนเดิม และสลับไปมาไม่เสียรูปที่เลือก</div>
+  <div class="h-prio"><a class="epic-tag" href="https://kitdi.atlassian.net/browse/https://kitdi.atlassian.net/browse/TKRD-986" target="_blank" rel="noopener" onclick="event.stopPropagation()" title="Epic https://kitdi.atlassian.net/browse/TKRD-986 ใน Jira">🧩 Epic https://kitdi.atlassian.net/browse/TKRD-986</a> · Priority: <b>P0</b> · UI · ประเภท: <b>Happy Path</b> <span class="hint">(flow ปกติ)</span> · ชำระค่าแพ็กเกจผ่าน Beam (QR พร้อมเพย์) แล้วใช้งานได้ทันที (TKRD-986)</div>
+  <div class="sec"><div class="hint" style="padding:6px 8px;border-left:3px solid #d97706;background:rgba(217,119,6,.07)">📌 <b>หมายเหตุ:</b> ส่งสลิปแล้วจะมีรายการค้างรอแอดมินตรวจ ถ้าไม่อยากให้ค้างให้แอดมินปฏิเสธสลิปนั้นทิ้งหลังจบข้อ (ไม่ต้องกด "ยกเลิกการอนุมัติ")</div></div>
+  <div class="sec"><h4>Test Steps</h4><ol><li>เปิดเว็บ Takra Radar (UAT) ใน Chrome แล้วเข้าสู่ระบบด้วยบัญชีA ไปที่เมนู "แพ็กเกจ" กด "เลือกแพ็กเกจ" แล้วกด "เลือก" ที่แพ็กเกจ P จนถึงหน้า "ชำระเงิน"</li><li>ติ๊กตัวเลือก "โอนเงินแล้วแนบสลิป" เลือกรูปสลิปตัวอย่างในช่อง "ภาพสลิปการโอน"</li><li>ติ๊กกลับไปที่ "QR พร้อมเพย์ ผ่าน Beam" แล้วติ๊กกลับมาที่ "โอนเงินแล้วแนบสลิป" ดูช่องรูปสลิป</li><li>กดปุ่มส่งสลิปของหน้านี้ แล้วดูข้อความที่ขึ้นมา</li></ol></div>
+  <div class="grid">
+    <div class="sec"><h4>Expected Result</h4><ul><li>ขั้นที่ 2 เห็นฟอร์ม "1. โอนเงินเข้าบัญชีนี้" และ "2. แนบสลิปการโอน" ครบเหมือนก่อนมี Beam และไม่มีปุ่ม "จ่ายผ่าน Beam"</li><li>ขั้นที่ 3 ติ๊กกลับมาแล้วรูปสลิปที่เลือกไว้ยังอยู่ ไม่ต้องเลือกใหม่</li><li>ส่งสลิปแล้วขึ้น "ได้รับสลิปแล้ว" และ "ทีมงานจะตรวจสอบและเปิดใช้งานให้ ดูสถานะได้ที่หน้าแพ็กเกจของฉัน"</li></ul><div class="hint" style="margin-top:6px">ที่มา: TKRD-986 Scope "ปุ่มจ่ายผ่าน Beam ข้างการโอนแล้วแนบสลิปแบบเดิม" · คอมเมนต์ dev ข้อ 8</div></div>
+    <div class="sec"><h4>Actual Result</h4><textarea class="actualbox" rows="4" placeholder="— บันทึกผลตอนทดสอบ —"></textarea></div>
+  </div>
+  <div class="sec"><h4>Status</h4><div class="statusrow">
+    <span class="opt pass" data-uid="tc-25111" data-st="pass">PASS</span>
+    <span class="opt fail" data-uid="tc-25111" data-st="fail">FAIL</span>
+    <span class="opt hold" data-uid="tc-25111" data-st="hold">HOLD</span>
+    <span class="opt block" data-uid="tc-25111" data-st="block">BLOCKED</span>
+    <span class="opt skip" data-uid="tc-25111" data-st="skip">SKIP</span>
+  </div></div>
+  <div class="sec jira-sec"><h4>🐞 Jira / Bug (ใส่ได้หลายลิงก์)</h4>
+    <div class="jira-list" data-uid="tc-25111"></div>
+    <div class="jira-add"><input type="text" class="jira-input" data-uid="tc-25111" placeholder="วางลิงก์ Jira หรือพิมพ์ TKH-123 แล้ว Enter"><button class="btn jira-btn" data-uid="tc-25111">+ เพิ่มลิงก์</button></div>
+  </div>
+
+</div></td></tr>
+
+<tr class="trow" data-feat="m-beam986" data-level="ui" data-prio="P1" data-kind="negative" data-ui="yes" onclick="tg(this)">
+  <td><span class="tog">▸</span></td><td class="cid">TC-BP-B.9</td>
+  <td class="ctitle">ได้รับเงินแล้วแต่เปิดแพ็กเกจไม่ได้ → หน้าเว็บบอกว่าไม่ต้องจ่ายซ้ำ ให้ติดต่อทีมงานพร้อมรหัส <span class="kd kd-neg">Negative</span></td>
+  <td class="lvl"><span class="lv lvl-ui">UI</span></td>
+  <td><span class="prio p1">P1</span></td>
+  <td class="status" data-uid="tc-25112"><span class="stb pending">รอเทส</span></td>
+  <td class="jira-cell" data-uid="tc-25112"></td>
+</tr>
+<tr class="detail"><td colspan="7"><div class="card">
+  <div class="h-title">ได้รับเงินแล้วแต่เปิดแพ็กเกจไม่ได้ → หน้าเว็บบอกว่าไม่ต้องจ่ายซ้ำ ให้ติดต่อทีมงานพร้อมรหัส</div>
+  <div class="h-prio"><a class="epic-tag" href="https://kitdi.atlassian.net/browse/https://kitdi.atlassian.net/browse/TKRD-986" target="_blank" rel="noopener" onclick="event.stopPropagation()" title="Epic https://kitdi.atlassian.net/browse/TKRD-986 ใน Jira">🧩 Epic https://kitdi.atlassian.net/browse/TKRD-986</a> · Priority: <b>P1</b> · UI · ประเภท: <b>Negative</b> <span class="hint">(ระบบต้องไม่เปิดแพ็กเกจเอง / ต้องแจ้งให้ถูก)</span> · ชำระค่าแพ็กเกจผ่าน Beam (QR พร้อมเพย์) แล้วใช้งานได้ทันที (TKRD-986)</div>
+  <div class="sec"><div class="hint" style="padding:6px 8px;border-left:3px solid #d97706;background:rgba(217,119,6,.07)">📌 <b>หมายเหตุ:</b> เคสนี้ใช้รายการเดียวกับ TC-BP-D.4 · ถ้า dev ยังทำรายการให้ไม่ได้ ให้ตั้งเป็น HOLD</div></div>
+  <div class="sec"><h4>Test Steps</h4><ol><li>(ต้องให้ dev ช่วยทำให้ออเดอร์หนึ่งของ A อยู่ในสถานะ "ได้รับเงินแล้วแต่เปิดแพ็กเกจไม่ได้" — เช่นยอดเงินไม่ตรงราคา) แล้ว เปิดเว็บ Takra Radar (UAT) ใน Chrome แล้วเข้าสู่ระบบด้วยบัญชีA ไปที่เมนู "แพ็กเกจ" เปิดหน้า "ชำระเงิน" ของออเดอร์นั้น (ลิงก์ที่ dev ให้มา ต่อท้ายด้วย ?beam=…)</li><li>อ่านหน้าที่ขึ้นมา แล้วลองกด "จ่ายผ่าน Beam" ที่หน้า "ชำระเงิน" ของแพ็กเกจเดียวกันอีกครั้ง</li></ol></div>
+  <div class="grid">
+    <div class="sec"><h4>Expected Result</h4><ul><li>ขั้นที่ 1 ขึ้นหัวข้อ "ได้รับเงินแล้ว แต่ยังเปิดแพ็กเกจให้ไม่ได้" และ "ไม่ต้องจ่ายซ้ำ กรุณาติดต่อทีมงานทาง …" พร้อม "แจ้งรหัส …" (รหัสสลิป)</li><li>ไม่มีเครื่องหมาย ✓ และไม่มีปุ่ม "กลับไปเลือกวิธีชำระเงิน"</li><li>ขั้นที่ 2 ขึ้นข้อความสีแดงว่ามีเงินที่ได้รับแล้วของคำสั่งซื้อนี้ ไม่ต้องจ่ายซ้ำ ให้ติดต่อทีมงาน (และไม่พาไปหน้า Beam ลิงก์ใหม่)</li></ul><div class="hint" style="margin-top:6px">ที่มา: TKRD-986 Exceptional "เงินเข้าแต่เปิดไม่ได้ → เข้าคิวแอดมินพร้อมเหตุผล" (ฝั่งลูกค้า) · ข้อความเป็นร่างของ dev</div></div>
+    <div class="sec"><h4>Actual Result</h4><textarea class="actualbox" rows="4" placeholder="— บันทึกผลตอนทดสอบ —"></textarea></div>
+  </div>
+  <div class="sec"><h4>Status</h4><div class="statusrow">
+    <span class="opt pass" data-uid="tc-25112" data-st="pass">PASS</span>
+    <span class="opt fail" data-uid="tc-25112" data-st="fail">FAIL</span>
+    <span class="opt hold" data-uid="tc-25112" data-st="hold">HOLD</span>
+    <span class="opt block" data-uid="tc-25112" data-st="block">BLOCKED</span>
+    <span class="opt skip" data-uid="tc-25112" data-st="skip">SKIP</span>
+  </div></div>
+  <div class="sec jira-sec"><h4>🐞 Jira / Bug (ใส่ได้หลายลิงก์)</h4>
+    <div class="jira-list" data-uid="tc-25112"></div>
+    <div class="jira-add"><input type="text" class="jira-input" data-uid="tc-25112" placeholder="วางลิงก์ Jira หรือพิมพ์ TKH-123 แล้ว Enter"><button class="btn jira-btn" data-uid="tc-25112">+ เพิ่มลิงก์</button></div>
+  </div>
+
+</div></td></tr>
+
+<tr class="featrow" data-featkey="bp-after"><td colspan="7">📁 C · หลังจ่าย: ประวัติและใบเสร็จของลูกค้า (TKRD-986) <span class="rp"><span class="lv lvl-ui">🌐 2</span></span> <span class="epic-owner-wrap">👤 <select class="feat-owner" data-featkey="bp-after"><option value="">— ผู้รับผิดชอบ —</option><option>Wanlee T (Ice)</option><option>Kachain B (Moss)</option></select></span></td></tr>
+<tr class="trow" data-feat="m-beam986" data-level="ui" data-prio="P1" data-kind="happy" data-ui="yes" onclick="tg(this)">
+  <td><span class="tog">▸</span></td><td class="cid">TC-BP-C.1</td>
+  <td class="ctitle">ดูประวัติการชำระเงินหลังจ่ายผ่าน Beam → รายการมีคำว่า "จ่ายผ่าน Beam" ไม่ให้แนบสลิป <span class="kd kd-happy">Happy Path</span></td>
+  <td class="lvl"><span class="lv lvl-ui">UI</span></td>
+  <td><span class="prio p1">P1</span></td>
+  <td class="status" data-uid="tc-25113"><span class="stb pending">รอเทส</span></td>
+  <td class="jira-cell" data-uid="tc-25113"></td>
+</tr>
+<tr class="detail"><td colspan="7"><div class="card">
+  <div class="h-title">ดูประวัติการชำระเงินหลังจ่ายผ่าน Beam → รายการมีคำว่า "จ่ายผ่าน Beam" ไม่ให้แนบสลิป</div>
+  <div class="h-prio"><a class="epic-tag" href="https://kitdi.atlassian.net/browse/https://kitdi.atlassian.net/browse/TKRD-986" target="_blank" rel="noopener" onclick="event.stopPropagation()" title="Epic https://kitdi.atlassian.net/browse/TKRD-986 ใน Jira">🧩 Epic https://kitdi.atlassian.net/browse/TKRD-986</a> · Priority: <b>P1</b> · UI · ประเภท: <b>Happy Path</b> <span class="hint">(flow ปกติ)</span> · ชำระค่าแพ็กเกจผ่าน Beam (QR พร้อมเพย์) แล้วใช้งานได้ทันที (TKRD-986)</div>
+  <div class="sec"><div class="hint" style="padding:6px 8px;border-left:3px solid #d97706;background:rgba(217,119,6,.07)">📌 <b>หมายเหตุ:</b> ถ้าไม่เห็นเมนูประวัติ ให้เข้าจากการ์ดแพ็กเกจ หรือจากปุ่ม "ดูประวัติการชำระเงิน" ในหน้า "ชำระเงิน" · ทำหลัง TC-BP-B.2</div></div>
+  <div class="sec"><h4>Test Steps</h4><ol><li>เปิดเว็บ Takra Radar (UAT) ใน Chrome แล้วเข้าสู่ระบบด้วยบัญชีA ไปที่เมนู "แพ็กเกจ" กด "ดูประวัติการชำระเงิน" (หรือเมนูประวัติ) หารายการที่เพิ่งจ่ายผ่าน Beam ใน B.2</li><li>ดูแถวนั้นเทียบกับแถวที่จ่ายด้วยสลิป (ถ้ามี)</li></ol></div>
+  <div class="grid">
+    <div class="sec"><h4>Expected Result</h4><ul><li>แถวของรายการที่จ่ายผ่าน Beam มีคำว่า "จ่ายผ่าน Beam" ในช่องที่ปกติแสดงสลิป</li><li>แถวนั้นไม่มีปุ่ม/ลิงก์ให้แนบสลิป หรือเปลี่ยนสลิป</li><li>แถวที่จ่ายด้วยสลิป (ถ้ามี) ยังแสดงสลิปและปุ่มเหมือนเดิม</li></ul><div class="hint" style="margin-top:6px">ที่มา: TKRD-986 Scope "แอดมินเห็นว่ารายการไหนจ่ายผ่าน Beam" (ฝั่งลูกค้า) · โค้ด SlipHistory</div></div>
+    <div class="sec"><h4>Actual Result</h4><textarea class="actualbox" rows="4" placeholder="— บันทึกผลตอนทดสอบ —"></textarea></div>
+  </div>
+  <div class="sec"><h4>Status</h4><div class="statusrow">
+    <span class="opt pass" data-uid="tc-25113" data-st="pass">PASS</span>
+    <span class="opt fail" data-uid="tc-25113" data-st="fail">FAIL</span>
+    <span class="opt hold" data-uid="tc-25113" data-st="hold">HOLD</span>
+    <span class="opt block" data-uid="tc-25113" data-st="block">BLOCKED</span>
+    <span class="opt skip" data-uid="tc-25113" data-st="skip">SKIP</span>
+  </div></div>
+  <div class="sec jira-sec"><h4>🐞 Jira / Bug (ใส่ได้หลายลิงก์)</h4>
+    <div class="jira-list" data-uid="tc-25113"></div>
+    <div class="jira-add"><input type="text" class="jira-input" data-uid="tc-25113" placeholder="วางลิงก์ Jira หรือพิมพ์ TKH-123 แล้ว Enter"><button class="btn jira-btn" data-uid="tc-25113">+ เพิ่มลิงก์</button></div>
+  </div>
+
+</div></td></tr>
+
+<tr class="trow" data-feat="m-beam986" data-level="ui" data-prio="P1" data-kind="happy" data-ui="yes" onclick="tg(this)">
+  <td><span class="tog">▸</span></td><td class="cid">TC-BP-C.2</td>
+  <td class="ctitle">จ่ายผ่าน Beam แล้วกด "ขอใบเสร็จ / ใบกำกับภาษี" → ฟอร์มขอใบเสร็จเปิดได้เหมือนจ่ายด้วยสลิป <span class="kd kd-happy">Happy Path</span></td>
+  <td class="lvl"><span class="lv lvl-ui">UI</span></td>
+  <td><span class="prio p1">P1</span></td>
+  <td class="status" data-uid="tc-25114"><span class="stb pending">รอเทส</span></td>
+  <td class="jira-cell" data-uid="tc-25114"></td>
+</tr>
+<tr class="detail"><td colspan="7"><div class="card">
+  <div class="h-title">จ่ายผ่าน Beam แล้วกด "ขอใบเสร็จ / ใบกำกับภาษี" → ฟอร์มขอใบเสร็จเปิดได้เหมือนจ่ายด้วยสลิป</div>
+  <div class="h-prio"><a class="epic-tag" href="https://kitdi.atlassian.net/browse/https://kitdi.atlassian.net/browse/TKRD-986" target="_blank" rel="noopener" onclick="event.stopPropagation()" title="Epic https://kitdi.atlassian.net/browse/TKRD-986 ใน Jira">🧩 Epic https://kitdi.atlassian.net/browse/TKRD-986</a> · Priority: <b>P1</b> · UI · ประเภท: <b>Happy Path</b> <span class="hint">(flow ปกติ)</span> · ชำระค่าแพ็กเกจผ่าน Beam (QR พร้อมเพย์) แล้วใช้งานได้ทันที (TKRD-986)</div>
+  <div class="sec"><div class="hint" style="padding:6px 8px;border-left:3px solid #d97706;background:rgba(217,119,6,.07)">📌 <b>หมายเหตุ:</b> เทสแค่เปิดหน้าต่าง ไม่ต้องกรอกและส่งคำขอ (ฟอร์มนี้ดูชีต radarreceipt)</div></div>
+  <div class="sec"><h4>Test Steps</h4><ol><li>เปิดเว็บ Takra Radar (UAT) ใน Chrome แล้วเข้าสู่ระบบด้วยบัญชีA ไปที่เมนู "แพ็กเกจ" เปิดหน้า "ชำระเงิน" ที่ขึ้น "ชำระเงินสำเร็จ" ของรายการใน B.2 (ถ้าปิดไปแล้ว ให้จ่ายผ่าน Beam อีกรอบจนเห็นหน้านี้)</li><li>กด "ขอใบเสร็จ / ใบกำกับภาษี" ดูหน้าต่างที่เปิดขึ้น แล้วกดปิด</li></ol></div>
+  <div class="grid">
+    <div class="sec"><h4>Expected Result</h4><ul><li>กดแล้วมีหน้าต่างขอใบเสร็จ/ใบกำกับภาษีเปิดขึ้นมา (เหมือนหน้าต่างที่เปิดจากรายการสลิป)</li><li>ชื่อรายการ/ยอดในหน้าต่างตรงกับแพ็กเกจ P ที่เพิ่งจ่าย</li></ul><div class="hint" style="margin-top:6px">ที่มา: TKRD-986 AC ข้อ 2 "ใบเสร็จ … ทำงานเหมือนอนุมัติสลิป"</div></div>
+    <div class="sec"><h4>Actual Result</h4><textarea class="actualbox" rows="4" placeholder="— บันทึกผลตอนทดสอบ —"></textarea></div>
+  </div>
+  <div class="sec"><h4>Status</h4><div class="statusrow">
+    <span class="opt pass" data-uid="tc-25114" data-st="pass">PASS</span>
+    <span class="opt fail" data-uid="tc-25114" data-st="fail">FAIL</span>
+    <span class="opt hold" data-uid="tc-25114" data-st="hold">HOLD</span>
+    <span class="opt block" data-uid="tc-25114" data-st="block">BLOCKED</span>
+    <span class="opt skip" data-uid="tc-25114" data-st="skip">SKIP</span>
+  </div></div>
+  <div class="sec jira-sec"><h4>🐞 Jira / Bug (ใส่ได้หลายลิงก์)</h4>
+    <div class="jira-list" data-uid="tc-25114"></div>
+    <div class="jira-add"><input type="text" class="jira-input" data-uid="tc-25114" placeholder="วางลิงก์ Jira หรือพิมพ์ TKH-123 แล้ว Enter"><button class="btn jira-btn" data-uid="tc-25114">+ เพิ่มลิงก์</button></div>
+  </div>
+
+</div></td></tr>
+
+<tr class="featrow" data-featkey="bp-admin"><td colspan="7">📁 D · แอดมินเห็นรายการที่จ่ายผ่าน Beam (TKRD-986) <span class="rp"><span class="lv lvl-ui">🌐 4</span></span> <span class="epic-owner-wrap">👤 <select class="feat-owner" data-featkey="bp-admin"><option value="">— ผู้รับผิดชอบ —</option><option>Wanlee T (Ice)</option><option>Kachain B (Moss)</option></select></span></td></tr>
+<tr class="trow" data-feat="m-beam986" data-level="ui" data-prio="P0" data-kind="happy" data-ui="yes" onclick="tg(this)">
+  <td><span class="tog">▸</span></td><td class="cid">TC-BP-D.1</td>
+  <td class="ctitle">แอดมินเปิดหน้า "แจ้งชำระเงิน" → รายการที่จ่ายผ่าน Beam มีช่องทางและผลตรวจเป็น Beam <span class="kd kd-happy">Happy Path</span></td>
+  <td class="lvl"><span class="lv lvl-ui">UI</span></td>
+  <td><span class="prio p0">P0</span></td>
+  <td class="status" data-uid="tc-25115"><span class="stb pending">รอเทส</span></td>
+  <td class="jira-cell" data-uid="tc-25115"></td>
+</tr>
+<tr class="detail"><td colspan="7"><div class="card">
+  <div class="h-title">แอดมินเปิดหน้า "แจ้งชำระเงิน" → รายการที่จ่ายผ่าน Beam มีช่องทางและผลตรวจเป็น Beam</div>
+  <div class="h-prio"><a class="epic-tag" href="https://kitdi.atlassian.net/browse/https://kitdi.atlassian.net/browse/TKRD-986" target="_blank" rel="noopener" onclick="event.stopPropagation()" title="Epic https://kitdi.atlassian.net/browse/TKRD-986 ใน Jira">🧩 Epic https://kitdi.atlassian.net/browse/TKRD-986</a> · Priority: <b>P0</b> · UI · ประเภท: <b>Happy Path</b> <span class="hint">(flow ปกติ)</span> · ชำระค่าแพ็กเกจผ่าน Beam (QR พร้อมเพย์) แล้วใช้งานได้ทันที (TKRD-986)</div>
+  <div class="sec"><div class="hint" style="padding:6px 8px;border-left:3px solid #d97706;background:rgba(217,119,6,.07)">📌 <b>หมายเหตุ:</b> จดคำที่ใช้บอกสถานะอนุมัติของแถวไว้ใน Actual (คำนี้ยังไม่ได้เทียบกับจอจริง) · ทำหลัง TC-BP-B.2</div></div>
+  <div class="sec"><h4>Test Steps</h4><ol><li>เปิดเว็บ Takra Radar (UAT) ใน Chrome แล้วเข้าสู่ระบบด้วยบัญชีแอดมิน ไปที่ "ผู้ดูแลระบบ" › เมนู "แจ้งชำระเงิน" หาแถวของ A ที่จ่ายผ่าน Beam ใน B.2 (ดูที่ช่อง "ผู้ใช้" กับ "แพ็กเกจ")</li><li>ดูช่อง "ช่องทาง" และช่อง "ผลตรวจ" ของแถวนั้น เทียบกับแถวที่โอนด้วยสลิปแถวใดแถวหนึ่ง</li></ol></div>
+  <div class="grid">
+    <div class="sec"><h4>Expected Result</h4><ul><li>แถวที่จ่ายผ่าน Beam ช่อง "ช่องทาง" เขียนว่า "ชำระผ่าน Beam" และมีป้าย "Beam ยืนยัน" ในช่องผลตรวจ</li><li>แถวนั้นเป็นอนุมัติแล้วเอง (ไม่ค้างอยู่ในคิวรอแอดมินตรวจ) ตั้งแต่ลูกค้าจ่ายเสร็จ</li><li>แถวที่โอนด้วยสลิปช่อง "ช่องทาง" เขียนว่า "ชำระเงินผ่านธนาคาร"</li></ul><div class="hint" style="margin-top:6px">ที่มา: TKRD-986 Scope "แอดมินเห็นว่ารายการไหนจ่ายผ่าน Beam" · คอมเมนต์ dev ข้อ 6</div></div>
+    <div class="sec"><h4>Actual Result</h4><textarea class="actualbox" rows="4" placeholder="— บันทึกผลตอนทดสอบ —"></textarea></div>
+  </div>
+  <div class="sec"><h4>Status</h4><div class="statusrow">
+    <span class="opt pass" data-uid="tc-25115" data-st="pass">PASS</span>
+    <span class="opt fail" data-uid="tc-25115" data-st="fail">FAIL</span>
+    <span class="opt hold" data-uid="tc-25115" data-st="hold">HOLD</span>
+    <span class="opt block" data-uid="tc-25115" data-st="block">BLOCKED</span>
+    <span class="opt skip" data-uid="tc-25115" data-st="skip">SKIP</span>
+  </div></div>
+  <div class="sec jira-sec"><h4>🐞 Jira / Bug (ใส่ได้หลายลิงก์)</h4>
+    <div class="jira-list" data-uid="tc-25115"></div>
+    <div class="jira-add"><input type="text" class="jira-input" data-uid="tc-25115" placeholder="วางลิงก์ Jira หรือพิมพ์ TKH-123 แล้ว Enter"><button class="btn jira-btn" data-uid="tc-25115">+ เพิ่มลิงก์</button></div>
+  </div>
+
+</div></td></tr>
+
+<tr class="trow" data-feat="m-beam986" data-level="ui" data-prio="P1" data-kind="happy" data-ui="yes" onclick="tg(this)">
+  <td><span class="tog">▸</span></td><td class="cid">TC-BP-D.2</td>
+  <td class="ctitle">เปิดรายการที่จ่ายผ่าน Beam → ไม่มีรูปสลิป บอกวิธีคืนเงินและที่ที่เงินเข้า <span class="kd kd-happy">Happy Path</span></td>
+  <td class="lvl"><span class="lv lvl-ui">UI</span></td>
+  <td><span class="prio p1">P1</span></td>
+  <td class="status" data-uid="tc-25116"><span class="stb pending">รอเทส</span></td>
+  <td class="jira-cell" data-uid="tc-25116"></td>
+</tr>
+<tr class="detail"><td colspan="7"><div class="card">
+  <div class="h-title">เปิดรายการที่จ่ายผ่าน Beam → ไม่มีรูปสลิป บอกวิธีคืนเงินและที่ที่เงินเข้า</div>
+  <div class="h-prio"><a class="epic-tag" href="https://kitdi.atlassian.net/browse/https://kitdi.atlassian.net/browse/TKRD-986" target="_blank" rel="noopener" onclick="event.stopPropagation()" title="Epic https://kitdi.atlassian.net/browse/TKRD-986 ใน Jira">🧩 Epic https://kitdi.atlassian.net/browse/TKRD-986</a> · Priority: <b>P1</b> · UI · ประเภท: <b>Happy Path</b> <span class="hint">(flow ปกติ)</span> · ชำระค่าแพ็กเกจผ่าน Beam (QR พร้อมเพย์) แล้วใช้งานได้ทันที (TKRD-986)</div>
+  <div class="sec"><div class="hint" style="padding:6px 8px;border-left:3px solid #d97706;background:rgba(217,119,6,.07)">📌 <b>หมายเหตุ:</b> ห้ามกด "ยกเลิกการอนุมัติ" — ปุ่มนี้ไม่ได้คืนเงินให้ลูกค้า (ต้องคืนใน Beam Lighthouse) ทำหลัง TC-BP-B.2</div></div>
+  <div class="sec"><h4>Test Steps</h4><ol><li>เปิดเว็บ Takra Radar (UAT) ใน Chrome แล้วเข้าสู่ระบบด้วยบัญชีแอดมิน ไปที่ "ผู้ดูแลระบบ" › เมนู "แจ้งชำระเงิน" กดแถวของ A ที่จ่ายผ่าน Beam เพื่อเปิดหน้าต่างรายละเอียด</li><li>ดูส่วนที่ปกติเป็นรูปสลิป และส่วนบัญชีที่รับเงิน (อย่ากดปุ่ม "ยกเลิกการอนุมัติ")</li></ol></div>
+  <div class="grid">
+    <div class="sec"><h4>Expected Result</h4><ul><li>ตรงที่ปกติแสดงรูปสลิปเขียนว่า "จ่ายผ่าน Beam ไม่มีรูปสลิป" และข้อความ "ถ้าต้องคืนเงิน ให้คืนใน Beam Lighthouse ด้วยเลขอ้างอิงของรายการนี้ก่อน แล้วค่อยกด ยกเลิกการอนุมัติ"</li><li>ส่วนบัญชีที่รับเงินเขียนว่า "เงินเข้าบัญชี Beam ของร้าน ค้นรายการใน Beam Lighthouse ได้ด้วยเลขอ้างอิง"</li><li>มีป้าย "Beam ยืนยัน" และมีเลขอ้างอิงของรายการ (รหัสรายการของ Beam) ให้คัดลอกได้</li></ul><div class="hint" style="margin-top:6px">ที่มา: TKRD-986 Scope "แอดมินเห็นว่ารายการไหนจ่ายผ่าน Beam พร้อม chargeId" · คำเตือนเรื่องคืนเงินใน Notes ของตั๋ว</div></div>
+    <div class="sec"><h4>Actual Result</h4><textarea class="actualbox" rows="4" placeholder="— บันทึกผลตอนทดสอบ —"></textarea></div>
+  </div>
+  <div class="sec"><h4>Status</h4><div class="statusrow">
+    <span class="opt pass" data-uid="tc-25116" data-st="pass">PASS</span>
+    <span class="opt fail" data-uid="tc-25116" data-st="fail">FAIL</span>
+    <span class="opt hold" data-uid="tc-25116" data-st="hold">HOLD</span>
+    <span class="opt block" data-uid="tc-25116" data-st="block">BLOCKED</span>
+    <span class="opt skip" data-uid="tc-25116" data-st="skip">SKIP</span>
+  </div></div>
+  <div class="sec jira-sec"><h4>🐞 Jira / Bug (ใส่ได้หลายลิงก์)</h4>
+    <div class="jira-list" data-uid="tc-25116"></div>
+    <div class="jira-add"><input type="text" class="jira-input" data-uid="tc-25116" placeholder="วางลิงก์ Jira หรือพิมพ์ TKH-123 แล้ว Enter"><button class="btn jira-btn" data-uid="tc-25116">+ เพิ่มลิงก์</button></div>
+  </div>
+
+</div></td></tr>
+
+<tr class="trow" data-feat="m-beam986" data-level="ui" data-prio="P1" data-kind="happy" data-ui="yes" onclick="tg(this)">
+  <td><span class="tog">▸</span></td><td class="cid">TC-BP-D.3</td>
+  <td class="ctitle">ดาวน์โหลด CSV หน้า "แจ้งชำระเงิน" → มีคอลัมน์ "ช่องทาง" บอก Beam หรือธนาคาร <span class="kd kd-happy">Happy Path</span></td>
+  <td class="lvl"><span class="lv lvl-ui">UI</span></td>
+  <td><span class="prio p1">P1</span></td>
+  <td class="status" data-uid="tc-25117"><span class="stb pending">รอเทส</span></td>
+  <td class="jira-cell" data-uid="tc-25117"></td>
+</tr>
+<tr class="detail"><td colspan="7"><div class="card">
+  <div class="h-title">ดาวน์โหลด CSV หน้า "แจ้งชำระเงิน" → มีคอลัมน์ "ช่องทาง" บอก Beam หรือธนาคาร</div>
+  <div class="h-prio"><a class="epic-tag" href="https://kitdi.atlassian.net/browse/https://kitdi.atlassian.net/browse/TKRD-986" target="_blank" rel="noopener" onclick="event.stopPropagation()" title="Epic https://kitdi.atlassian.net/browse/TKRD-986 ใน Jira">🧩 Epic https://kitdi.atlassian.net/browse/TKRD-986</a> · Priority: <b>P1</b> · UI · ประเภท: <b>Happy Path</b> <span class="hint">(flow ปกติ)</span> · ชำระค่าแพ็กเกจผ่าน Beam (QR พร้อมเพย์) แล้วใช้งานได้ทันที (TKRD-986)</div>
+  <div class="sec"><div class="hint" style="padding:6px 8px;border-left:3px solid #d97706;background:rgba(217,119,6,.07)">📌 <b>หมายเหตุ:</b> ทำหลัง TC-BP-B.2</div></div>
+  <div class="sec"><h4>Test Steps</h4><ol><li>เปิดเว็บ Takra Radar (UAT) ใน Chrome แล้วเข้าสู่ระบบด้วยบัญชีแอดมิน ไปที่ "ผู้ดูแลระบบ" › เมนู "แจ้งชำระเงิน" กด "ดาวน์โหลด CSV" แล้วเปิดไฟล์ที่ได้ด้วย Excel หรือ Numbers</li><li>หาคอลัมน์ "ช่องทาง" แล้วดูแถวของ A ที่จ่ายผ่าน Beam เทียบกับแถวที่โอนด้วยสลิป</li></ol></div>
+  <div class="grid">
+    <div class="sec"><h4>Expected Result</h4><ul><li>ดาวน์โหลดสำเร็จ (ไม่ขึ้น "ดาวน์โหลดไม่สำเร็จ ลองใหม่อีกครั้ง")</li><li>ไฟล์มีหัวคอลัมน์ "ช่องทาง"</li><li>แถวที่จ่ายผ่าน Beam ช่อง "ช่องทาง" เป็น "ชำระผ่าน Beam" และช่องผลตรวจเป็น "Beam ยืนยัน"</li><li>แถวที่โอนด้วยสลิปช่อง "ช่องทาง" เป็น "ชำระเงินผ่านธนาคาร"</li></ul><div class="hint" style="margin-top:6px">ที่มา: TKRD-986 คอมเมนต์ dev ข้อ 6 "ไฟล์ CSV มีคอลัมน์ ช่องทาง"</div></div>
+    <div class="sec"><h4>Actual Result</h4><textarea class="actualbox" rows="4" placeholder="— บันทึกผลตอนทดสอบ —"></textarea></div>
+  </div>
+  <div class="sec"><h4>Status</h4><div class="statusrow">
+    <span class="opt pass" data-uid="tc-25117" data-st="pass">PASS</span>
+    <span class="opt fail" data-uid="tc-25117" data-st="fail">FAIL</span>
+    <span class="opt hold" data-uid="tc-25117" data-st="hold">HOLD</span>
+    <span class="opt block" data-uid="tc-25117" data-st="block">BLOCKED</span>
+    <span class="opt skip" data-uid="tc-25117" data-st="skip">SKIP</span>
+  </div></div>
+  <div class="sec jira-sec"><h4>🐞 Jira / Bug (ใส่ได้หลายลิงก์)</h4>
+    <div class="jira-list" data-uid="tc-25117"></div>
+    <div class="jira-add"><input type="text" class="jira-input" data-uid="tc-25117" placeholder="วางลิงก์ Jira หรือพิมพ์ TKH-123 แล้ว Enter"><button class="btn jira-btn" data-uid="tc-25117">+ เพิ่มลิงก์</button></div>
+  </div>
+
+</div></td></tr>
+
+<tr class="trow" data-feat="m-beam986" data-level="ui" data-prio="P1" data-kind="negative" data-ui="yes" onclick="tg(this)">
+  <td><span class="tog">▸</span></td><td class="cid">TC-BP-D.4</td>
+  <td class="ctitle">หลังบ้านเห็นรายการ "ได้รับเงินแล้ว แต่ยังไม่ได้เปิดแพ็กเกจ" พร้อมเหตุผล และกด "จัดการแล้ว" ได้ <span class="kd kd-neg">Negative</span></td>
+  <td class="lvl"><span class="lv lvl-ui">UI</span></td>
+  <td><span class="prio p1">P1</span></td>
+  <td class="status" data-uid="tc-25118"><span class="stb pending">รอเทส</span></td>
+  <td class="jira-cell" data-uid="tc-25118"></td>
+</tr>
+<tr class="detail"><td colspan="7"><div class="card">
+  <div class="h-title">หลังบ้านเห็นรายการ "ได้รับเงินแล้ว แต่ยังไม่ได้เปิดแพ็กเกจ" พร้อมเหตุผล และกด "จัดการแล้ว" ได้</div>
+  <div class="h-prio"><a class="epic-tag" href="https://kitdi.atlassian.net/browse/https://kitdi.atlassian.net/browse/TKRD-986" target="_blank" rel="noopener" onclick="event.stopPropagation()" title="Epic https://kitdi.atlassian.net/browse/TKRD-986 ใน Jira">🧩 Epic https://kitdi.atlassian.net/browse/TKRD-986</a> · Priority: <b>P1</b> · UI · ประเภท: <b>Negative</b> <span class="hint">(ระบบต้องไม่เปิดแพ็กเกจเอง / ต้องแจ้งให้ถูก)</span> · ชำระค่าแพ็กเกจผ่าน Beam (QR พร้อมเพย์) แล้วใช้งานได้ทันที (TKRD-986)</div>
+  <div class="sec"><div class="hint" style="padding:6px 8px;border-left:3px solid #d97706;background:rgba(217,119,6,.07)">📌 <b>หมายเหตุ:</b> ปุ่ม "จัดการแล้ว" ไม่ได้คืนเงินหรือเปิดแพ็กเกจให้ลูกค้า (แค่เอารายการออกจากคิว) · ถ้า dev ยังทำรายการให้ไม่ได้ให้ตั้งเป็น HOLD · ต้องทำเคสนี้หลัง TC-BP-B.9</div></div>
+  <div class="sec"><h4>Test Steps</h4><ol><li>(ต้องให้ dev ช่วยทำให้มีรายการแบบนี้ 1 รายการ เช่นยอดไม่ตรง — ใช้รายการเดียวกับ TC-BP-B.9) แล้ว เปิดเว็บ Takra Radar (UAT) ใน Chrome แล้วเข้าสู่ระบบด้วยบัญชีแอดมิน ไปที่ "ผู้ดูแลระบบ" › เมนู "ชำระผ่าน Beam"</li><li>ดูการ์ด "ได้รับเงินแล้ว แต่ยังไม่ได้เปิดแพ็กเกจ" แล้วอ่านแถวของรายการนั้น</li><li>กด "จัดการแล้ว" ท้ายแถว อ่านหน้าต่างที่ขึ้นมา แล้วกด "ยกเลิก"</li><li>กด "จัดการแล้ว" อีกครั้ง แล้วกดปุ่มยืนยัน "จัดการแล้ว"</li></ol></div>
+  <div class="grid">
+    <div class="sec"><h4>Expected Result</h4><ul><li>หัวการ์ดมีจำนวนรายการต่อท้าย เช่น "ได้รับเงินแล้ว แต่ยังไม่ได้เปิดแพ็กเกจ (1)" และมีคำอธิบายว่าให้คืนเงินใน Beam Lighthouse ด้วยรหัสรายการ หรือเพิ่มวันให้ที่หน้าสิทธิ์ลูกค้า</li><li>แถวบอกชื่อลูกค้า · เหตุผล (เช่น "ยอดเงินไม่ตรงกับราคา") · "จ่าย … จากราคา …" · ชื่อแพ็กเกจ · เวลา · "รหัสรายการ" และรหัสสลิปสั้น</li><li>หน้าต่างถาม "จัดการรายการนี้แล้ว?" บอกว่ารายการจะหายไปจากหน้านี้ และให้ตรวจว่าคืนเงินหรือเพิ่มวันให้แล้ว · กด "ยกเลิก" แล้วรายการยังอยู่</li><li>กดยืนยัน "จัดการแล้ว" แล้วรายการหายไป และการ์ดเหลือ "ไม่มีรายการที่ต้องจัดการ"</li></ul><div class="hint" style="margin-top:6px">ที่มา: TKRD-986 Exceptional "เงินเข้าแต่เปิดไม่ได้ → เข้าคิวแอดมินพร้อมเหตุผล" · คอมเมนต์ dev ข้อ 3 · ข้อความเป็นร่างของ dev</div></div>
+    <div class="sec"><h4>Actual Result</h4><textarea class="actualbox" rows="4" placeholder="— บันทึกผลตอนทดสอบ —"></textarea></div>
+  </div>
+  <div class="sec"><h4>Status</h4><div class="statusrow">
+    <span class="opt pass" data-uid="tc-25118" data-st="pass">PASS</span>
+    <span class="opt fail" data-uid="tc-25118" data-st="fail">FAIL</span>
+    <span class="opt hold" data-uid="tc-25118" data-st="hold">HOLD</span>
+    <span class="opt block" data-uid="tc-25118" data-st="block">BLOCKED</span>
+    <span class="opt skip" data-uid="tc-25118" data-st="skip">SKIP</span>
+  </div></div>
+  <div class="sec jira-sec"><h4>🐞 Jira / Bug (ใส่ได้หลายลิงก์)</h4>
+    <div class="jira-list" data-uid="tc-25118"></div>
+    <div class="jira-add"><input type="text" class="jira-input" data-uid="tc-25118" placeholder="วางลิงก์ Jira หรือพิมพ์ TKH-123 แล้ว Enter"><button class="btn jira-btn" data-uid="tc-25118">+ เพิ่มลิงก์</button></div>
+  </div>
+
+</div></td></tr>
+
+</tbody>
+  </table>
+  </div>
+
+</div>
+<footer>TAKRA Radar — จ่ายค่าแพ็กเกจผ่าน Beam (QR พร้อมเพย์) แล้วใช้งานได้ทันที (TKRD-986) · 18 UI + 0 E2E = 18 TCs · UI only (manual) · Takra Radar (takra-radar) UAT · TKRD-986</footer>
+
+<script>
+// ── Load store from embedded JSON ──
+var storeEl = document.getElementById('store-data');
+var store = {};
+try { store = JSON.parse(storeEl.textContent || '{}'); } catch(_) {}
+
+var SMAP = {
+  pass:  ['pass',  'PASS'],
+  fail:  ['fail',  'FAIL'],
+  hold:  ['hold',  'HOLD'],
+  block: ['block', 'BLOCKED'],
+  skip:  ['skip',  'SKIP'],
+};
+
+// Restore saved statuses
+Object.keys(store).forEach(function(uid) {
+  var st = store[uid] && store[uid].st;
+  if (!st || !SMAP[st]) return;
+  // badge
+  var rowStatus = document.querySelector('tr.trow td.status[data-uid="' + uid + '"]');
+  if (rowStatus) {
+    var stb = rowStatus.querySelector('.stb');
+    if (stb) { stb.className = 'stb ' + SMAP[st][0]; stb.textContent = SMAP[st][1]; }
+  }
+  // opt button
+  var opt = document.querySelector('.opt[data-uid="' + uid + '"][data-st="' + st + '"]');
+  if (opt) opt.classList.add('sel');
+  // also restore actual result text
+  if (store[uid].actual || store[uid].actualw) {
+    var boxes = document.querySelectorAll('tr.detail');
+    boxes.forEach(function(d) {
+      var badge = d.querySelector('.opt[data-uid="' + uid + '"]');
+      if (!badge) return;
+      d.querySelectorAll('.actualbox').forEach(function(box) {
+        var field = box.dataset.os === 'win' ? 'actualw' : 'actual';
+        if (store[uid][field]) { box.value = store[uid][field]; box.classList.add('filled'); }
+      });
+    });
+  }
+});
+
+// ── Toggle row expand ──
+function tg(row) {
+  var detail = row.nextElementSibling;
+  var isOpen = row.classList.contains('open');
+  row.classList.toggle('open', !isOpen);
+  if (detail && detail.classList.contains('detail')) {
+    detail.classList.toggle('show', !isOpen);
+  }
+}
+function toggleAll(open) {
+  document.querySelectorAll('tr.trow').forEach(function(r) {
+    if (r.classList.contains('hide')) return;
+    r.classList.toggle('open', open);
+    var d = r.nextElementSibling;
+    if (d && d.classList.contains('detail')) d.classList.toggle('show', open);
+  });
+}
+
+// ── Save store back into the embedded script tag ──
+function save() {
+  storeEl.textContent = '\n' + JSON.stringify(store, null, 2).replace(/</g, '\\u003c') + '\n';
+}
+
+// ── Status opt buttons ──
+document.querySelectorAll('.opt').forEach(function(o) {
+  o.addEventListener('click', function(e) {
+    e.stopPropagation();
+    var uid = o.dataset.uid, st = o.dataset.st;
+    var allOpts = document.querySelectorAll('.opt[data-uid="' + uid + '"]');
+    var alreadySel = o.classList.contains('sel');
+    allOpts.forEach(function(x) { x.classList.remove('sel'); });
+    store[uid] = store[uid] || {};
+    if (alreadySel) {
+      delete store[uid].st;
+    } else {
+      o.classList.add('sel');
+      store[uid].st = st;
+    }
+    var rowStatus = document.querySelector('tr.trow td.status[data-uid="' + uid + '"]');
+    if (rowStatus) {
+      var stb = rowStatus.querySelector('.stb');
+      if (stb) {
+        if (!alreadySel && SMAP[st]) { stb.className = 'stb ' + SMAP[st][0]; stb.textContent = SMAP[st][1]; }
+        else { stb.className = 'stb pending'; stb.textContent = 'รอเทส'; }
+      }
+    }
+    save();
+    applyFilters();   // re-filter (recounts too) so an active สถานะ filter updates live
+    markDirty();
+  });
+});
+
+// ── Actual result editable on blur ──
+document.querySelectorAll('.actualbox').forEach(function(box) {
+  // a <textarea> — clicking/typing must not bubble up to the row toggle
+  box.addEventListener('click', function(ev) { ev.stopPropagation(); });
+  box.addEventListener('input', function() { box.classList.toggle('filled', box.value.trim() !== ''); });
+  box.addEventListener('blur', function() {
+    // find uid from nearest .opt
+    var opts = box.closest('tr.detail').querySelectorAll('.opt');
+    if (!opts.length) return;
+    var uid = opts[0].dataset.uid;
+    var field = box.dataset.os === 'win' ? 'actualw' : 'actual';
+    var txt = box.value.trim();
+    var prev = (store[uid] && store[uid][field]) || '';
+    if (txt === prev) return;   // nothing typed → don't dirty the file
+    store[uid] = store[uid] || {};
+    if (txt) { store[uid][field] = txt; }
+    else { delete store[uid][field]; if (!Object.keys(store[uid]).length) delete store[uid]; }
+    save();
+    markDirty();
+  });
+});
+
+// ── Filters ──
+var filters = { feat: new Set(), level: new Set(), prio: new Set(), status: new Set(), kind: new Set(), ui: new Set() };
+document.querySelectorAll('.fchip').forEach(function(c) {
+  c.addEventListener('click', function() {
+    var f = c.dataset.f, v = c.dataset.v;
+    if (filters[f].has(v)) { filters[f].delete(v); c.classList.remove('active'); }
+    else { filters[f].add(v); c.classList.add('active'); }
+    applyFilters();
+  });
+});
+document.querySelectorAll('.clearbtn').forEach(function(b) {
+  b.addEventListener('click', function() {
+    var key = b.dataset.clear;
+    filters[key].clear();
+    document.querySelectorAll('.fchip[data-f="' + key + '"]').forEach(function(c) { c.classList.remove('active'); });
+    applyFilters();
+  });
+});
+function applyFilters() {
+  document.querySelectorAll('tr.trow').forEach(function(row) {
+    var ok = true;
+    if (filters.feat.size  && !filters.feat.has(row.dataset.feat))   ok = false;
+    if (filters.level.size && !filters.level.has(row.dataset.level)) ok = false;
+    if (filters.prio.size  && !filters.prio.has(row.dataset.prio))   ok = false;
+    if (filters.kind.size  && !filters.kind.has(row.dataset.kind))   ok = false;
+    if (filters.ui.size    && !filters.ui.has(row.dataset.ui))       ok = false;
+    if (filters.status.size) {
+      var stb = row.querySelector('td.status .stb');
+      var scls = stb ? stb.className.replace('stb', '').trim().split(' ')[0] : 'pending';
+      if (!filters.status.has(scls)) ok = false;
+    }
+    row.classList.toggle('hide', !ok);
+    var d = row.nextElementSibling;
+    if (d && d.classList.contains('detail')) d.classList.toggle('hide', !ok);
+  });
+  document.querySelectorAll('tr.featrow').forEach(function(fr) {
+    var n = fr.nextElementSibling, any = false;
+    while (n && !n.classList.contains('featrow') && !n.classList.contains('epicrow')) {
+      if (n.classList.contains('trow') && !n.classList.contains('hide')) { any = true; break; }
+      n = n.nextElementSibling;
+    }
+    fr.classList.toggle('hide', !any);
+  });
+  document.querySelectorAll('tr.epicrow').forEach(function(er) {
+    var n = er.nextElementSibling, any = false;
+    while (n && !n.classList.contains('epicrow')) {
+      if (n.classList.contains('trow') && !n.classList.contains('hide')) { any = true; break; }
+      n = n.nextElementSibling;
+    }
+    er.classList.toggle('hide', !any);
+  });
+  recount();
+}
+
+function recount() {
+  var c = { pass:0, fail:0, hold:0, block:0, skip:0, pending:0 };
+  document.querySelectorAll('tr.trow').forEach(function(row) {
+    var stb = row.querySelector('td.status .stb');
+    if (!stb) return;
+    var cls = stb.className.replace('stb','').trim().split(' ')[0];
+    if (c.hasOwnProperty(cls)) c[cls]++; else c.pending++;
+  });
+  var total    = c.pass + c.fail + c.hold + c.block + c.skip + c.pending;
+  var done     = c.pass + c.fail + c.hold + c.block;
+  var testable = total - c.skip;               // SKIP = ตั้งใจข้าม ไม่นับเป็นเป้าที่ต้องทดสอบ
+  var pct      = testable ? Math.round(done / testable * 100) : 0;
+  ['pass','fail','hold','block','skip'].forEach(function(k) {
+    var e = document.getElementById('sum-'+k); if (e) e.textContent = c[k];
+    var h = document.getElementById('hdr-'+k); if (h) h.textContent = c[k];
+  });
+  var ep = document.getElementById('sum-pending'); if (ep) ep.textContent = c.pending;
+  var hp = document.getElementById('hdr-pending'); if (hp) hp.textContent = c.pending;
+  var bar = document.getElementById('sumbar'); if (bar) bar.style.width = pct + '%';
+  var pctEl = document.getElementById('sumpct');
+  if (pctEl) pctEl.textContent = pct + '% ทดสอบแล้ว (' + done + '/' + testable + ')' + (c.skip ? ' · ข้าม ' + c.skip : '');
+}
+
+// ── GitHub publish config ──
+var GH_OWNER  = 'wanlee-tankunnatam';
+var GH_REPO   = 'qa-test-reports';
+var GH_PATH   = 'projects/takra-radar/2026/12/reports/takra-radar-beam-payment-ui-test-cases-table.html';
+var GH_BRANCH = 'master';
+var GH_API    = 'https://api.github.com/repos/' + GH_OWNER + '/' + GH_REPO + '/contents/' + GH_PATH;
+
+// ── Save state (dirty tracking + auto-publish) ──
+var dirty = false;
+var autoTimer = null;
+var publishing = false;
+
+function ghToken() {
+  var t = localStorage.getItem('gh_pat');
+  if (!t) {
+    t = prompt(
+      'ใส่ GitHub Personal Access Token (ใส่ครั้งเดียว จำไว้ในเบราว์เซอร์นี้)\n\n' +
+      'สร้าง token:\n' +
+      'github.com → Settings → Developer settings →\n' +
+      'Personal access tokens → Tokens (classic) → Generate new token (classic)\n' +
+      '→ ติ๊ก scope: repo  (หรือ public_repo เพราะ repo นี้ public)\n\n' +
+      'หรือ Fine-grained token: เลือก repo "qa-test-reports" →\n' +
+      'Permissions → Contents = Read and write'
+    );
+    if (t) localStorage.setItem('gh_pat', t.trim());
+  }
+  return t ? t.trim() : null;
+}
+function clearToken() { localStorage.removeItem('gh_pat'); }
+
+async function publishToGH(auto) {
+  if (publishing) return;
+  var btn = document.getElementById('btn-publish');
+  var token = auto ? localStorage.getItem('gh_pat') : ghToken();
+  if (!token) return;          // auto-save stays quiet until a token exists
+  publishing = true;
+  if (autoTimer) { clearTimeout(autoTimer); autoTimer = null; }
+
+  btn.disabled = true;
+  btn.textContent = '⏳ กำลังบันทึก…';
+  save();
+
+  var API = 'https://api.github.com/repos/' + GH_OWNER + '/' + GH_REPO + '/contents/' + GH_PATH;
+
+  // Serialize the page with the button forced to its idle/enabled state, so the
+  // committed file is never frozen mid-save (otherwise reopening it shows a
+  // permanently-disabled "⏳ กำลังบันทึก…" button).
+  function buildEncoded() {
+    var dis = btn.disabled, txt = btn.textContent;
+    btn.disabled = false;
+    btn.textContent = '☁️ บันทึกขึ้น GitHub';
+    var html = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+    btn.disabled = dis;
+    btn.textContent = txt;
+    return btoa(unescape(encodeURIComponent(html)));
+  }
+
+  // Fetch current remote file (sha + content), bypassing any cache.
+  async function fetchRemote() {
+    var r = await fetch(
+      API + '?ref=' + GH_BRANCH + '&t=' + Date.now(),
+      { cache: 'no-store', headers: { Authorization: 'token ' + token, Accept: 'application/vnd.github+json' } }
+    );
+    if (!r.ok) {
+      if (r.status === 401) { localStorage.removeItem('gh_pat'); }
+      throw new Error('ดึงไฟล์ไม่ได้ (HTTP ' + r.status + ') — ตรวจ token หรือ branch');
+    }
+    var j = await r.json();
+    if (!j.content && j.sha) {
+      var rr = await fetch(
+        API + '?ref=' + GH_BRANCH + '&t=' + Date.now(),
+        { cache: 'no-store', headers: { Authorization: 'token ' + token, Accept: 'application/vnd.github.raw' } }
+      );
+      if (!rr.ok) throw new Error('ดึงไฟล์ไม่ได้ (HTTP ' + rr.status + ') — ลองบันทึกใหม่อีกครั้ง');
+      var raw = await rr.text();
+      if (!/<script id="store-data"/.test(raw)) throw new Error('ไฟล์บน GitHub อ่านไม่ครบ — ยังไม่บันทึก ลองใหม่อีกครั้ง');
+      j.content = btoa(unescape(encodeURIComponent(raw)));
+    }
+    return j;
+  }
+
+  // Merge statuses that exist on the remote copy but NOT locally, so a
+  // teammate's concurrent edit is not silently overwritten (local always wins
+  // for keys we changed; we only add keys we don't have).
+  function mergeRemote(remote) {
+    try {
+      var remoteHtml = decodeURIComponent(escape(atob((remote.content || '').replace(/\s/g, ''))));
+      var m = remoteHtml.match(/<script id="store-data"[^>]*>([\s\S]*?)<\/script>/);
+      if (!m) return;
+      var rs = JSON.parse((m[1] || '{}').trim() || '{}');
+      var added = 0;
+      Object.keys(rs).forEach(function(uid) {
+        if (uid in store) return;
+        store[uid] = rs[uid];
+        added++;
+        var st = rs[uid] && rs[uid].st;
+        if (st && SMAP[st]) {
+          var cell = document.querySelector('tr.trow td.status[data-uid="' + uid + '"] .stb');
+          if (cell) { cell.className = 'stb ' + SMAP[st][0]; cell.textContent = SMAP[st][1]; }
+          var opt = document.querySelector('.opt[data-uid="' + uid + '"][data-st="' + st + '"]');
+          if (opt) opt.classList.add('sel');
+        }
+      });
+      if (added) { save(); recount(); }
+    } catch (_) {}
+  }
+
+  // Commit content = the LATEST remote file with ONLY its store-data block
+  // swapped for our (merged) results. This makes auto-save a results-only
+  // overlay: a stale tab can never overwrite the repo's structure/layout —
+  // it always publishes on top of whatever structure is currently on GitHub.
+  function buildFromRemote(remote) {
+    try {
+      var remoteHtml = decodeURIComponent(escape(atob((remote.content || '').replace(/\s/g, ''))));
+      if (!/<script id="store-data"[^>]*>[\s\S]*?<\/script>/.test(remoteHtml)) return buildEncoded();
+      var json = '\n' + JSON.stringify(store, null, 2).replace(/</g, '\\u003c') + '\n';
+      var replaced = remoteHtml.replace(
+        /(<script id="store-data"[^>]*>)[\s\S]*?(<\/script>)/,
+        function(_m, o, c) { return o + json + c; }
+      );
+      return btoa(unescape(encodeURIComponent(replaced)));
+    } catch (_) {
+      return buildEncoded();   // fallback: serialize local DOM
+    }
+  }
+
+  async function commit(remote) {
+    var ts = new Date().toISOString().slice(0, 16).replace('T', ' ');
+    return fetch(API, {
+      method: 'PUT',
+      headers: { Authorization: 'token ' + token, Accept: 'application/vnd.github+json', 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        message: 'chore(qa): update test results ' + ts,
+        content: buildFromRemote(remote),
+        sha: remote.sha,
+        branch: GH_BRANCH
+      })
+    });
+  }
+
+  try {
+    var r2, lastErr;
+    // Up to 4 attempts. Re-fetch the SHA and merge remote statuses each time;
+    // a stale SHA returns 409/422 ("does not match …") which we retry.
+    for (var attempt = 0; attempt < 4; attempt++) {
+      var remote = await fetchRemote();
+      mergeRemote(remote);
+      r2 = await commit(remote);
+      if (r2.ok) break;
+      if (r2.status === 409 || r2.status === 422) {
+        lastErr = 'SHA ชนกัน (HTTP ' + r2.status + ')';
+        await new Promise(function(res) { setTimeout(res, 400 * (attempt + 1)); });
+        continue;
+      }
+      // Bad/expired token or insufficient scope — drop it so the next attempt re-prompts.
+      if (r2.status === 401 || r2.status === 403) {
+        clearToken();
+        var pe = await r2.json().catch(function() { return {}; });
+        throw new Error(
+          (pe.message || 'HTTP ' + r2.status) +
+          '\n\n→ Token สิทธิ์ไม่พอ/หมดอายุ ลบให้แล้ว ครั้งหน้าจะถามใหม่\n' +
+          '   ใช้ classic token scope "repo" (หรือ public_repo) หรือ fine-grained ที่ให้ Contents = Read and write กับ repo นี้'
+        );
+      }
+      var e = await r2.json();
+      throw new Error(e.message || 'HTTP ' + r2.status);
+    }
+    if (!r2.ok) {
+      throw new Error((lastErr || 'conflict') + ' — มีการแก้ไฟล์พร้อมกัน ลองกดบันทึกอีกครั้ง หรือ refresh หน้าก่อนบันทึก');
+    }
+
+    dirty = false;
+    publishing = false;
+    btn.textContent = '✅ บันทึกแล้ว!';
+    btn.style.background = 'var(--pass)';
+    setTimeout(function() {
+      btn.style.background = '';
+      btn.disabled = false;
+      updateIndicator();
+    }, 3000);
+  } catch (err) {
+    publishing = false;
+    if (!auto) alert('❌ บันทึกไม่สำเร็จ: ' + err.message);
+    btn.disabled = false;
+    updateIndicator();
+  }
+}
+
+document.getElementById('btn-publish').addEventListener('click', function() { publishToGH(false); });
+
+// ── Dirty tracking / unsaved indicator ──
+function autoOn() {
+  var c = document.getElementById('chk-autosave');
+  return c ? c.checked : false;
+}
+function updateIndicator() {
+  var s = document.getElementById('save-status');
+  var b = document.getElementById('btn-publish');
+  if (dirty) {
+    if (s) { s.textContent = '● ยังไม่ได้บันทึก'; s.style.color = 'var(--hold)'; }
+    if (b && !b.disabled && b.textContent.indexOf('✅') < 0) b.textContent = '☁️ บันทึกขึ้น GitHub *';
+  } else {
+    if (s) { s.textContent = '✓ ตรงกับ GitHub'; s.style.color = 'var(--muted)'; }
+    if (b && !b.disabled && b.textContent.indexOf('✅') < 0) b.textContent = '☁️ บันทึกขึ้น GitHub';
+  }
+}
+function markDirty() {
+  dirty = true;
+  updateIndicator();
+  // Auto-publish after the user stops editing — only once a token exists,
+  // so we never interrupt with a token prompt mid-edit.
+  if (autoOn() && localStorage.getItem('gh_pat')) {
+    if (autoTimer) clearTimeout(autoTimer);
+    autoTimer = setTimeout(function() { autoTimer = null; publishToGH(true); }, 5000);
+  }
+}
+window.addEventListener('beforeunload', function(e) {
+  if (dirty) { e.preventDefault(); e.returnValue = 'มีงานที่ยังไม่ได้บันทึกขึ้น GitHub'; return e.returnValue; }
+});
+
+// ── Re-render every badge from the store (used after pulling remote) ──
+function applyAllStatuses() {
+  document.querySelectorAll('.opt.sel').forEach(function(o) { o.classList.remove('sel'); });
+  document.querySelectorAll('tr.trow td.status .stb').forEach(function(s) {
+    s.className = 'stb pending'; s.textContent = 'รอเทส';
+  });
+  Object.keys(store).forEach(function(uid) {
+    var st = store[uid] && store[uid].st;
+    if (st && SMAP[st]) {
+      var cell = document.querySelector('tr.trow td.status[data-uid="' + uid + '"] .stb');
+      if (cell) { cell.className = 'stb ' + SMAP[st][0]; cell.textContent = SMAP[st][1]; }
+      var opt = document.querySelector('.opt[data-uid="' + uid + '"][data-st="' + st + '"]');
+      if (opt) opt.classList.add('sel');
+    }
+    if (store[uid] && store[uid].actual) {
+      document.querySelectorAll('tr.detail').forEach(function(d) {
+        if (!d.querySelector('.opt[data-uid="' + uid + '"]')) return;
+        var box = d.querySelector('.actualbox');
+        if (box) { box.value = store[uid].actual; box.classList.toggle('filled', !!store[uid].actual); }
+      });
+    }
+  });
+}
+
+// ── Pull latest results from GitHub (remote wins on overlap; keeps local-only) ──
+async function pullLatest() {
+  var rbtn = document.getElementById('btn-refresh');
+  if (dirty && !confirm('มีงานที่ยังไม่ได้บันทึก — การดึงล่าสุดจะใช้สถานะจาก GitHub ทับเฉพาะรายการที่ซ้ำกัน ต้องการต่อ?')) return;
+  if (rbtn) { rbtn.disabled = true; rbtn.textContent = '⏳ กำลังดึง…'; }
+  try {
+    var token = localStorage.getItem('gh_pat');
+    var html;
+    if (token) {
+      var r = await fetch(GH_API + '?ref=' + GH_BRANCH + '&t=' + Date.now(),
+        { cache: 'no-store', headers: { Authorization: 'token ' + token, Accept: 'application/vnd.github+json' } });
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      html = decodeURIComponent(escape(atob(((await r.json()).content || '').replace(/\s/g, ''))));
+    } else {
+      var rr = await fetch('https://raw.githubusercontent.com/' + GH_OWNER + '/' + GH_REPO + '/' + GH_BRANCH + '/' + GH_PATH + '?t=' + Date.now(),
+        { cache: 'no-store' });
+      if (!rr.ok) throw new Error('HTTP ' + rr.status);
+      html = await rr.text();
+    }
+    var m = html.match(/<script id="store-data"[^>]*>([\s\S]*?)<\/script>/);
+    var rs = m ? JSON.parse((m[1] || '{}').trim() || '{}') : {};
+    Object.keys(rs).forEach(function(uid) { store[uid] = rs[uid]; });
+    save();
+    applyAllStatuses();
+    recount();
+    dirty = false;
+    updateIndicator();
+    if (rbtn) { rbtn.textContent = '✅ ดึงแล้ว'; setTimeout(function() { rbtn.textContent = '🔄 ดึงล่าสุด'; rbtn.disabled = false; }, 2000); }
+  } catch (err) {
+    alert('❌ ดึงล่าสุดไม่สำเร็จ: ' + err.message);
+    if (rbtn) { rbtn.textContent = '🔄 ดึงล่าสุด'; rbtn.disabled = false; }
+  }
+}
+document.getElementById('btn-refresh').addEventListener('click', pullLatest);
+
+// ── Set / change GitHub token (one click to escape a bad/expired token) ──
+document.getElementById('btn-token').addEventListener('click', function() {
+  clearToken();
+  var t = ghToken();   // prompts for a fresh token
+  if (t) {
+    alert('บันทึก token แล้ว ✅\nลองกดเปลี่ยนสถานะ TC สัก 1 อัน — ปุ่มควรเด้ง "✅ บันทึกแล้ว!" ใน ~5 วิ');
+    updateIndicator();
+  }
+});
+
+// ── Download file (offline backup) ──
+document.getElementById('btn-save-file').addEventListener('click', function() {
+  save();
+  var html = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+  var blob = new Blob([html], { type: 'text/html; charset=utf-8' });
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'takra-radar-beam-payment-test-cases.html';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(a.href);
+});
+
+document.getElementById('btn-reset').addEventListener('click', function() {
+  if (!confirm('ล้างผลทดสอบทั้งหมด?')) return;
+  store = {};
+  save();
+  dirty = false;
+  location.reload();
+});
+
+// Set TC-AD.1 default to BLOCKED
+(function() {
+  if (!store['tc-29'] || !store['tc-29'].st) {
+    store['tc-29'] = { st: 'block' };
+    save();
+  }
+})();
+
+// Footer date
+var gd = document.getElementById('gen-date');
+if (gd) gd.textContent = document.lastModified || '';
+
+recount();
+updateIndicator();
+
+// Jira / Bug links (per test case · multiple)
+function jiraLabel(u){var m=String(u).match(/([A-Za-z]+-\d+)/);return m?m[1].toUpperCase():u;}
+function normJira(u){u=(u||'').trim();if(!u)return'';if(!/^https?:\/\//i.test(u)){var m=u.match(/^[A-Za-z]+-\d+$/);if(m)return'https://kitdi.atlassian.net/browse/'+u.toUpperCase();}return u;}
+function renderJira(uid){var box=document.querySelector('.jira-list[data-uid="'+uid+'"]');if(!box)return;var arr=(store[uid]&&store[uid].jira)||[];box.innerHTML='';arr.forEach(function(url,i){var row=document.createElement('div');row.className='jira-item';var a=document.createElement('a');a.href=url;a.target='_blank';a.rel='noopener';a.textContent=jiraLabel(url);var del=document.createElement('span');del.className='jira-del';del.textContent='✕';del.title='ลบลิงก์';del.addEventListener('click',function(){store[uid].jira.splice(i,1);if(!store[uid].jira.length)delete store[uid].jira;save();markDirty();renderJira(uid);});row.appendChild(a);row.appendChild(del);box.appendChild(row);});var cell=document.querySelector('td.jira-cell[data-uid="'+uid+'"]');if(cell){cell.innerHTML='';arr.forEach(function(url){var a2=document.createElement('a');a2.href=url;a2.target='_blank';a2.rel='noopener';a2.className='jira-chip';a2.textContent=jiraLabel(url);a2.addEventListener('click',function(e){e.stopPropagation();});cell.appendChild(a2);});}}
+function addJira(uid,val){var url=normJira(val);if(!url)return;store[uid]=store[uid]||{};store[uid].jira=store[uid].jira||[];store[uid].jira.push(url);save();markDirty();renderJira(uid);}
+document.querySelectorAll('.jira-btn').forEach(function(b){b.addEventListener('click',function(e){e.stopPropagation();var u=b.dataset.uid;var inp=document.querySelector('.jira-input[data-uid="'+u+'"]');addJira(u,inp.value);inp.value='';});});
+document.querySelectorAll('.jira-input').forEach(function(inp){inp.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();addJira(inp.dataset.uid,inp.value);inp.value='';}});inp.addEventListener('click',function(e){e.stopPropagation();});});
+document.querySelectorAll('.jira-list').forEach(function(box){renderJira(box.dataset.uid);});
+function applyFeatColor(e,owner){var cls=owner==='Wanlee T (Ice)'?'owner-ice':(owner==='Kachain B (Moss)'?'owner-moss':'');var er=document.querySelector('tr.featrow[data-featkey="'+e+'"]');if(!er)return;er.classList.remove('owner-ice','owner-moss');if(cls)er.classList.add(cls);var s=er.querySelector('.feat-owner');if(s){s.classList.remove('owner-ice','owner-moss');if(cls)s.classList.add(cls);}var n=er.nextElementSibling;while(n&&!n.classList.contains('featrow')&&!n.classList.contains('epicrow')){n.classList.remove('sec-ice','sec-moss');if(cls)n.classList.add(cls==='owner-ice'?'sec-ice':'sec-moss');n=n.nextElementSibling;}}
+document.querySelectorAll('.feat-owner').forEach(function(sel){var e=sel.dataset.featkey,k='feat-'+e;var cur=(store[k]&&store[k].owner)||'';sel.value=cur;applyFeatColor(e,cur);sel.addEventListener('click',function(ev){ev.stopPropagation();});sel.addEventListener('change',function(){var v=sel.value;if(v){store[k]=store[k]||{};store[k].owner=v;}else if(store[k]){delete store[k].owner;if(!Object.keys(store[k]).length)delete store[k];}save();markDirty();applyFeatColor(e,v);});});
+</script>
+
+
+</body></html>
