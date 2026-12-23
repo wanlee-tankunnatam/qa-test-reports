@@ -124,7 +124,7 @@ footer{margin-top:40px;padding-top:14px;border-top:1px solid var(--line);color:v
 <body>
 <div class="wrap">
   <h1>บั๊กค้างรอบส่งงาน</h1>
-  <p class="sub">บั๊กที่ยังไม่ปิดจากทุกโปรเจกต์ใน Jira แยกตามรอบส่ง แล้วแยกตามผู้รับผิดชอบ · ในแต่ละคนเรียงตามขั้นที่ลูกค้าเจอใน user journey · ข้อมูล ณ 22 ธ.ค. 2026 09:00 น. (อัปเดตอัตโนมัติ 09:00 / 13:00 หรือกดปุ่มดึงข้อมูลจาก Jira)</p>
+  <p class="sub">บั๊กที่ยังไม่ปิดจากทุกโปรเจกต์ใน Jira แยกตามรอบส่ง แล้วแยกตามผู้รับผิดชอบ · ในแต่ละคนเรียงตามขั้นที่ลูกค้าเจอใน user journey · ข้อมูล ณ 23 ธ.ค. 2026 09:00 น. (อัปเดตอัตโนมัติ 09:00 / 13:00 หรือกดปุ่มดึงข้อมูลจาก Jira)</p>
   <div class="sync"><button type="button" class="f" id="sync">ดึงข้อมูลจาก Jira</button><span id="syncat"></span><span id="syncmsg" role="status"></span></div>
   <div class="proj" id="fj" role="group" aria-label="โปรเจกต์"></div>
   <div class="tot" id="tot"></div>
@@ -508,6 +508,9 @@ const ROWS = [
 ["ยังไม่มีรอบ", "No", "TKH-494", "Low", "[Defect] TAKRA Hub - เครื่องเรนเดอร์ GPU: แก้โน้ตพร้อมกัน 2 แท็บ แท็บหลังทับแท็บแรกโดยไม่เตือน", "To Do"],
 ["ยังไม่มีรอบ", "Berm", "TKRD-979", "Low", "[Defect][FE] บัญชีช้อปปี้ของฉัน: ดับเบิลคลิก \"เพิ่มบัญชีช้อปปี้\" ตอนยังไม่ให้สิทธิ์ เปิดแท็บขอสิทธิ์ 2 แท็บ", "READY TO TEST"],
 ["ยังไม่มีรอบ", "Berm", "TKRD-980", "Low", "[Defect][FE] บัญชีช้อปปี้ของฉัน: ข้อความบนปุ่ม \"ไปหน้าส่วนขยาย\" ชิดขอบบน ไม่อยู่กลางปุ่ม", "READY TO TEST"],
+["ยังไม่มีรอบ", "Book", "TF-299", "Medium", "[Defect][FlowRunner] วอร์ม Facebook: ยังไม่ล็อกอินแต่แจ้งให้ \"ปลดล็อกหน้าจอ / ตรวจ TikTok\" เมื่อชีทรหัสผ่านของ Google บังหน้าล็อกอิน", "To Do"],
+["ยังไม่มีรอบ", "Book", "TF-300", "Low", "[Defect][FE] ชื่อช่อง Facebook มี @ นำหน้าในหน้างาน การ์ดเครื่อง และกล่องคำค้น ไม่ตรงกับหน้าช่องและกระดิ่ง", "To Do"],
+["ยังไม่มีรอบ", "Book", "TF-301", "Low", "[Defect][FE] กด \"วอร์มเดี๋ยวนี้\" ช่อง Facebook แล้วขึ้นกล่องให้ใส่คำค้น ทั้งที่ Facebook ยังค้นหาไม่ได้", "To Do"],
 ];
 // Projects: the Jira key prefix decides the project, so rows from another project
 // show up here as soon as they are added to ROWS. Add a line to PROJECTS to give it a name.
@@ -586,7 +589,7 @@ ROWS.forEach(r=>{const s=JOURNEY[r[2]]; r[7]=s?s:(r[2].startsWith("TAKRA-")?99:0
 const scCls=v=>v===SCOPE_LABEL.ui?"c-ui":v===SCOPE_LABEL.sys?"c-sys":"c-tool";
 
 // เวลาที่ดึงจาก Jira ล่าสุดรายโปรเจกต์ — ตัวซิงก์ (update_open_bugs.py) เขียนบรรทัดนี้เอง ต้องอยู่บรรทัดเดียว
-const SYNCED = {"TAKRA": "22 ธ.ค. 2026 09:00", "TI": "22 ธ.ค. 2026 09:00", "TAK": "22 ธ.ค. 2026 09:00", "TKRD": "22 ธ.ค. 2026 09:00", "TF": "22 ธ.ค. 2026 09:00", "TKH": "22 ธ.ค. 2026 09:00"};
+const SYNCED = {"TAKRA": "23 ธ.ค. 2026 09:00", "TI": "23 ธ.ค. 2026 09:00", "TAK": "23 ธ.ค. 2026 09:00", "TKRD": "23 ธ.ค. 2026 09:00", "TF": "23 ธ.ค. 2026 09:00", "TKH": "23 ธ.ค. 2026 09:00"};
 const PROJECTS={
   TAKRA:{name:"Takra AI", jira:"https://kitdi.atlassian.net"},
   TI:{name:"Takra Insight", jira:"https://kitdi.atlassian.net"},
