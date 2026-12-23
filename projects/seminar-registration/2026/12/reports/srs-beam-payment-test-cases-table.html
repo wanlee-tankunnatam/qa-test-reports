@@ -1,0 +1,2073 @@
+<!DOCTYPE html>
+<html lang="th"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ระบบลงทะเบียนสัมมนา AffTech — ชำระเงินออนไลน์ผ่าน Beam: ตั้งค่างาน · สมัคร · จ่าย · หมดเวลา · บัตรของฉัน · คืนเงิน · ใบเสร็จ · Manual Test Cases</title>
+<style>
+:root{
+  --bg:#f5f6f8;--card:#fff;--card2:#f0f2f5;--line:#dce0e7;
+  --txt:#1f2430;--muted:#6b7280;--accent:#2563eb;
+  --p0:#dc2626;--p1:#ea7a18;--p2:#2563eb;--p3:#94a3b8;
+  --pass:#16a34a;--fail:#dc2626;--hold:#d97706;--skip:#9ca3af;--block:#7c3aed;
+  --lv-ui:#db2777;--lv-e2e:#ea580c;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--txt);font-family:"Segoe UI","Sarabun",system-ui,sans-serif;line-height:1.5;font-size:13px}
+a{color:var(--accent)}
+header.top{padding:20px 28px 14px;border-bottom:1px solid var(--line);background:linear-gradient(135deg,#1e3a8a,#2563eb);color:#fff}
+header.top h1{margin:0 0 4px;font-size:20px}
+header.top .sub{font-size:12.5px;opacity:.88}
+header.top .meta{margin-top:10px;display:flex;flex-wrap:wrap;gap:8px}
+.pill{display:inline-block;padding:3px 10px;border-radius:999px;font-size:11px;font-weight:600;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35);color:#fff}
+.wrap{padding:16px 22px 80px;max-width:1280px;margin:0 auto}
+.counts{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+.cnt{font-size:12px;font-weight:700;padding:5px 12px;border-radius:8px;border:1px solid var(--line);background:#fff}
+.cnt b{font-size:14px}
+.cnt.pass{color:var(--pass);border-color:#bbf7d0}.cnt.fail{color:var(--fail);border-color:#fecaca}
+.cnt.hold{color:var(--hold);border-color:#fde68a}.cnt.block{color:var(--block);border-color:#e9d5ff}
+.cnt.pending{color:var(--muted)}.cnt.skip{color:var(--skip)}
+.runsum{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin:0 0 14px}
+.runsum h3{margin:0 0 8px;font-size:13px}
+.sumchips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+.progress{height:10px;background:var(--card2);border-radius:6px;overflow:hidden;border:1px solid var(--line)}
+.progressbar{height:100%;background:var(--pass);width:0;transition:width .3s}
+.hint{color:var(--muted);font-size:12px}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:0 0 12px}
+.btn{font-size:12px;font-weight:600;padding:5px 12px;border-radius:7px;border:1px solid var(--line);background:#fff;color:var(--txt);cursor:pointer}
+.btn:hover{border-color:var(--accent);color:var(--accent)}
+.btn.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+.btn.primary:hover{opacity:.88}
+.filters{background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:0 0 14px}
+.filters .row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:3px 0}
+.filters label{font-size:11px;font-weight:700;color:var(--muted);min-width:60px}
+.fchip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:3px 11px;font-size:11.5px;cursor:pointer;color:var(--txt)}
+.fchip:hover{border-color:var(--accent);color:var(--accent)}
+.fchip.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+.clearbtn{font-size:11px;padding:3px 10px;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--muted);cursor:pointer;margin-left:4px}
+.clearbtn:hover{color:var(--fail);border-color:var(--fail)}
+.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:#fff}
+table.tc{border-collapse:collapse;width:100%;min-width:900px;background:#fff}
+table.tc th,table.tc td{padding:8px 10px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
+table.tc thead th{position:sticky;top:0;background:var(--card2);color:var(--muted);font-size:10px;text-transform:uppercase;letter-spacing:.4px;z-index:3;border-bottom:2px solid var(--line)}
+tr.epicrow td{background:#1e3a8a;color:#fff;font-weight:700;font-size:13px;padding:9px 12px}
+tr.epicrow .rp{font-weight:400;font-size:11px;opacity:.75;margin-left:6px}
+tr.featrow td{background:#eaf1fb;color:#1d4ed8;font-weight:700;font-size:12px}
+tr.featrow .rp{font-weight:500;font-size:11px;color:#3b6fc4;margin-left:8px}
+tr.trow{cursor:pointer}tr.trow:hover{background:#f7f9fc}tr.trow.open{background:#eef4fe}
+.tog{display:inline-block;width:14px;color:var(--muted);transition:transform .15s;font-size:11px}
+tr.trow.open .tog{transform:rotate(90deg);color:var(--accent)}
+.cid{font-family:monospace;font-size:10px;color:var(--muted);white-space:nowrap}
+td.jira{white-space:nowrap}td.jira a{font-family:monospace;font-size:10.5px;font-weight:700;color:var(--accent);text-decoration:none}td.jira a:hover{text-decoration:underline}
+.ctitle{font-weight:600;font-size:12.5px;max-width:400px}
+td.lvl{white-space:nowrap}
+.lv{font-size:10px;font-weight:700;padding:2px 7px;border-radius:5px;border:1px solid;background:#fff;display:inline-block;vertical-align:middle}
+.lv.lvl-ui{color:var(--lv-ui);border-color:var(--lv-ui)}
+.lv.lvl-e2e{color:var(--lv-e2e);border-color:var(--lv-e2e)}
+.ac{font-size:10px;color:var(--muted);font-family:monospace;margin-left:4px}
+.prio{font-weight:800;font-size:10px;padding:3px 7px;border-radius:5px;color:#fff;display:inline-block;white-space:nowrap}
+.p0{background:var(--p0)}.p1{background:var(--p1)}.p2{background:var(--p2)}
+td.status{white-space:nowrap}
+.stb{font-weight:700;font-size:10px;padding:3px 8px;border-radius:5px;display:inline-block}
+.stb.pending{background:#fff;border:1px solid var(--line);color:var(--muted)}
+.stb.pass{background:var(--pass);color:#fff}.stb.fail{background:var(--fail);color:#fff}
+.stb.hold{background:var(--hold);color:#fff}.stb.block{background:var(--block);color:#fff}
+.stb.skip{background:var(--skip);color:#fff}
+tr.detail{display:none}tr.detail.show{display:table-row}
+tr.detail>td{background:#fafbfc;padding:0;border-bottom:2px solid var(--line)}
+.card{padding:16px 20px}
+.card .h-title{font-size:14px;font-weight:700;margin:0 0 3px}
+.card .h-prio{font-size:12px;color:var(--muted);margin:0 0 12px}
+.card .sec{margin:0 0 12px}.card .sec:last-child{margin-bottom:0}
+.card .sec h4{margin:0 0 5px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.3px;color:#374151}
+.card .sec ol,.card .sec ul{margin:0;padding-left:18px}
+.card .sec li{margin:2px 0;font-size:12.5px}
+.card .grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:760px){.card .grid{grid-template-columns:1fr}}
+.actualbox{display:block;width:100%;box-sizing:border-box;background:#fff;border:1px dashed var(--line);border-radius:7px;padding:7px 11px;color:var(--txt);font:inherit;font-size:12px;line-height:1.55;min-height:78px;resize:vertical}
+.actualbox::placeholder{color:var(--muted);font-style:italic}
+.actualbox:focus{outline:none;border-style:solid;border-color:var(--accent);box-shadow:0 0 0 3px rgba(37,99,235,.13)}
+.actualbox.filled{border-style:solid;border-color:var(--accent)}
+.statusrow{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.opt{font-size:11px;font-weight:700;padding:4px 11px;border-radius:6px;border:1px solid var(--line);background:#fff;color:var(--muted);cursor:pointer}
+.opt:hover{opacity:.8}
+.opt.pass{border-color:var(--pass)}.opt.fail{border-color:var(--fail)}
+.opt.hold{border-color:var(--hold)}.opt.block{border-color:var(--block)}.opt.skip{border-color:var(--skip)}
+.opt.sel.pass{background:var(--pass);color:#fff}
+.opt.sel.fail{background:var(--fail);color:#fff}
+.opt.sel.hold{background:var(--hold);color:#fff}
+.opt.sel.block{background:var(--block);color:#fff}
+.opt.sel.skip{background:var(--skip);color:#fff}
+tr.trow.hide,tr.detail.hide{display:none!important}
+tr.epicrow.hide,tr.featrow.hide{display:none!important}
+.note-box{background:#fffbeb;border:1px solid #fde68a;border-radius:8px;padding:8px 12px;font-size:12px;color:#92400e;margin:0 0 12px}
+footer{color:var(--muted);font-size:12px;text-align:center;padding:20px}
+@media print{.tablewrap{overflow:visible}table.tc{min-width:0}tr.detail{display:table-row!important}.toolbar,.filters,.runsum{display:none}}
+/* Jira per-case links */
+.jira-sec .jira-list{display:flex;flex-direction:column;gap:4px;margin-bottom:6px}
+.jira-item{display:flex;align-items:center;gap:8px;font-size:12px}
+.jira-item a{color:var(--accent);text-decoration:none;font-family:monospace;font-weight:700}
+.jira-item a:hover{text-decoration:underline}
+.jira-del{cursor:pointer;color:var(--fail);font-weight:700;font-size:11px;user-select:none}
+.jira-add{display:flex;gap:6px}
+.jira-input{flex:1;min-width:0;padding:5px 8px;border:1px solid var(--line);border-radius:6px;font-size:12px;font-family:inherit;background:#fff;color:var(--txt)}
+.jira-btn{white-space:nowrap}
+.edge-badge{display:inline-block;margin-left:6px;padding:0 6px;border-radius:4px;font-size:9.5px;font-weight:700;color:#92400e;background:#fef3c7;border:1px solid #fde68a;vertical-align:middle}
+.jira-cell{white-space:normal}
+.jira-chip{display:inline-block;margin:1px 3px 1px 0;padding:1px 6px;border:1px solid var(--line);border-radius:5px;font-family:monospace;font-size:10.5px;font-weight:700;color:var(--accent);text-decoration:none;background:var(--card2)}
+.jira-chip:hover{text-decoration:underline}
+/* Epic assignee + section color */
+.epic-owner-wrap{margin-left:12px;font-weight:400;font-size:11px}
+.feat-owner{font-size:11px;padding:2px 6px;border:1px solid var(--line);border-radius:5px;background:#fff;color:var(--txt);cursor:pointer}
+tr.featrow.owner-ice td{background:#60a5fa;border-left:4px solid #1d4ed8}
+tr.featrow.owner-moss td{background:#a78bfa;border-left:4px solid #6d28d9}
+tr.sec-ice>td:first-child{box-shadow:inset 5px 0 0 #2563eb}
+tr.sec-moss>td:first-child{box-shadow:inset 5px 0 0 #7c3aed}
+.feat-owner.owner-ice{border-color:#2563eb;color:#2563eb;font-weight:700}
+.feat-owner.owner-moss{border-color:#7c3aed;color:#7c3aed;font-weight:700}
+
+/* ประเภทเคส (kind) */
+.kd{display:inline-block;margin-left:6px;padding:0 6px;border-radius:4px;font-size:9.5px;font-weight:700;vertical-align:middle;border:1px solid;white-space:nowrap}
+.kd-happy{color:#15803d;background:#f0fdf4;border-color:#bbf7d0}
+.kd-neg{color:#b91c1c;background:#fef2f2;border-color:#fecaca}
+.kd-bnd{color:#b45309;background:#fffbeb;border-color:#fde68a}
+.kd-val{color:#6d28d9;background:#f5f3ff;border-color:#ddd6fe}
+.kd-exc{color:#be123c;background:#fff1f2;border-color:#fecdd3}
+.kd-perm{color:#0f766e;background:#f0fdfa;border-color:#99f6e4}
+.kd-data{color:#1d4ed8;background:#eff6ff;border-color:#bfdbfe}
+.kd-reg{color:#475569;background:#f8fafc;border-color:#cbd5e1}
+.chk{margin-top:4px;padding:6px 8px;border-left:3px solid #16a34a;background:rgba(22,163,74,.07)}
+.livetag{display:inline-block;margin-left:6px;padding:0 6px;border-radius:4px;font-size:9.5px;font-weight:700;vertical-align:middle;color:#9f1239;background:#ffe4e6;border:1px solid #fda4af;white-space:nowrap}
+.noui{display:inline-block;margin-left:6px;padding:0 6px;border-radius:4px;font-size:9.5px;font-weight:700;vertical-align:middle;color:#991b1b;background:#fee2e2;border:1px solid #fca5a5;white-space:nowrap}
+
+/* ป้าย epic (Jira) */
+.epic-tag{display:inline-block;margin-left:6px;padding:0 6px;border-radius:4px;font-size:9.5px;font-weight:700;vertical-align:middle;white-space:nowrap;color:#1e3a8a;background:#eef2ff;border:1px solid #c7d2fe;text-decoration:none}
+.epic-tag:hover{background:#e0e7ff;text-decoration:underline}
+.epicrow .epic-tag{font-size:11px;margin-left:8px}
+</style>
+</head>
+<body>
+<a id="hub-back-btn" href="https://wanlee-tankunnatam.github.io/qa-test-reports/?project=srs" title="กลับไปหน้ารวมรายงาน (Hub)" style="position:fixed;top:12px;right:14px;z-index:99999;display:inline-flex;align-items:center;gap:7px;padding:10px 18px;border-radius:999px;background:#ffffff;color:#1e3a8a;font-size:14px;font-weight:800;text-decoration:none;box-shadow:0 4px 16px rgba(0,0,0,.35);border:2px solid #1e3a8a;font-family:'Segoe UI','Sarabun',system-ui,sans-serif">🏠 รายงานทั้งหมด</a>
+
+
+<script id="store-data" type="application/json">
+{}
+</script>
+
+<header class="top">
+  <h1>💳 ระบบลงทะเบียนสัมมนา AffTech — ชำระเงินออนไลน์ผ่าน Beam: ตั้งค่างาน · สมัคร · จ่าย · หมดเวลา · บัตรของฉัน · คืนเงิน · ใบเสร็จ · Manual Test Cases</h1>
+  <div class="sub">เทสด้วยมือบนจอ · เว็บ AffTech UAT · เว็บรุ่นวันที่ 23 ธ.ค. 2569 (<b>uat @ 32e5e71</b>) · SRS-278 · SRS-279 · SRS-280 · P0 + P1</div>
+  <div class="meta">
+    <span class="pill">41 เคส + E2E 1 = 42</span>
+    <span class="pill">9 กลุ่ม (A–I)</span>
+    <span class="pill">UI + E2E · manual</span>
+    <span class="pill">P0 15 · P1 27 · P2 0</span>
+    <span class="pill">ประเภท: Happy 15 · Negative 5 · Exception 12 · Permission 3 · Boundary 7</span>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <div class="note-box">🖥️ <b>ที่เทส:</b> UAT <b>uat.afftech.club</b> (หลังบ้าน /login) บน Chrome คอม · รุ่น uat 32e5e71 ขึ้นไป · ห้ามเทสเว็บจริง · ทุกอย่างใช้ <b>Beam Playground</b> (ระบบทดลอง ไม่ใช้เงินจริง) · UAT เปิดให้จ่ายเฉพาะ <b>QR PromptPay</b> (บัตร · e-Wallet · Mobile Banking ปิดอยู่ ตามมติเฟสแรก)<br>💳 <b>วิธีจ่าย QR บน Playground:</b> หน้า Beam ขึ้น QR → สแกนด้วย<b>กล้องมือถือ (ไม่ใช่แอปธนาคาร)</b> → กด <b>"Mark as Succeeded"</b> · ห้ามสแกนด้วยแอปธนาคารจริง · บัตรทดสอบ (ถ้าต้องใช้) อยู่ในชีตของ Tan แท็บ 3<br>👥 <b>ตัวละคร:</b> อีเมลทุกคนเป็น wanlee.t+beam<i>ตัวอักษร</i>@realfactory.co.th เปิดอ่านที่กล่อง wanlee.t@realfactory.co.th · <b>A</b> = ผู้ซื้อ 1 ที่นั่ง (+beama) · <b>B</b> = ผู้ซื้อ 2 ที่นั่งพร้อม add-on (+beamb · เพื่อนที่นั่งที่ 2 = +beamb2) · <b>C</b> = คนที่มาแย่งที่นั่ง (+beamc) · <b>แอดมิน</b> = บัญชีแอดมิน UAT (บทบาทแอดมิน)<br>🎪 <b>งานทดสอบ</b> (สร้างเองในหลังบ้านถ้ายังไม่มี · ชื่อขึ้นต้นตามวงเล็บ): <b>PAY</b> [QA-BEAM] งานออนไลน์ บัตร 10 บาท + add-on 5 บาท ไม่จำกัดจำนวน (เปิดทั้ง QR และโอนแนบสลิป) · <b>FULL</b> [QA-BEAM-FULL] งานออนไลน์ บัตร 10 บาท <b>จำกัด 1 ที่นั่ง</b> · <b>FREE</b> [QA-BEAM-FREE] งานฟรี · <b>ZERO</b> [QA-BEAM-ZERO] บัตรราคา 0 บาท + add-on 0 บาท · ใช้งานของเราเอง ไม่ใช้งาน [UAT-E-*] ของ Tan (กันชนกับคนอื่น) · เทสเสร็จปิดรับสมัคร<br>📖 <b>คำในชีต:</b> <b>หน้าบัตร</b> = หน้า "บัตรเข้างาน" ที่เปิดจากอีเมลหรือ "บัตรของฉัน" · <b>หน้า Beam</b> = หน้าชำระเงินของ Beam (นอกเว็บ AffTech) · <b>ลงทะเบียน</b> = เปิดหน้างาน → กดลงทะเบียน → กรอกข้อมูล → เลือกช่องทาง → กด "ไปหน้าชำระเงิน" · <b>ค้างจ่าย</b> = สมัครแล้วแต่ยังไม่จ่าย (สถานะ "รอชำระ") · <b>เวลาถือที่นั่ง</b> = 30 นาทีนับจากกดสมัคร · <b>บัตรของฉัน</b> = เมนูบัตรของบัญชีผู้ซื้อ (หน้า /my)<br>⏱️ <b>เวลา:</b> หมดเวลา 30 นาทีตรวจทุกนาที → ไม่จ่ายเกิน 30 นาทีรอได้ถึง 32 นาที · D.* ทุกข้อต้องรอจริง ตั้งทิ้งไว้ก่อนแล้วทำกลุ่มอื่นระหว่างรอ · G.4 ใบกำกับภาษีออก 09:00 วันถัดจากงานจบ ต้องรอข้ามคืน<br>⚠️ <b>ข้อจำกัด:</b> ค่าธรรมเนียม (SERVICE_FEE) รอ Beam เปิด — ข้อความ "+ ค่าธรรมเนียม" บนฟอร์มสมัครของวิธีอื่นไม่อยู่ในชีตนี้ · ต้องมีบัญชีแอดมินที่เป็น event_editor/accounting ถึงจะเทสสิทธิ์ใน F.6 (ถ้าไม่มี ตั้ง HOLD) · Telegram กลุ่มเดิม (F.9) ต้องมีคนเปิดกลุ่มให้ดู · ชีตของ Tan ผล: 87 ข้อ ผ่าน 81 ข้ามฝากเทส 6 (3.19 · 4.7 · 5.10 · 7.3 · 7.5 · 8.7) · ชีตนี้เทสซ้ำทางหลักด้วยตัวเอง และทำข้อที่ฝากให้ครบ<br>🚫 <b>ไม่ทดสอบ:</b> ลายเซ็น webhook · webhook ซ้ำ · ยอดไม่ตรง · Beam ล่ม (ไม่เห็นบนจอ · dev มีเทสต์อัตโนมัติ) · ผ่อนชำระทุกแบบ · บัตร/e-Wallet/Mobile Banking บน UAT (ปิดอยู่) · การคืนเงินช่องทางที่คืนผ่านระบบไม่ได้ · log ใน cluster (8.7) · ตั้งค่าบน production<br>🎫 <b>ใบงาน:</b> <a href="https://kitdi.atlassian.net/browse/SRS-278" target="_blank">SRS-278</a> · <a href="https://kitdi.atlassian.net/browse/SRS-279" target="_blank">SRS-279</a> · <a href="https://kitdi.atlassian.net/browse/SRS-280" target="_blank">SRS-280</a> · คำบนจอลอกจากโค้ด uat 32e5e71 · Expected ยึด AC · จุดที่ใบงานเขียนไม่ตรงกัน: SRS-278 บอกเวลาจ่าย 15 นาที แต่ SRS-279/280 (มติ 21 ธ.ค.) และโค้ดใช้ <b>30 นาที</b> ชีตนี้ใช้ 30 นาที</div>
+
+  <div class="runsum">
+    <h3>📊 สรุปผล Manual Test</h3>
+    <div class="sumchips">
+      <span class="cnt pass">PASS <b id="sum-pass">0</b></span>
+      <span class="cnt fail">FAIL <b id="sum-fail">0</b></span>
+      <span class="cnt hold">HOLD <b id="sum-hold">0</b></span>
+      <span class="cnt block">BLOCKED <b id="sum-block">0</b></span>
+      <span class="cnt skip">SKIP <b id="sum-skip">0</b></span>
+      <span class="cnt pending">รอเทส <b id="sum-pending">42</b></span>
+    </div>
+    <div class="progress"><div id="sumbar" class="progressbar" style="width:0%"></div></div>
+    <div class="hint" id="sumpct" style="margin-top:5px">0% ทดสอบแล้ว (0/42)</div>
+  </div>
+
+  <div class="toolbar">
+    <button class="btn" onclick="toggleAll(true)">▸ กางทั้งหมด</button>
+    <button class="btn" onclick="toggleAll(false)">▾ ยุบทั้งหมด</button>
+    <span class="hint">💡 คลิกแถว → ดู Steps / Expected (UI only)</span>
+    <span style="margin-left:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+      <span id="save-status" class="hint" style="white-space: nowrap; color: var(--muted);">✓ ตรงกับ GitHub</span>
+      <label class="hint" style="display:flex;gap:4px;align-items:center;white-space:nowrap;cursor:pointer" title="บันทึกขึ้น GitHub อัตโนมัติหลังหยุดแก้ ~5 วินาที"><input type="checkbox" id="chk-autosave" checked=""> auto-save</label>
+      <button class="btn" id="btn-token" title="ใส่/เปลี่ยน GitHub token (ถ้าเซฟไม่ขึ้น/token เสีย กดอันนี้)">🔑 Token</button>
+      <button class="btn" id="btn-refresh" title="ดึงผลล่าสุดจาก GitHub มา merge (ไม่ต้อง reload)">🔄 ดึงล่าสุด</button>
+      <button class="btn primary" id="btn-publish" style="">☁️ บันทึกขึ้น GitHub</button>
+      <button class="btn" id="btn-save-file" title="ดาวน์โหลด HTML ไว้ใช้ offline">💾 ดาวน์โหลด</button>
+      <button class="btn" style="color:var(--fail)" id="btn-reset">🗑 ล้างผล</button>
+    </span>
+  </div>
+
+  <div class="filters">
+    <div class="row"><label>กลุ่ม</label>
+      <button class="fchip" data-f="feat" data-v="srs-beam">💳 ชำระเงินออนไลน์ Beam (42)</button>
+      <button class="clearbtn" data-clear="feat">✕</button>
+    </div>
+    <div class="row"><label>ประเภท</label>
+      <button class="fchip" data-f="kind" data-v="happy" title="flow ปกติ">Happy Path (15)</button><button class="fchip" data-f="kind" data-v="negative" title="จ่ายไม่สำเร็จ / ทำผิดขั้น">Negative (5)</button><button class="fchip" data-f="kind" data-v="exception" title="หมดเวลา · ยกเลิก · คืนเงิน">Exception (12)</button><button class="fchip" data-f="kind" data-v="permission" title="ใครเห็นปุ่ม/ทำได้">Permission (3)</button><button class="fchip" data-f="kind" data-v="boundary" title="ขอบเวลา · ยอด 0">Boundary (7)</button>
+      <button class="clearbtn" data-clear="kind">✕</button>
+    </div>
+    <div class="row"><label>Priority</label>
+      <button class="fchip" data-f="prio" data-v="P0">P0</button>
+      <button class="fchip" data-f="prio" data-v="P1">P1</button>
+      <button class="fchip" data-f="prio" data-v="P2">P2</button>
+      <button class="clearbtn" data-clear="prio">✕</button>
+    </div>
+    <div class="row"><label>สถานะ</label>
+      <button class="fchip" data-f="status" data-v="pass">✅ PASS</button>
+      <button class="fchip" data-f="status" data-v="fail">❌ FAIL</button>
+      <button class="fchip" data-f="status" data-v="hold">⏸ HOLD</button>
+      <button class="fchip" data-f="status" data-v="block">🚫 BLOCKED</button>
+      <button class="fchip" data-f="status" data-v="skip">⏭ SKIP</button>
+      <button class="fchip" data-f="status" data-v="pending">⏳ รอเทส</button>
+      <button class="clearbtn" data-clear="status">✕</button>
+    </div>
+  </div>
+
+  <div class="tablewrap">
+  <table class="tc" id="main-table">
+    <thead><tr><th style="width:22px"></th><th style="width:130px">TC ID</th><th>Test Case</th><th style="width:74px">Level</th><th style="width:55px">Pri</th><th style="width:80px">Status</th><th style="width:120px">Jira</th></tr></thead>
+    <tbody>
+
+<!-- srs-beam -->
+<tr class="epicrow" data-epic="srs-beam"><td colspan="7">💳 Epic SRS-279 ชำระเงินออนไลน์ (Beam) — ครบลูปผู้ซื้อ · หลังบ้าน · บัตรของฉัน <span class="rp">(42 เคส)</span> <a class="epic-tag" href="https://kitdi.atlassian.net/browse/SRS-279" target="_blank" rel="noopener" onclick="event.stopPropagation()" title="Epic SRS-279 ใน Jira">🧩 Epic SRS-279</a></td></tr>
+<tr class="featrow" data-featkey="bp-setup"><td colspan="7">📁 A · แอดมินตั้งค่าช่องทางรับเงินของงาน (SRS-278 · SRS-285) <span class="rp"><span class="lv lvl-ui">🌐 3</span></span> <span class="epic-owner-wrap">👤 <select class="feat-owner" data-featkey="bp-setup"><option value="">— ผู้รับผิดชอบ —</option><option>Wanlee T (Ice)</option><option>Kachain B (Moss)</option></select></span></td></tr>
+<tr class="trow" data-feat="srs-beam" data-level="ui" data-prio="P0" data-kind="happy" data-ui="yes" onclick="tg(this)">
+  <td><span class="tog">▸</span></td><td class="cid">TC-SRS-BP-A.1</td>
+  <td class="ctitle">หน้าตั้งค่างานที่มีค่าบัตร → มีให้เลือก QR PromptPay ส่วนวิธีอื่นเทาและไม่มีผ่อน <span class="kd kd-happy">Happy Path</span></td>
+  <td class="lvl"><span class="lv lvl-ui">UI</span></td>
+  <td><span class="prio p0">P0</span></td>
+  <td class="status" data-uid="tc-25301"><span class="stb pending">รอเทส</span></td>
+  <td class="jira-cell" data-uid="tc-25301"></td>
+</tr>
+<tr class="detail"><td colspan="7"><div class="card">
+  <div class="h-title">หน้าตั้งค่างานที่มีค่าบัตร → มีให้เลือก QR PromptPay ส่วนวิธีอื่นเทาและไม่มีผ่อน</div>
+  <div class="h-prio"><a class="epic-tag" href="https://kitdi.atlassian.net/browse/SRS-279" target="_blank" rel="noopener" onclick="event.stopPropagation()" title="Epic SRS-279 ใน Jira">🧩 Epic SRS-279</a> · Priority: <b>P0</b> · UI · ประเภท: <b>Happy Path</b> <span class="hint">(flow ปกติ)</span> · Epic SRS-279 ชำระเงินออนไลน์ (Beam) — ครบลูปผู้ซื้อ · หลังบ้าน</div>
+  <div class="sec"><div class="hint" style="padding:6px 8px;border-left:3px solid #d97706;background:rgba(217,119,6,.07)">📌 <b>หมายเหตุ:</b> ถ้าบัตร/e-Wallet/Mobile Banking ติ๊กได้บน UAT = ค่าตั้งของ UAT ผิดจากมติเฟสแรก ให้ FAIL แล้วจดว่าเปิดวิธีไหน · งานนี้คืองาน PAY ใช้ต่อทั้งชีต · บันทึกแบบติ๊ก "QR PromptPay" และ "โอนเงิน + แนบสลิป" ทั้งคู่ แล้วเปิดรับสมัคร</div></div>
+  <div class="sec"><h4>Test Steps</h4><ol><li>เปิดหลังบ้าน AffTech (UAT) แล้วเข้าสู่ระบบด้วยบัญชีแอดมิน กดเมนู "รายการอีเวนต์" สร้างงานใหม่ชื่อ [QA-BEAM] รูปแบบออนไลน์ ใส่บัตร 1 แบบราคา 10 บาท และเพิ่ม add-on 1 ชิ้นราคา 5 บาท</li><li>เลื่อนไปที่ส่วน "ช่องทางรับชำระเงิน" ดูหัวข้อ "ชำระออนไลน์ — ยืนยันอัตโนมัติ" ทีละแถว</li><li>ดูหัวข้อ "ช่องทางสำรอง — แอดมินตรวจเอง" ด้านล่าง</li></ol></div>
+  <div class="grid">
+    <div class="sec"><h4>Expected Result</h4><ul><li>ใต้ "ชำระออนไลน์ — ยืนยันอัตโนมัติ" มี 4 แถว: "QR PromptPay" · "บัตรเครดิต/เดบิต" · "e-Wallet" · "Mobile Banking"</li><li>แถว "QR PromptPay" ติ๊กได้ ข้อความใต้แถวบอกว่า "ค่าธรรมเนียมต่ำสุด · คืนเงินผ่านระบบได้ (เต็มจำนวน)"</li><li>แถว "บัตรเครดิต/เดบิต" · "e-Wallet" · "Mobile Banking" เป็นสีเทา ติ๊กไม่ได้ ข้อความใต้แถวเขียนว่า "ยังไม่เปิดในบัญชี Beam — ติดต่อทีมเพื่อเปิดใช้"</li><li>ไม่มีตัวเลือกผ่อนชำระหรือจ่ายทีหลังเลยในรายการ</li><li>ใต้ "ช่องทางสำรอง — แอดมินตรวจเอง" มีแถว "โอนเงิน + แนบสลิป" พร้อมข้อความ "ไม่มีค่าธรรมเนียม · แอดมินตรวจสลิปก่อนยืนยันบัตร"</li></ul><div class="hint" style="margin-top:6px">ที่มา: SRS-278 ตารางวิธีจ่าย (เฟสแรกเปิดแค่ QR · ไม่ทำผ่อน) · SRS-279 มติ "เปิด/ปิดได้ต่องาน" · SRS-285</div></div>
+    <div class="sec"><h4>Actual Result</h4><textarea class="actualbox" rows="4" placeholder="— บันทึกผลตอนทดสอบ —"></textarea></div>
+  </div>
+  <div class="sec"><h4>Status</h4><div class="statusrow">
+    <span class="opt pass" data-uid="tc-25301" data-st="pass">PASS</span>
+    <span class="opt fail" data-uid="tc-25301" data-st="fail">FAIL</span>
+    <span class="opt hold" data-uid="tc-25301" data-st="hold">HOLD</span>
+    <span class="opt block" data-uid="tc-25301" data-st="block">BLOCKED</span>
+    <span class="opt skip" data-uid="tc-25301" data-st="skip">SKIP</span>
+  </div></div>
+  <div class="sec jira-sec"><h4>🐞 Jira / Bug (ใส่ได้หลายลิงก์)</h4>
+    <div class="jira-list" data-uid="tc-25301"></div>
+    <div class="jira-add"><input type="text" class="jira-input" data-uid="tc-25301" placeholder="วางลิงก์ Jira หรือพิมพ์ TKH-123 แล้ว Enter"><button class="btn jira-btn" data-uid="tc-25301">+ เพิ่มลิงก์</button></div>
+  </div>
+
+</div></td></tr>
+
+<tr class="trow" data-feat="srs-beam" data-level="ui" data-prio="P1" data-kind="negative" data-ui="yes" onclick="tg(this)">
+  <td><span class="tog">▸</span></td><td class="cid">TC-SRS-BP-A.2</td>
+  <td class="ctitle">งานฟรี (ไม่มีค่าบัตรและไม่มี add-on) → หน้าตั้งค่าไม่มีส่วนเลือกช่องทางรับเงิน <span class="kd kd-neg">Negative</span></td>
+  <td class="lvl"><span class="lv lvl-ui">UI</span></td>
+  <td><span class="prio p1">P1</span></td>
+  <td class="status" data-uid="tc-25302"><span class="stb pending">รอเทส</span></td>
+  <td class="jira-cell" data-uid="tc-25302"></td>
+</tr>
+<tr class="detail"><td colspan="7"><div class="card">
+  <div class="h-title">งานฟรี (ไม่มีค่าบัตรและไม่มี add-on) → หน้าตั้งค่าไม่มีส่วนเลือกช่องทางรับเงิน</div>
+  <div class="h-prio"><a class="epic-tag" href="https://kitdi.atlassian.net/browse/SRS-279" target="_blank" rel="noopener" onclick="event.stopPropagation()" title="Epic SRS-279 ใน Jira">🧩 Epic SRS-279</a> · Priority: <b>P1</b> · UI · ประเภท: <b>Negative</b> <span class="hint">(จ่ายไม่สำเร็จ / ทำผิดขั้น)</span> · Epic SRS-279 ชำระเงินออนไลน์ (Beam) — ครบลูปผู้ซื้อ · หลังบ้าน</div>
+  <div class="sec"><div class="hint" style="padding:6px 8px;border-left:3px solid #d97706;background:rgba(217,119,6,.07)">📌 <b>หมายเหตุ:</b> เปิดอีเมลของผู้ซื้อ A ที่งานนี้ ตรวจว่าได้อีเมลบัตรตามปกติ</div></div>
+  <div class="sec"><h4>Test Steps</h4><ol><li>เปิดหลังบ้าน AffTech (UAT) แล้วเข้าสู่ระบบด้วยบัญชีแอดมิน กดเมนู "รายการอีเวนต์" สร้างงานใหม่ชื่อ [QA-BEAM-FREE] รูปแบบออนไลน์ บัตร 1 แบบราคา 0 บาท ไม่มี add-on</li><li>เลื่อนดูทุกส่วนของหน้าตั้งค่า มองหาหัวข้อ "ช่องทางรับชำระเงิน" แล้วกดบันทึกเปิดรับสมัคร</li><li>เปิดหน้างาน FREE ลงทะเบียนด้วยผู้ซื้อ A แล้วดูปุ่มสุดท้ายของฟอร์ม</li></ol></div>
+  <div class="grid">
+    <div class="sec"><h4>Expected Result</h4><ul><li>ไม่มีหัวข้อ "ช่องทางรับชำระเงิน" ในหน้าตั้งค่า</li><li>ฟอร์มสมัครไม่มีตัวเลือกช่องทางจ่าย ไม่มีขั้นชำระเงิน ปุ่มสุดท้ายเป็น "ยืนยันการสมัคร" (ไม่ใช่ "ไปหน้าชำระเงิน")</li><li>สมัครแล้วได้บัตรทันทีโดยไม่ผ่านหน้า Beam</li></ul><div class="hint" style="margin-top:6px">ที่มา: SRS-278 "งานฟรี → ไม่ผ่าน Beam"</div></div>
+    <div class="sec"><h4>Actual Result</h4><textarea class="actualbox" rows="4" placeholder="— บันทึกผลตอนทดสอบ —"></textarea></div>
+  </div>
+  <div class="sec"><h4>Status</h4><div class="statusrow">
+    <span class="opt pass" data-uid="tc-25302" data-st="pass">PASS</span>
+    <span class="opt fail" data-uid="tc-25302" data-st="fail">FAIL</span>
+    <span class="opt hold" data-uid="tc-25302" data-st="hold">HOLD</span>
+    <span class="opt block" data-uid="tc-25302" data-st="block">BLOCKED</span>
+    <span class="opt skip" data-uid="tc-25302" data-st="skip">SKIP</span>
+  </div></div>
+  <div class="sec jira-sec"><h4>🐞 Jira / Bug (ใส่ได้หลายลิงก์)</h4>
+    <div class="jira-list" data-uid="tc-25302"></div>
+    <div class="jira-add"><input type="text" class="jira-input" data-uid="tc-25302" placeholder="วางลิงก์ Jira หรือพิมพ์ TKH-123 แล้ว Enter"><button class="btn jira-btn" data-uid="tc-25302">+ เพิ่มลิงก์</button></div>
+  </div>
+
+</div></td></tr>
+
+<tr class="trow" data-feat="srs-beam" data-level="ui" data-prio="P1" data-kind="negative" data-ui="yes" onclick="tg(this)">
+  <td><span class="tog">▸</span></td><td class="cid">TC-SRS-BP-A.3</td>
+  <td class="ctitle">ติ๊กเฉพาะ "โอนเงิน + แนบสลิป" → ผู้ซื้อสมัครแบบเดิมได้ ไม่เห็นตัวเลือก Beam <span class="kd kd-neg">Negative</span></td>
+  <td class="lvl"><span class="lv lvl-ui">UI</span></td>
+  <td><span class="prio p1">P1</span></td>
+  <td class="status" data-uid="tc-25303"><span class="stb pending">รอเทส</span></td>
+  <td class="jira-cell" data-uid="tc-25303"></td>
+</tr>
+<tr class="detail"><td colspan="7"><div class="card">
+  <div class="h-title">ติ๊กเฉพาะ "โอนเงิน + แนบสลิป" → ผู้ซื้อสมัครแบบเดิมได้ ไม่เห็นตัวเลือก Beam</div>
+  <div class="h-prio"><a class="epic-tag" href="https://kitdi.atlassian.net/browse/SRS-279" target="_blank" rel="noopener" onclick="event.stopPropagation()" title="Epic SRS-279 ใน Jira">🧩 Epic SRS-279</a> · Priority: <b>P1</b> · UI · ประเภท: <b>Negative</b> <span class="hint">(จ่ายไม่สำเร็จ / ทำผิดขั้น)</span> · Epic SRS-279 ชำระเงินออนไลน์ (Beam) — ครบลูปผู้ซื้อ · หลังบ้าน</div>
+  <div class="sec"><div class="hint" style="padding:6px 8px;border-left:3px solid #d97706;background:rgba(217,119,6,.07)">📌 <b>หมายเหตุ:</b> ถ้าติ๊กแค่ "โอนเงิน + แนบสลิป" แล้วระบบยังพาไป Beam = FAIL (ได้ตั๋วฟรีจากช่องโหว่ที่ SRS-278 เตือนไว้) · ผู้ซื้อที่ส่งสลิปในข้อนี้เป็นของ A ใช้ลบทิ้งหลังจบ</div></div>
+  <div class="sec"><h4>Test Steps</h4><ol><li>เปิดหลังบ้าน AffTech (UAT) แล้วเข้าสู่ระบบด้วยบัญชีแอดมิน กดเมนู "รายการอีเวนต์" เปิดงาน PAY ที่ส่วน "ช่องทางรับชำระเงิน" เอาติ๊ก "QR PromptPay" ออก เหลือเฉพาะ "โอนเงิน + แนบสลิป" แล้วกดบันทึกการแก้ไข</li><li>เปิดหน้างาน PAY บนเว็บ กดลงทะเบียน ดูหัวข้อเลือกช่องทางจ่าย แล้วเลือก "โอนเงิน + แนบสลิป" แนบสลิปทดสอบ กดปุ่มสุดท้ายของฟอร์ม</li><li>ทำเสร็จแล้วกลับไปติ๊ก "QR PromptPay" คืนให้ครบทั้งสองช่องทาง กดบันทึกการแก้ไข</li></ol></div>
+  <div class="grid">
+    <div class="sec"><h4>Expected Result</h4><ul><li>หน้าสมัครไม่มีแถว "QR PromptPay" มีเฉพาะ "โอนเงิน + แนบสลิป" ที่มีข้อความ "ช่องทางสำรอง — แอดมินตรวจสลิปก่อนยืนยัน"</li><li>ปุ่มสุดท้ายเป็น "ยืนยันการสมัคร" (ไม่ใช่ "ไปหน้าชำระเงิน") สมัครสำเร็จขึ้น "รอตรวจสอบ" ตามเดิม ไม่ถูกพาไปหน้า Beam</li><li>ขั้นที่ 3 บันทึกได้และฟอร์มสมัครกลับมามีทั้ง 2 ช่องทาง</li></ul><div class="hint" style="margin-top:6px">ที่มา: SRS-278 AC "แนบสลิปยังใช้ได้ถ้างานเปิดไว้" · SRS-279 "เปิด/ปิดต่องาน"</div></div>
+    <div class="sec"><h4>Actual Result</h4><textarea class="actualbox" rows="4" placeholder="— บันทึกผลตอนทดสอบ —"></textarea></div>
+  </div>
+  <div class="sec"><h4>Status</h4><div class="statusrow">
+    <span class="opt pass" data-uid="tc-25303" data-st="pass">PASS</span>
+    <span class="opt fail" data-uid="tc-25303" data-st="fail">FAIL</span>
+    <span class="opt hold" data-uid="tc-25303" data-st="hold">HOLD</span>
+    <span class="opt block" data-uid="tc-25303" data-st="block">BLOCKED</span>
+    <span class="opt skip" data-uid="tc-25303" data-st="skip">SKIP</span>
+  </div></div>
+  <div class="sec jira-sec"><h4>🐞 Jira / Bug (ใส่ได้หลายลิงก์)</h4>
+    <div class="jira-list" data-uid="tc-25303"></div>
+    <div class="jira-add"><input type="text" class="jira-input" data-uid="tc-25303" placeholder="วางลิงก์ Jira หรือพิมพ์ TKH-123 แล้ว Enter"><button class="btn jira-btn" data-uid="tc-25303">+ เพิ่มลิงก์</button></div>
+  </div>
+
+</div></td></tr>
+
+<tr class="featrow" data-featkey="bp-register"><td colspan="7">📁 B · ผู้ซื้อสมัครและเลือกจ่ายออนไลน์ (SRS-278) <span class="rp"><span class="lv lvl-ui">🌐 3</span></span> <span class="epic-owner-wrap">👤 <select class="feat-owner" data-featkey="bp-register"><option value="">— ผู้รับผิดชอบ —</option><option>Wanlee T (Ice)</option><option>Kachain B (Moss)</option></select></span></td></tr>
+<tr class="trow" data-feat="srs-beam" data-level="ui" data-prio="P0" data-kind="happy" data-ui="yes" onclick="tg(this)">
+  <td><span class="tog">▸</span></td><td class="cid">TC-SRS-BP-B.1</td>
+  <td class="ctitle">เลือก QR PromptPay → ฟอร์มบอกว่าจะพาไปหน้าชำระเงินของ Beam และต้องจ่ายภายใน 30 นาที <span class="kd kd-happy">Happy Path</span></td>
+  <td class="lvl"><span class="lv lvl-ui">UI</span></td>
+  <td><span class="prio p0">P0</span></td>
+  <td class="status" data-uid="tc-25304"><span class="stb pending">รอเทส</span></td>
+  <td class="jira-cell" data-uid="tc-25304"></td>
+</tr>
+<tr class="detail"><td colspan="7"><div class="card">
+  <div class="h-title">เลือก QR PromptPay → ฟอร์มบอกว่าจะพาไปหน้าชำระเงินของ Beam และต้องจ่ายภายใน 30 นาที</div>
+  <div class="h-prio"><a class="epic-tag" href="https://kitdi.atlassian.net/browse/SRS-279" target="_blank" rel="noopener" onclick="event.stopPropagation()" title="Epic SRS-279 ใน Jira">🧩 Epic SRS-279</a> · Priority: <b>P0</b> · UI · ประเภท: <b>Happy Path</b> <span class="hint">(flow ปกติ)</span> · Epic SRS-279 ชำระเงินออนไลน์ (Beam) — ครบลูปผู้ซื้อ · หลังบ้าน</div>
+  <div class="sec"><div class="hint" style="padding:6px 8px;border-left:3px solid #d97706;background:rgba(217,119,6,.07)">📌 <b>หมายเหตุ:</b> ถ้าเลือก QR แล้วปุ่มยังเป็น "ยืนยันการสมัคร" = FAIL</div></div>
+  <div class="sec"><h4>Test Steps</h4><ol><li>เปิดหน้างาน PAY บนเว็บ AffTech (UAT) กดลงทะเบียน กรอกข้อมูลด้วยอีเมลของผู้ซื้อ A เลือกช่องทาง "QR PromptPay" แล้วดูใต้ตัวเลือกช่องทาง ดูส่วนยอดรวม และดูปุ่มสุดท้ายของฟอร์ม (ยังไม่ต้องกด)</li></ol></div>
+  <div class="grid">
+    <div class="sec"><h4>Expected Result</h4><ul><li>แถว "QR PromptPay" เขียนว่า "สแกนด้วยแอปธนาคาร ยืนยันอัตโนมัติ" และมีคำว่า "ไม่มีค่าธรรมเนียม"</li><li>มีกล่องข้อความ "กด “ไปหน้าชำระเงิน” แล้วจะพาไปหน้าชำระเงินของ Beam Checkout" และบรรทัดต่อมา "ชำระภายใน 30 นาที ไม่เช่นนั้นที่นั่งจะถูกปล่อยให้คนอื่น · ชำระเสร็จระบบพากลับมาที่บัตรของคุณเอง"</li><li>ยอดรวมท้ายฟอร์มเท่ากับราคาบัตร 10 บาท (ไม่มีค่าธรรมเนียมบวกเพิ่ม)</li><li>ปุ่มสุดท้ายเขียนว่า "ไปหน้าชำระเงิน" ไม่ใช่ "ยืนยันการสมัคร"</li></ul><div class="hint" style="margin-top:6px">ที่มา: SRS-278 Journey ผู้ซื้อ + SRS-284 (บอกก่อนพาออกนอกเว็บ) · ข้อกำหนด "ค่าธรรมเนียมเรารับเอง" ของ QR</div></div>
+    <div class="sec"><h4>Actual Result</h4><textarea class="actualbox" rows="4" placeholder="— บันทึกผลตอนทดสอบ —"></textarea></div>
+  </div>
+  <div class="sec"><h4>Status</h4><div class="statusrow">
+    <span class="opt pass" data-uid="tc-25304" data-st="pass">PASS</span>
+    <span class="opt fail" data-uid="tc-25304" data-st="fail">FAIL</span>
+    <span class="opt hold" data-uid="tc-25304" data-st="hold">HOLD</span>
+    <span class="opt block" data-uid="tc-25304" data-st="block">BLOCKED</span>
+    <span class="opt skip" data-uid="tc-25304" data-st="skip">SKIP</span>
+  </div></div>
+  <div class="sec jira-sec"><h4>🐞 Jira / Bug (ใส่ได้หลายลิงก์)</h4>
+    <div class="jira-list" data-uid="tc-25304"></div>
+    <div class="jira-add"><input type="text" class="jira-input" data-uid="tc-25304" placeholder="วางลิงก์ Jira หรือพิมพ์ TKH-123 แล้ว Enter"><button class="btn jira-btn" data-uid="tc-25304">+ เพิ่มลิงก์</button></div>
+  </div>
+
+</div></td></tr>
+
+<tr class="trow" data-feat="srs-beam" data-level="ui" data-prio="P0" data-kind="happy" data-ui="yes" onclick="tg(this)">
+  <td><span class="tog">▸</span></td><td class="cid">TC-SRS-BP-B.2</td>
+  <td class="ctitle">สมัคร 2 ที่นั่งพร้อม add-on → ยอดบนหน้า Beam เท่ากับยอดรวมในฟอร์ม <span class="kd kd-happy">Happy Path</span></td>
+  <td class="lvl"><span class="lv lvl-ui">UI</span></td>
+  <td><span class="prio p0">P0</span></td>
+  <td class="status" data-uid="tc-25305"><span class="stb pending">รอเทส</span></td>
+  <td class="jira-cell" data-uid="tc-25305"></td>
+</tr>
+<tr class="detail"><td colspan="7"><div class="card">
+  <div class="h-title">สมัคร 2 ที่นั่งพร้อม add-on → ยอดบนหน้า Beam เท่ากับยอดรวมในฟอร์ม</div>
+  <div class="h-prio"><a class="epic-tag" href="https://kitdi.atlassian.net/browse/SRS-279" target="_blank" rel="noopener" onclick="event.stopPropagation()" title="Epic SRS-279 ใน Jira">🧩 Epic SRS-279</a> · Priority: <b>P0</b> · UI · ประเภท: <b>Happy Path</b> <span class="hint">(flow ปกติ)</span> · Epic SRS-279 ชำระเงินออนไลน์ (Beam) — ครบลูปผู้ซื้อ · หลังบ้าน</div>
+  <div class="sec"><div class="hint" style="padding:6px 8px;border-left:3px solid #d97706;background:rgba(217,119,6,.07)">📌 <b>หมายเหตุ:</b> ค้างหน้า Beam ไว้ไม่จ่าย — ใช้ต่อใน C.7 (ที่จ่ายออเดอร์เดียวกัน) · ถ้ายอดต่างจากฟอร์ม = FAIL จดทั้งสองค่า</div></div>
+  <div class="sec"><h4>Test Steps</h4><ol><li>เปิดหน้างาน PAY บนเว็บ AffTech (UAT) กดลงทะเบียน กรอกข้อมูลด้วยอีเมลของผู้ซื้อ B เลือก 2 ที่นั่ง และติ๊ก add-on 1 ชิ้น เลือกช่องทาง "QR PromptPay" จดยอดรวมท้ายฟอร์ม (ที่นั่งที่ 2 ใช้อีเมลเพื่อน +beamb2)</li><li>กด "ไปหน้าชำระเงิน" แล้วรอจนเว็บพาไปหน้า Beam แล้วดูยอดเงินบนหน้า Beam (อย่าเพิ่งจ่าย)</li></ol></div>
+  <div class="grid">
+    <div class="sec"><h4>Expected Result</h4><ul><li>ยอดรวมท้ายฟอร์ม = (ราคาบัตร 10 บาท × 2) + add-on 5 บาท = 25 บาท</li><li>หน้า Beam แสดงยอดเท่ากับยอดรวมในฟอร์มทุกบาท และมีเวลาที่เหลือเป็นนับถอยหลัง</li><li>ขั้นที่ 2 ระบบสร้างรายการเดียวทั้งออเดอร์ (ไม่ได้ให้จ่ายแยกทีละที่นั่ง)</li></ul><div class="hint" style="margin-top:6px">ที่มา: SRS-278 AC "ยอดใน Beam ตรงกับ net รวมของออเดอร์ (รวม add-on)" · เคสทดสอบ "ออเดอร์หลายที่นั่ง + add-on"</div></div>
+    <div class="sec"><h4>Actual Result</h4><textarea class="actualbox" rows="4" placeholder="— บันทึกผลตอนทดสอบ —"></textarea></div>
+  </div>
+  <div class="sec"><h4>Status</h4><div class="statusrow">
+    <span class="opt pass" data-uid="tc-25305" data-st="pass">PASS</span>
+    <span class="opt fail" data-uid="tc-25305" data-st="fail">FAIL</span>
+    <span class="opt hold" data-uid="tc-25305" data-st="hold">HOLD</span>
+    <span class="opt block" data-uid="tc-25305" data-st="block">BLOCKED</span>
+    <span class="opt skip" data-uid="tc-25305" data-st="skip">SKIP</span>
+  </div></div>
+  <div class="sec jira-sec"><h4>🐞 Jira / Bug (ใส่ได้หลายลิงก์)</h4>
+    <div class="jira-list" data-uid="tc-25305"></div>
+    <div class="jira-add"><input type="text" class="jira-input" data-uid="tc-25305" placeholder="วางลิงก์ Jira หรือพิมพ์ TKH-123 แล้ว Enter"><button class="btn jira-btn" data-uid="tc-25305">+ เพิ่มลิงก์</button></div>
+  </div>
+
+</div></td></tr>
+
+<tr class="trow" data-feat="srs-beam" data-level="ui" data-prio="P1" data-kind="boundary" data-ui="yes" onclick="tg(this)">
+  <td><span class="tog">▸</span></td><td class="cid">TC-SRS-BP-B.3</td>
+  <td class="ctitle">บัตรราคา 0 บาท → ไม่มีขั้นชำระเงิน ได้บัตรทันที ไม่ผ่าน Beam <span class="kd kd-bnd">Boundary</span></td>
+  <td class="lvl"><span class="lv lvl-ui">UI</span></td>
+  <td><span class="prio p1">P1</span></td>
+  <td class="status" data-uid="tc-25306"><span class="stb pending">รอเทส</span></td>
+  <td class="jira-cell" data-uid="tc-25306"></td>
+</tr>
+<tr class="detail"><td colspan="7"><div class="card">
+  <div class="h-title">บัตรราคา 0 บาท → ไม่มีขั้นชำระเงิน ได้บัตรทันที ไม่ผ่าน Beam</div>
+  <div class="h-prio"><a class="epic-tag" href="https://kitdi.atlassian.net/browse/SRS-279" target="_blank" rel="noopener" onclick="event.stopPropagation()" title="Epic SRS-279 ใน Jira">🧩 Epic SRS-279</a> · Priority: <b>P1</b> · UI · ประเภท: <b>Boundary</b> <span class="hint">(ขอบเวลา · ยอด 0)</span> · Epic SRS-279 ชำระเงินออนไลน์ (Beam) — ครบลูปผู้ซื้อ · หลังบ้าน</div>
+  <div class="sec"><div class="hint" style="padding:6px 8px;border-left:3px solid #d97706;background:rgba(217,119,6,.07)">📌 <b>หมายเหตุ:</b> ถ้าถูกพาไปหน้า Beam แล้วขึ้น error = FAIL</div></div>
+  <div class="sec"><h4>Test Steps</h4><ol><li>เปิดหลังบ้าน AffTech (UAT) แล้วเข้าสู่ระบบด้วยบัญชีแอดมิน กดเมนู "รายการอีเวนต์" สร้างงาน [QA-BEAM-ZERO] ออนไลน์ บัตรราคา 0 บาท add-on 0 บาท ติ๊กช่องทาง "QR PromptPay" กดบันทึกเปิดรับสมัคร</li><li>เปิดหน้างาน ZERO ลงทะเบียนด้วยผู้ซื้อ A เลือกบัตร 1 ใบและติ๊ก add-on แล้วดูยอดรวมกับปุ่มสุดท้าย</li><li>กดปุ่มสุดท้าย แล้วดูหน้าที่ขึ้นมา</li></ol></div>
+  <div class="grid">
+    <div class="sec"><h4>Expected Result</h4><ul><li>ยอดรวมท้ายฟอร์มเป็น 0 บาท และไม่มีขั้นเลือกช่องทางจ่าย</li><li>ปุ่มสุดท้ายเป็น "ยืนยันการสมัคร" (ไม่ใช่ "ไปหน้าชำระเงิน")</li><li>สมัครแล้วได้หน้าบัตรสถานะพร้อมเข้าร่วมทันที ไม่ถูกพาไปหน้า Beam และอีเมลบัตรมาถึงตามปกติ</li></ul><div class="hint" style="margin-top:6px">ที่มา: SRS-279 มติ "ยอด 0 บาท ข้าม Beam ยืนยันในระบบเราทันที (Beam ไม่รับยอด 0)"</div></div>
+    <div class="sec"><h4>Actual Result</h4><textarea class="actualbox" rows="4" placeholder="— บันทึกผลตอนทดสอบ —"></textarea></div>
+  </div>
+  <div class="sec"><h4>Status</h4><div class="statusrow">
+    <span class="opt pass" data-uid="tc-25306" data-st="pass">PASS</span>
+    <span class="opt fail" data-uid="tc-25306" data-st="fail">FAIL</span>
+    <span class="opt hold" data-uid="tc-25306" data-st="hold">HOLD</span>
+    <span class="opt block" data-uid="tc-25306" data-st="block">BLOCKED</span>
+    <span class="opt skip" data-uid="tc-25306" data-st="skip">SKIP</span>
+  </div></div>
+  <div class="sec jira-sec"><h4>🐞 Jira / Bug (ใส่ได้หลายลิงก์)</h4>
+    <div class="jira-list" data-uid="tc-25306"></div>
+    <div class="jira-add"><input type="text" class="jira-input" data-uid="tc-25306" placeholder="วางลิงก์ Jira หรือพิมพ์ TKH-123 แล้ว Enter"><button class="btn jira-btn" data-uid="tc-25306">+ เพิ่มลิงก์</button></div>
+  </div>
+
+</div></td></tr>
+
+<tr class="featrow" data-featkey="bp-pay"><td colspan="7">📁 C · จ่ายบนหน้า Beam แล้วกลับมาได้บัตร (SRS-278) <span class="rp"><span class="lv lvl-ui">🌐 8</span></span> <span class="epic-owner-wrap">👤 <select class="feat-owner" data-featkey="bp-pay"><option value="">— ผู้รับผิดชอบ —</option><option>Wanlee T (Ice)</option><option>Kachain B (Moss)</option></select></span></td></tr>
+<tr class="trow" data-feat="srs-beam" data-level="ui" data-prio="P0" data-kind="happy" data-ui="yes" onclick="tg(this)">
+  <td><span class="tog">▸</span></td><td class="cid">TC-SRS-BP-C.1</td>
+  <td class="ctitle">จ่าย QR สำเร็จ → กลับมาหน้าบัตรขึ้น "กำลังยืนยัน" แล้วเปลี่ยนเป็นชำระแล้วเอง ได้อีเมลบัตรและใบเสร็จ <span class="kd kd-happy">Happy Path</span></td>
+  <td class="lvl"><span class="lv lvl-ui">UI</span></td>
+  <td><span class="prio p0">P0</span></td>
+  <td class="status" data-uid="tc-25307"><span class="stb pending">รอเทส</span></td>
+  <td class="jira-cell" data-uid="tc-25307"></td>
+</tr>
+<tr class="detail"><td colspan="7"><div class="card">
+  <div class="h-title">จ่าย QR สำเร็จ → กลับมาหน้าบัตรขึ้น "กำลังยืนยัน" แล้วเปลี่ยนเป็นชำระแล้วเอง ได้อีเมลบัตรและใบเสร็จ</div>
+  <div class="h-prio"><a class="epic-tag" href="https://kitdi.atlassian.net/browse/SRS-279" target="_blank" rel="noopener" onclick="event.stopPropagation()" title="Epic SRS-279 ใน Jira">🧩 Epic SRS-279</a> · Priority: <b>P0</b> · UI · ประเภท: <b>Happy Path</b> <span class="hint">(flow ปกติ)</span> · Epic SRS-279 ชำระเงินออนไลน์ (Beam) — ครบลูปผู้ซื้อ · หลังบ้าน</div>
+  <div class="sec"><div class="hint" style="padding:6px 8px;border-left:3px solid #d97706;background:rgba(217,119,6,.07)">📌 <b>หมายเหตุ:</b> ถ้าหน้าค้างที่ "กำลังยืนยัน…" เกิน 2 นาทีทั้งที่จ่ายแล้ว ให้รีโหลด 1 ครั้งแล้วจดผล (หน้าตรวจทุก 3 วินาทีนาน 2 นาทีแล้วหยุด) · ถ้ายังไม่เป็นชำระแล้ว = FAIL</div></div>
+  <div class="sec"><h4>Test Steps</h4><ol><li>เปิดหน้างาน PAY บนเว็บ AffTech (UAT) กดลงทะเบียน กรอกข้อมูลด้วยอีเมลของผู้ซื้อ A เลือกช่องทาง "QR PromptPay" กด "ไปหน้าชำระเงิน" แล้วรอจนเว็บพาไปหน้า Beam</li><li>ที่หน้า Beam สแกน QR ด้วยกล้องมือถือ แล้วกด "Mark as Succeeded" แล้วรอให้เว็บพากลับมาหน้าบัตร ดูข้อความที่ขึ้นและรอโดยไม่รีโหลด</li><li>เปิดอีเมลของผู้ซื้อ A ดูฉบับล่าสุดทั้งหมดที่เข้ามา</li></ol></div>
+  <div class="grid">
+    <div class="sec"><h4>Expected Result</h4><ul><li>หน้า Beam มี QR ยอด 10 บาท และเวลาที่เหลือ</li><li>กลับมาหน้าบัตรครั้งแรกอาจขึ้น "กำลังยืนยันการชำระเงิน… หน้านี้จะอัปเดตเองเมื่อได้รับยืนยัน" แล้วหน้าเปลี่ยนเองโดยไม่ต้องกดรีโหลด</li><li>หัวหน้าบัตรเปลี่ยนเป็น "ชำระเงินเรียบร้อยแล้ว" ป้ายสถานะเป็น "ชำระแล้ว" และมีสิทธิ์เข้าห้องออนไลน์ (ปุ่มเข้าห้อง)</li><li>ได้อีเมลบัตร (e-ticket) และอีเมลใบเสร็จ อย่างละ 1 ฉบับ ไม่ซ้ำ</li></ul><div class="hint" style="margin-top:6px">ที่มา: SRS-278 AC ข้อ 1 · ข้อ 4 "จ่ายสำเร็จ → e-ticket + ใบเสร็จ + เข้าห้องได้"</div></div>
+    <div class="sec"><h4>Actual Result</h4><textarea class="actualbox" rows="4" placeholder="— บันทึกผลตอนทดสอบ —"></textarea></div>
+  </div>
+  <div class="sec"><h4>Status</h4><div class="statusrow">
+    <span class="opt pass" data-uid="tc-25307" data-st="pass">PASS</span>
+    <span class="opt fail" data-uid="tc-25307" data-st="fail">FAIL</span>
+    <span class="opt hold" data-uid="tc-25307" data-st="hold">HOLD</span>
+    <span class="opt block" data-uid="tc-25307" data-st="block">BLOCKED</span>
+    <span class="opt skip" data-uid="tc-25307" data-st="skip">SKIP</span>
+  </div></div>
+  <div class="sec jira-sec"><h4>🐞 Jira / Bug (ใส่ได้หลายลิงก์)</h4>
+    <div class="jira-list" data-uid="tc-25307"></div>
+    <div class="jira-add"><input type="text" class="jira-input" data-uid="tc-25307" placeholder="วางลิงก์ Jira หรือพิมพ์ TKH-123 แล้ว Enter"><button class="btn jira-btn" data-uid="tc-25307">+ เพิ่มลิงก์</button></div>
+  </div>
+
+</div></td></tr>
+
+<tr class="trow" data-feat="srs-beam" data-level="ui" data-prio="P0" data-kind="happy" data-ui="yes" onclick="tg(this)">
+  <td><span class="tog">▸</span></td><td class="cid">TC-SRS-BP-C.2</td>
+  <td class="ctitle">หน้า Beam มีเฉพาะ QR PromptPay ไม่มีบัตร e-Wallet หรือผ่อน <span class="kd kd-happy">Happy Path</span></td>
+  <td class="lvl"><span class="lv lvl-ui">UI</span></td>
+  <td><span class="prio p0">P0</span></td>
+  <td class="status" data-uid="tc-25308"><span class="stb pending">รอเทส</span></td>
+  <td class="jira-cell" data-uid="tc-25308"></td>
+</tr>
+<tr class="detail"><td colspan="7"><div class="card">
+  <div class="h-title">หน้า Beam มีเฉพาะ QR PromptPay ไม่มีบัตร e-Wallet หรือผ่อน</div>
+  <div class="h-prio"><a class="epic-tag" href="https://kitdi.atlassian.net/browse/SRS-279" target="_blank" rel="noopener" onclick="event.stopPropagation()" title="Epic SRS-279 ใน Jira">🧩 Epic SRS-279</a> · Priority: <b>P0</b> · UI · ประเภท: <b>Happy Path</b> <span class="hint">(flow ปกติ)</span> · Epic SRS-279 ชำระเงินออนไลน์ (Beam) — ครบลูปผู้ซื้อ · หลังบ้าน</div>
+  <div class="sec"><div class="hint" style="padding:6px 8px;border-left:3px solid #d97706;background:rgba(217,119,6,.07)">📌 <b>หมายเหตุ:</b> ถ้าหน้า Beam มีวิธีอื่นนอกจาก QR = FAIL (จดว่ามีวิธีไหน) · ค้างหน้านี้ไว้แล้วทำ C.4 ต่อ</div></div>
+  <div class="sec"><h4>Test Steps</h4><ol><li>เปิดหน้างาน PAY บนเว็บ AffTech (UAT) กดลงทะเบียน กรอกข้อมูลด้วยอีเมลของผู้ซื้อ C เลือกช่องทาง "QR PromptPay" กด "ไปหน้าชำระเงิน" แล้วรอจนเว็บพาไปหน้า Beam</li><li>ดูหน้า Beam ทั้งหน้า: วิธีจ่ายที่ให้เลือก ยอดเงิน และเวลาที่เหลือ (อย่าจ่าย)</li></ol></div>
+  <div class="grid">
+    <div class="sec"><h4>Expected Result</h4><ul><li>มีเฉพาะวิธีจ่ายด้วย QR PromptPay ไม่มีช่องกรอกบัตร ไม่มี e-Wallet · Mobile Banking และไม่มีผ่อนชำระ</li><li>ยอดเงินตรงกับยอดรวมในฟอร์ม และเห็นเวลาที่เหลือนับถอยหลังไม่เกิน 30 นาที</li></ul><div class="hint" style="margin-top:6px">ที่มา: SRS-278 AC ข้อ 2 "หน้า Beam แสดงเฉพาะวิธีตาม BEAM_METHODS · ไม่มีผ่อนในทุกกรณี"</div></div>
+    <div class="sec"><h4>Actual Result</h4><textarea class="actualbox" rows="4" placeholder="— บันทึกผลตอนทดสอบ —"></textarea></div>
+  </div>
+  <div class="sec"><h4>Status</h4><div class="statusrow">
+    <span class="opt pass" data-uid="tc-25308" data-st="pass">PASS</span>
+    <span class="opt fail" data-uid="tc-25308" data-st="fail">FAIL</span>
+    <span class="opt hold" data-uid="tc-25308" data-st="hold">HOLD</span>
+    <span class="opt block" data-uid="tc-25308" data-st="block">BLOCKED</span>
+    <span class="opt skip" data-uid="tc-25308" data-st="skip">SKIP</span>
+  </div></div>
+  <div class="sec jira-sec"><h4>🐞 Jira / Bug (ใส่ได้หลายลิงก์)</h4>
+    <div class="jira-list" data-uid="tc-25308"></div>
+    <div class="jira-add"><input type="text" class="jira-input" data-uid="tc-25308" placeholder="วางลิงก์ Jira หรือพิมพ์ TKH-123 แล้ว Enter"><button class="btn jira-btn" data-uid="tc-25308">+ เพิ่มลิงก์</button></div>
+  </div>
+
+</div></td></tr>
+
+<tr class="trow" data-feat="srs-beam" data-level="ui" data-prio="P1" data-kind="happy" data-ui="yes" onclick="tg(this)">
+  <td><span class="tog">▸</span></td><td class="cid">TC-SRS-BP-C.3</td>
+  <td class="ctitle">หน้า Beam ไม่ถามเบอร์โทรซ้ำจากที่กรอกตอนสมัคร <span class="kd kd-happy">Happy Path</span></td>
+  <td class="lvl"><span class="lv lvl-ui">UI</span></td>
+  <td><span class="prio p1">P1</span></td>
+  <td class="status" data-uid="tc-25309"><span class="stb pending">รอเทส</span></td>
+  <td class="jira-cell" data-uid="tc-25309"></td>
+</tr>
+<tr class="detail"><td colspan="7"><div class="card">
+  <div class="h-title">หน้า Beam ไม่ถามเบอร์โทรซ้ำจากที่กรอกตอนสมัคร</div>
+  <div class="h-prio"><a class="epic-tag" href="https://kitdi.atlassian.net/browse/SRS-279" target="_blank" rel="noopener" onclick="event.stopPropagation()" title="Epic SRS-279 ใน Jira">🧩 Epic SRS-279</a> · Priority: <b>P1</b> · UI · ประเภท: <b>Happy Path</b> <span class="hint">(flow ปกติ)</span> · Epic SRS-279 ชำระเงินออนไลน์ (Beam) — ครบลูปผู้ซื้อ · หลังบ้าน</div>
+  <div class="sec"><div class="hint" style="padding:6px 8px;border-left:3px solid #d97706;background:rgba(217,119,6,.07)">📌 <b>หมายเหตุ:</b> รอบแรกของ Tan เห็นช่องเบอร์เพราะใช้เบราว์เซอร์ที่เคยจ่ายผ่าน Beam มาก่อน จึงต้องเทสด้วยหน้าต่างไม่ระบุตัวตน · ถ้ามีช่องเบอร์ให้ FAIL แล้วจดว่ากรอกอะไรไว้ก่อนหน้า</div></div>
+  <div class="sec"><h4>Test Steps</h4><ol><li>เปิดหน้างาน PAY บนเว็บ AffTech (UAT) กดลงทะเบียน กรอกข้อมูลด้วยอีเมลของผู้ซื้อ C เลือกช่องทาง "QR PromptPay" แล้วเปิดด้วยหน้าต่าง Chrome แบบไม่ระบุตัวตน (Cmd+Shift+N) เพื่อไม่ให้ติดข้อมูลเดิม กด "ไปหน้าชำระเงิน" แล้วรอจนเว็บพาไปหน้า Beam</li><li>ดูหน้า Beam ว่ามีช่องกรอกเบอร์โทร ชื่อ หรืออีเมลอีกหรือไม่ (อย่าจ่าย)</li></ol></div>
+  <div class="grid">
+    <div class="sec"><h4>Expected Result</h4><ul><li>หน้า Beam ไม่มีช่องกรอกเบอร์โทร (ผู้ซื้อกรอกที่ฟอร์มสมัครไปแล้ว)</li><li>ไม่มีช่องอื่นที่ถามซ้ำสิ่งที่กรอกไปแล้ว</li></ul><div class="hint" style="margin-top:6px">ที่มา: SRS-284 / ผลเทสของ Tan ข้อ 3.9 (แก้แล้ว เทสซ้ำบน UAT 23 ธ.ค.)</div></div>
+    <div class="sec"><h4>Actual Result</h4><textarea class="actualbox" rows="4" placeholder="— บันทึกผลตอนทดสอบ —"></textarea></div>
+  </div>
+  <div class="sec"><h4>Status</h4><div class="statusrow">
+    <span class="opt pass" data-uid="tc-25309" data-st="pass">PASS</span>
+    <span class="opt fail" data-uid="tc-25309" data-st="fail">FAIL</span>
+    <span class="opt hold" data-uid="tc-25309" data-st="hold">HOLD</span>
+    <span class="opt block" data-uid="tc-25309" data-st="block">BLOCKED</span>
+    <span class="opt skip" data-uid="tc-25309" data-st="skip">SKIP</span>
+  </div></div>
+  <div class="sec jira-sec"><h4>🐞 Jira / Bug (ใส่ได้หลายลิงก์)</h4>
+    <div class="jira-list" data-uid="tc-25309"></div>
+    <div class="jira-add"><input type="text" class="jira-input" data-uid="tc-25309" placeholder="วางลิงก์ Jira หรือพิมพ์ TKH-123 แล้ว Enter"><button class="btn jira-btn" data-uid="tc-25309">+ เพิ่มลิงก์</button></div>
+  </div>
+
+</div></td></tr>
+
+<tr class="trow" data-feat="srs-beam" data-level="ui" data-prio="P0" data-kind="exception" data-ui="yes" onclick="tg(this)">
+  <td><span class="tog">▸</span></td><td class="cid">TC-SRS-BP-C.4</td>
+  <td class="ctitle">ปิดหน้า Beam ไม่จ่าย → หน้าบัตรรอชำระ มีปุ่ม "ชำระเงิน" ต่อได้ และอยู่ใน "บัตรของฉัน" <span class="kd kd-exc">Exception</span></td>
+  <td class="lvl"><span class="lv lvl-ui">UI</span></td>
+  <td><span class="prio p0">P0</span></td>
+  <td class="status" data-uid="tc-25310"><span class="stb pending">รอเทส</span></td>
+  <td class="jira-cell" data-uid="tc-25310"></td>
+</tr>
+<tr class="detail"><td colspan="7"><div class="card">
+  <div class="h-title">ปิดหน้า Beam ไม่จ่าย → หน้าบัตรรอชำระ มีปุ่ม "ชำระเงิน" ต่อได้ และอยู่ใน "บัตรของฉัน"</div>
+  <div class="h-prio"><a class="epic-tag" href="https://kitdi.atlassian.net/browse/SRS-279" target="_blank" rel="noopener" onclick="event.stopPropagation()" title="Epic SRS-279 ใน Jira">🧩 Epic SRS-279</a> · Priority: <b>P0</b> · UI · ประเภท: <b>Exception</b> <span class="hint">(หมดเวลา · ยกเลิก · คืนเงิน)</span> · Epic SRS-279 ชำระเงินออนไลน์ (Beam) — ครบลูปผู้ซื้อ · หลังบ้าน</div>
+  <div class="sec"><div class="hint" style="padding:6px 8px;border-left:3px solid #d97706;background:rgba(217,119,6,.07)">📌 <b>หมายเหตุ:</b> ต้องกดขั้นที่ 4 ก่อนครบ 30 นาทีของการสมัคร · ค้างรายการนี้ไว้ใช้ต่อใน D.3 และ D.4</div></div>
+  <div class="sec"><h4>Test Steps</h4><ol><li>เปิดหน้างาน PAY บนเว็บ AffTech (UAT) กดลงทะเบียน กรอกข้อมูลด้วยอีเมลของผู้ซื้อ C เลือกช่องทาง "QR PromptPay" กด "ไปหน้าชำระเงิน" แล้วรอจนเว็บพาไปหน้า Beam แล้วปิดแท็บ Beam โดยไม่จ่าย</li><li>เปิดอีเมลของผู้ซื้อ C ฉบับล่าสุด (อีเมลลงทะเบียน) แล้วกดปุ่มในอีเมลเพื่อเปิดหน้าบัตร ดูหัวหน้าบัตรและปุ่ม</li><li>เปิดเว็บ AffTech (UAT) เข้าสู่ระบบด้วยอีเมลของผู้ซื้อ C แล้วเปิด "บัตรของฉัน" ดูแท็บ "รอชำระเงิน" และการ์ดของงาน PAY</li><li>กดปุ่มจ่ายต่อ (ที่หน้าบัตรคือ "ชำระเงิน") แล้วดูหน้าที่เปิด</li></ol></div>
+  <div class="grid">
+    <div class="sec"><h4>Expected Result</h4><ul><li>ขั้นที่ 2 หัวหน้าบัตรเป็น "ลงทะเบียนสำเร็จ!" กับ "รอชำระเงิน" บอกยอด และ "ชำระภายใน HH:MM น." ใต้นั้นมีปุ่ม "ชำระเงิน"</li><li>ขั้นที่ 3 การ์ดอยู่ในแท็บ "รอชำระเงิน" มีป้ายรอชำระ และมีข้อความ "ชำระภายใน HH:MM น." กับ "ไม่ชำระภายในเวลา ที่นั่งจะถูกปล่อยให้คนอื่น"</li><li>ขั้นที่ 4 ไปหน้า Beam ที่ยอดเท่าเดิม เวลาที่เหลือน้อยกว่าครั้งแรก (ไม่ถูกต่อเวลา)</li></ul><div class="hint" style="margin-top:6px">ที่มา: SRS-278 ทางแยก "ปิดหน้า → หน้าบัตร รอชำระ มีปุ่ม จ่ายต่อ (หน้าบัตร · /my · อีเมล)" · SRS-279 ตัวกรอง "รอชำระเงิน"</div></div>
+    <div class="sec"><h4>Actual Result</h4><textarea class="actualbox" rows="4" placeholder="— บันทึกผลตอนทดสอบ —"></textarea></div>
+  </div>
+  <div class="sec"><h4>Status</h4><div class="statusrow">
+    <span class="opt pass" data-uid="tc-25310" data-st="pass">PASS</span>
+    <span class="opt fail" data-uid="tc-25310" data-st="fail">FAIL</span>
+    <span class="opt hold" data-uid="tc-25310" data-st="hold">HOLD</span>
+    <span class="opt block" data-uid="tc-25310" data-st="block">BLOCKED</span>
+    <span class="opt skip" data-uid="tc-25310" data-st="skip">SKIP</span>
+  </div></div>
+  <div class="sec jira-sec"><h4>🐞 Jira / Bug (ใส่ได้หลายลิงก์)</h4>
+    <div class="jira-list" data-uid="tc-25310"></div>
+    <div class="jira-add"><input type="text" class="jira-input" data-uid="tc-25310" placeholder="วางลิงก์ Jira หรือพิมพ์ TKH-123 แล้ว Enter"><button class="btn jira-btn" data-uid="tc-25310">+ เพิ่มลิงก์</button></div>
+  </div>
+
+</div></td></tr>
+
+<tr class="trow" data-feat="srs-beam" data-level="ui" data-prio="P1" data-kind="exception" data-ui="yes" onclick="tg(this)">
+  <td><span class="tog">▸</span></td><td class="cid">TC-SRS-BP-C.5</td>
+  <td class="ctitle">กดยกเลิกที่หน้า Beam → กลับมาหน้าบัตรรอชำระ ไม่ถูกยกเลิก <span class="kd kd-exc">Exception</span></td>
+  <td class="lvl"><span class="lv lvl-ui">UI</span></td>
+  <td><span class="prio p1">P1</span></td>
+  <td class="status" data-uid="tc-25311"><span class="stb pending">รอเทส</span></td>
+  <td class="jira-cell" data-uid="tc-25311"></td>
+</tr>
+<tr class="detail"><td colspan="7"><div class="card">
+  <div class="h-title">กดยกเลิกที่หน้า Beam → กลับมาหน้าบัตรรอชำระ ไม่ถูกยกเลิก</div>
+  <div class="h-prio"><a class="epic-tag" href="https://kitdi.atlassian.net/browse/SRS-279" target="_blank" rel="noopener" onclick="event.stopPropagation()" title="Epic SRS-279 ใน Jira">🧩 Epic SRS-279</a> · Priority: <b>P1</b> · UI · ประเภท: <b>Exception</b> <span class="hint">(หมดเวลา · ยกเลิก · คืนเงิน)</span> · Epic SRS-279 ชำระเงินออนไลน์ (Beam) — ครบลูปผู้ซื้อ · หลังบ้าน</div>
+  <div class="sec"><div class="hint" style="padding:6px 8px;border-left:3px solid #d97706;background:rgba(217,119,6,.07)">📌 <b>หมายเหตุ:</b> ถ้าการยกเลิกที่ Beam ทำให้ออเดอร์ถูกยกเลิกทันที = FAIL</div></div>
+  <div class="sec"><h4>Test Steps</h4><ol><li>เปิดหน้างาน PAY บนเว็บ AffTech (UAT) กดลงทะเบียน กรอกข้อมูลด้วยอีเมลของผู้ซื้อ A เลือกช่องทาง "QR PromptPay" กด "ไปหน้าชำระเงิน" แล้วรอจนเว็บพาไปหน้า Beam</li><li>ที่หน้า Beam กดปุ่มยกเลิกหรือกลับ (ปุ่ม cancel ของหน้า Beam) ถ้าไม่มีปุ่ม ให้กดย้อนกลับของ Chrome</li><li>ดูหน้าที่เว็บ AffTech พากลับมา แล้วเปิด "บัตรของฉัน" ดูการ์ดของงาน PAY</li></ol></div>
+  <div class="grid">
+    <div class="sec"><h4>Expected Result</h4><ul><li>กลับมาหน้าบัตรที่ยังเป็น "รอชำระเงิน" พร้อมปุ่ม "ชำระเงิน" ไม่ใช่ "รายการถูกยกเลิก"</li><li>การ์ดยังอยู่ในแท็บ "รอชำระเงิน" ยังมีเวลาให้จ่ายต่อ</li></ul><div class="hint" style="margin-top:6px">ที่มา: SRS-278 ทางแยก "ปิดหน้า / กดยกเลิกที่ Beam → หน้าบัตร รอชำระ"</div></div>
+    <div class="sec"><h4>Actual Result</h4><textarea class="actualbox" rows="4" placeholder="— บันทึกผลตอนทดสอบ —"></textarea></div>
+  </div>
+  <div class="sec"><h4>Status</h4><div class="statusrow">
+    <span class="opt pass" data-uid="tc-25311" data-st="pass">PASS</span>
+    <span class="opt fail" data-uid="tc-25311" data-st="fail">FAIL</span>
+    <span class="opt hold" data-uid="tc-25311" data-st="hold">HOLD</span>
+    <span class="opt block" data-uid="tc-25311" data-st="block">BLOCKED</span>
+    <span class="opt skip" data-uid="tc-25311" data-st="skip">SKIP</span>
+  </div></div>
+  <div class="sec jira-sec"><h4>🐞 Jira / Bug (ใส่ได้หลายลิงก์)</h4>
+    <div class="jira-list" data-uid="tc-25311"></div>
+    <div class="jira-add"><input type="text" class="jira-input" data-uid="tc-25311" placeholder="วางลิงก์ Jira หรือพิมพ์ TKH-123 แล้ว Enter"><button class="btn jira-btn" data-uid="tc-25311">+ เพิ่มลิงก์</button></div>
+  </div>
+
+</div></td></tr>
+
+<tr class="trow" data-feat="srs-beam" data-level="ui" data-prio="P1" data-kind="happy" data-ui="yes" onclick="tg(this)">
+  <td><span class="tog">▸</span></td><td class="cid">TC-SRS-BP-C.6</td>
+  <td class="ctitle">จ่ายแล้วปิดหน้าก่อนกลับเว็บ → เปิดบัตรทีหลังเป็นชำระแล้วเอง <span class="kd kd-happy">Happy Path</span></td>
+  <td class="lvl"><span class="lv lvl-ui">UI</span></td>
+  <td><span class="prio p1">P1</span></td>
+  <td class="status" data-uid="tc-25312"><span class="stb pending">รอเทส</span></td>
+  <td class="jira-cell" data-uid="tc-25312"></td>
+</tr>
+<tr class="detail"><td colspan="7"><div class="card">
+  <div class="h-title">จ่ายแล้วปิดหน้าก่อนกลับเว็บ → เปิดบัตรทีหลังเป็นชำระแล้วเอง</div>
+  <div class="h-prio"><a class="epic-tag" href="https://kitdi.atlassian.net/browse/SRS-279" target="_blank" rel="noopener" onclick="event.stopPropagation()" title="Epic SRS-279 ใน Jira">🧩 Epic SRS-279</a> · Priority: <b>P1</b> · UI · ประเภท: <b>Happy Path</b> <span class="hint">(flow ปกติ)</span> · Epic SRS-279 ชำระเงินออนไลน์ (Beam) — ครบลูปผู้ซื้อ · หลังบ้าน</div>
+  <div class="sec"><div class="hint" style="padding:6px 8px;border-left:3px solid #d97706;background:rgba(217,119,6,.07)">📌 <b>หมายเหตุ:</b> ถ้าเกิน 5 นาทีแล้วยังเป็นรอชำระ = FAIL</div></div>
+  <div class="sec"><h4>Test Steps</h4><ol><li>เปิดหน้างาน PAY บนเว็บ AffTech (UAT) กดลงทะเบียน กรอกข้อมูลด้วยอีเมลของผู้ซื้อ C เลือกช่องทาง "QR PromptPay" กด "ไปหน้าชำระเงิน" แล้วรอจนเว็บพาไปหน้า Beam แล้วจ่าย (สแกน QR กด "Mark as Succeeded") และ&lt;b&gt;ปิดแท็บทันที&lt;/b&gt; ก่อนเว็บพากลับมา</li><li>รอ 2 นาที เปิดอีเมลของผู้ซื้อ C ดูอีเมลที่เข้ามา แล้วเปิดหน้าบัตรจากอีเมล</li></ol></div>
+  <div class="grid">
+    <div class="sec"><h4>Expected Result</h4><ul><li>ได้อีเมลบัตรและใบเสร็จโดยผู้ซื้อไม่ต้องกลับมาที่เว็บ</li><li>หน้าบัตรเป็น "พร้อมเข้าร่วมงาน" ป้าย "ชำระแล้ว" (ไม่ค้าง "รอชำระเงิน")</li></ul><div class="hint" style="margin-top:6px">ที่มา: SRS-278 AC ข้อ 3 "paid จาก webhook เท่านั้น" · "จ่ายแล้วแต่ webhook ช้า → ระบบเช็กกับ Beam ซ้ำเอง"</div></div>
+    <div class="sec"><h4>Actual Result</h4><textarea class="actualbox" rows="4" placeholder="— บันทึกผลตอนทดสอบ —"></textarea></div>
+  </div>
+  <div class="sec"><h4>Status</h4><div class="statusrow">
+    <span class="opt pass" data-uid="tc-25312" data-st="pass">PASS</span>
+    <span class="opt fail" data-uid="tc-25312" data-st="fail">FAIL</span>
+    <span class="opt hold" data-uid="tc-25312" data-st="hold">HOLD</span>
+    <span class="opt block" data-uid="tc-25312" data-st="block">BLOCKED</span>
+    <span class="opt skip" data-uid="tc-25312" data-st="skip">SKIP</span>
+  </div></div>
+  <div class="sec jira-sec"><h4>🐞 Jira / Bug (ใส่ได้หลายลิงก์)</h4>
+    <div class="jira-list" data-uid="tc-25312"></div>
+    <div class="jira-add"><input type="text" class="jira-input" data-uid="tc-25312" placeholder="วางลิงก์ Jira หรือพิมพ์ TKH-123 แล้ว Enter"><button class="btn jira-btn" data-uid="tc-25312">+ เพิ่มลิงก์</button></div>
+  </div>
+
+</div></td></tr>
+
+<tr class="trow" data-feat="srs-beam" data-level="ui" data-prio="P1" data-kind="happy" data-ui="yes" onclick="tg(this)">
+  <td><span class="tog">▸</span></td><td class="cid">TC-SRS-BP-C.7</td>
+  <td class="ctitle">ออเดอร์ 2 ที่นั่ง + add-on จ่ายครั้งเดียว → ทุกคนได้บัตร และหน้าบัตรแยกเป็นใบที่ 1/2 และ 2/2 <span class="kd kd-happy">Happy Path</span></td>
+  <td class="lvl"><span class="lv lvl-ui">UI</span></td>
+  <td><span class="prio p1">P1</span></td>
+  <td class="status" data-uid="tc-25313"><span class="stb pending">รอเทส</span></td>
+  <td class="jira-cell" data-uid="tc-25313"></td>
+</tr>
+<tr class="detail"><td colspan="7"><div class="card">
+  <div class="h-title">ออเดอร์ 2 ที่นั่ง + add-on จ่ายครั้งเดียว → ทุกคนได้บัตร และหน้าบัตรแยกเป็นใบที่ 1/2 และ 2/2</div>
+  <div class="h-prio"><a class="epic-tag" href="https://kitdi.atlassian.net/browse/SRS-279" target="_blank" rel="noopener" onclick="event.stopPropagation()" title="Epic SRS-279 ใน Jira">🧩 Epic SRS-279</a> · Priority: <b>P1</b> · UI · ประเภท: <b>Happy Path</b> <span class="hint">(flow ปกติ)</span> · Epic SRS-279 ชำระเงินออนไลน์ (Beam) — ครบลูปผู้ซื้อ · หลังบ้าน</div>
+  <div class="sec"><h4>Test Steps</h4><ol><li>ใช้ออเดอร์ของผู้ซื้อ B ที่ค้างจาก B.2 (ถ้าเกินเวลาแล้ว ให้ทำ B.2 ซ้ำก่อน) ที่หน้า Beam สแกน QR ด้วยกล้องมือถือ แล้วกด "Mark as Succeeded" แล้วรอให้กลับมาหน้าบัตร</li><li>ดูหัวหน้าบัตรและแถบเลือกใบ แล้วเปิดอีเมลของ B และอีเมลของเพื่อน (ที่นั่งที่ 2)</li></ol></div>
+  <div class="grid">
+    <div class="sec"><h4>Expected Result</h4><ul><li>หน้าบัตรเป็น "ชำระเงินเรียบร้อยแล้ว" ทั้งออเดอร์ และมีแถบเลือกใบ "ใบที่ 1/2" · "ใบที่ 2/2"</li><li>ผู้ซื้อ B ได้อีเมลบัตร และเพื่อนที่นั่งที่ 2 ได้อีเมลบัตรของตัวเอง</li><li>ใบเสร็จมีใบเดียวของทั้งออเดอร์ ยอด 25 บาท</li></ul><div class="hint" style="margin-top:6px">ที่มา: SRS-278 เคสทดสอบ "ออเดอร์หลายที่นั่ง + add-on → ยอดตรง ทุกคนได้ e-ticket"</div></div>
+    <div class="sec"><h4>Actual Result</h4><textarea class="actualbox" rows="4" placeholder="— บันทึกผลตอนทดสอบ —"></textarea></div>
+  </div>
+  <div class="sec"><h4>Status</h4><div class="statusrow">
+    <span class="opt pass" data-uid="tc-25313" data-st="pass">PASS</span>
+    <span class="opt fail" data-uid="tc-25313" data-st="fail">FAIL</span>
+    <span class="opt hold" data-uid="tc-25313" data-st="hold">HOLD</span>
+    <span class="opt block" data-uid="tc-25313" data-st="block">BLOCKED</span>
+    <span class="opt skip" data-uid="tc-25313" data-st="skip">SKIP</span>
+  </div></div>
+  <div class="sec jira-sec"><h4>🐞 Jira / Bug (ใส่ได้หลายลิงก์)</h4>
+    <div class="jira-list" data-uid="tc-25313"></div>
+    <div class="jira-add"><input type="text" class="jira-input" data-uid="tc-25313" placeholder="วางลิงก์ Jira หรือพิมพ์ TKH-123 แล้ว Enter"><button class="btn jira-btn" data-uid="tc-25313">+ เพิ่มลิงก์</button></div>
+  </div>
+
+</div></td></tr>
+
+<tr class="trow" data-feat="srs-beam" data-level="ui" data-prio="P1" data-kind="negative" data-ui="yes" onclick="tg(this)">
+  <td><span class="tog">▸</span></td><td class="cid">TC-SRS-BP-C.8</td>
+  <td class="ctitle">เปิดหน้าบัตรที่จ่ายแล้วซ้ำหลายครั้ง → ไม่มีอีเมลซ้ำ สถานะไม่เปลี่ยน <span class="kd kd-neg">Negative</span></td>
+  <td class="lvl"><span class="lv lvl-ui">UI</span></td>
+  <td><span class="prio p1">P1</span></td>
+  <td class="status" data-uid="tc-25314"><span class="stb pending">รอเทส</span></td>
+  <td class="jira-cell" data-uid="tc-25314"></td>
+</tr>
+<tr class="detail"><td colspan="7"><div class="card">
+  <div class="h-title">เปิดหน้าบัตรที่จ่ายแล้วซ้ำหลายครั้ง → ไม่มีอีเมลซ้ำ สถานะไม่เปลี่ยน</div>
+  <div class="h-prio"><a class="epic-tag" href="https://kitdi.atlassian.net/browse/SRS-279" target="_blank" rel="noopener" onclick="event.stopPropagation()" title="Epic SRS-279 ใน Jira">🧩 Epic SRS-279</a> · Priority: <b>P1</b> · UI · ประเภท: <b>Negative</b> <span class="hint">(จ่ายไม่สำเร็จ / ทำผิดขั้น)</span> · Epic SRS-279 ชำระเงินออนไลน์ (Beam) — ครบลูปผู้ซื้อ · หลังบ้าน</div>
+  <div class="sec"><h4>Test Steps</h4><ol><li>ใช้ผู้ซื้อ A ที่จ่ายแล้วใน C.1 แล้วเปิดหน้าบัตรของ A อีก 3 ครั้ง (รีโหลดเอง และเปิดซ้ำจากอีเมล)</li><li>เปิดอีเมลของ A นับฉบับบัตรกับฉบับใบเสร็จ</li></ol></div>
+  <div class="grid">
+    <div class="sec"><h4>Expected Result</h4><ul><li>หน้าบัตรยังเป็น "พร้อมเข้าร่วมงาน" ป้าย "ชำระแล้ว" ตลอด</li><li>ในกล่องอีเมลมีอีเมลบัตรของ A 1 ฉบับ และอีเมลใบเสร็จ 1 ฉบับ ไม่เพิ่มขึ้นหลังเปิดซ้ำ</li></ul><div class="hint" style="margin-top:6px">ที่มา: SRS-278 AC ข้อ 5 "webhook ส่งซ้ำ → ไม่มีอีเมลซ้ำ สถานะไม่เพี้ยน" (ดูผลบนจอ)</div></div>
+    <div class="sec"><h4>Actual Result</h4><textarea class="actualbox" rows="4" placeholder="— บันทึกผลตอนทดสอบ —"></textarea></div>
+  </div>
+  <div class="sec"><h4>Status</h4><div class="statusrow">
+    <span class="opt pass" data-uid="tc-25314" data-st="pass">PASS</span>
+    <span class="opt fail" data-uid="tc-25314" data-st="fail">FAIL</span>
+    <span class="opt hold" data-uid="tc-25314" data-st="hold">HOLD</span>
+    <span class="opt block" data-uid="tc-25314" data-st="block">BLOCKED</span>
+    <span class="opt skip" data-uid="tc-25314" data-st="skip">SKIP</span>
+  </div></div>
+  <div class="sec jira-sec"><h4>🐞 Jira / Bug (ใส่ได้หลายลิงก์)</h4>
+    <div class="jira-list" data-uid="tc-25314"></div>
+    <div class="jira-add"><input type="text" class="jira-input" data-uid="tc-25314" placeholder="วางลิงก์ Jira หรือพิมพ์ TKH-123 แล้ว Enter"><button class="btn jira-btn" data-uid="tc-25314">+ เพิ่มลิงก์</button></div>
+  </div>
+
+</div></td></tr>
+
+<tr class="featrow" data-featkey="bp-expire"><td colspan="7">📁 D · ไม่จ่ายภายใน 30 นาที → ยกเลิกและคืนที่นั่ง (SRS-280) <span class="rp"><span class="lv lvl-ui">🌐 7</span></span> <span class="epic-owner-wrap">👤 <select class="feat-owner" data-featkey="bp-expire"><option value="">— ผู้รับผิดชอบ —</option><option>Wanlee T (Ice)</option><option>Kachain B (Moss)</option></select></span></td></tr>
+<tr class="trow" data-feat="srs-beam" data-level="ui" data-prio="P0" data-kind="exception" data-ui="yes" onclick="tg(this)">
+  <td><span class="tog">▸</span></td><td class="cid">TC-SRS-BP-D.1</td>
+  <td class="ctitle">ไม่จ่ายเกิน 30 นาที → บัตรขึ้น "หมดเวลาชำระเงิน" มีปุ่ม "ลงทะเบียนใหม่" และได้อีเมลแจ้งว่ายังไม่ตัดเงิน <span class="kd kd-exc">Exception</span></td>
+  <td class="lvl"><span class="lv lvl-ui">UI</span></td>
+  <td><span class="prio p0">P0</span></td>
+  <td class="status" data-uid="tc-25315"><span class="stb pending">รอเทส</span></td>
+  <td class="jira-cell" data-uid="tc-25315"></td>
+</tr>
+<tr class="detail"><td colspan="7"><div class="card">
+  <div class="h-title">ไม่จ่ายเกิน 30 นาที → บัตรขึ้น "หมดเวลาชำระเงิน" มีปุ่ม "ลงทะเบียนใหม่" และได้อีเมลแจ้งว่ายังไม่ตัดเงิน</div>
+  <div class="h-prio"><a class="epic-tag" href="https://kitdi.atlassian.net/browse/SRS-279" target="_blank" rel="noopener" onclick="event.stopPropagation()" title="Epic SRS-279 ใน Jira">🧩 Epic SRS-279</a> · Priority: <b>P0</b> · UI · ประเภท: <b>Exception</b> <span class="hint">(หมดเวลา · ยกเลิก · คืนเงิน)</span> · Epic SRS-279 ชำระเงินออนไลน์ (Beam) — ครบลูปผู้ซื้อ · หลังบ้าน</div>
+  <div class="sec"><div class="hint" style="padding:6px 8px;border-left:3px solid #d97706;background:rgba(217,119,6,.07)">📌 <b>หมายเหตุ:</b> ถ้าเลย 35 นาทีแล้วยังเป็น "รอชำระเงิน" = FAIL (ระบบตรวจทุกนาที)</div></div>
+  <div class="sec"><h4>Test Steps</h4><ol><li>เปิดหน้างาน PAY บนเว็บ AffTech (UAT) กดลงทะเบียน กรอกข้อมูลด้วยอีเมลของผู้ซื้อ A เลือกช่องทาง "QR PromptPay" กด "ไปหน้าชำระเงิน" แล้วรอจนเว็บพาไปหน้า Beam แล้วปิดแท็บโดยไม่จ่าย จดเวลาที่กดสมัคร แล้วรอ 32 นาที (ระหว่างรอไปทำกลุ่มอื่นได้)</li><li>เปิดอีเมลลงทะเบียนของผู้ซื้อ A แล้วกดปุ่มเปิดหน้าบัตร ดูหัวหน้าบัตร</li><li>ดูกล่องอีเมลของ A ฉบับที่เข้าหลังหมดเวลา แล้วเปิด "บัตรของฉัน" ดูแท็บ "ยกเลิก"</li></ol></div>
+  <div class="grid">
+    <div class="sec"><h4>Expected Result</h4><ul><li>หน้าบัตรหัวข้อ "หมดเวลาชำระเงิน" บอกว่า "ที่นั่งถูกปล่อยแล้ว — ลงทะเบียนใหม่ได้ถ้ายังมีที่ว่าง" และมีปุ่ม "ลงทะเบียนใหม่" (ไม่มีปุ่ม "ชำระเงิน")</li><li>ได้อีเมลหัวเรื่อง "หมดเวลาชำระเงิน" บอกว่าไม่ได้ชำระใน 30 นาที ระบบยกเลิกแล้ว และมีข้อความ "ยังไม่มีการตัดเงินจากคุณ" กับปุ่ม "ลงทะเบียนใหม่"</li><li>ใน "บัตรของฉัน" การ์ดอยู่ในแท็บ "ยกเลิก" ป้าย "หมดเวลาชำระเงิน"</li></ul><div class="hint" style="margin-top:6px">ที่มา: SRS-280 AC ข้อ 3–4 · SRS-278 "หมดเวลา → ยกเลิกออเดอร์ คืนที่นั่ง อีเมล หมดเวลาชำระเงิน + ลิงก์สมัครใหม่"</div></div>
+    <div class="sec"><h4>Actual Result</h4><textarea class="actualbox" rows="4" placeholder="— บันทึกผลตอนทดสอบ —"></textarea></div>
+  </div>
+  <div class="sec"><h4>Status</h4><div class="statusrow">
+    <span class="opt pass" data-uid="tc-25315" data-st="pass">PASS</span>
+    <span class="opt fail" data-uid="tc-25315" data-st="fail">FAIL</span>
+    <span class="opt hold" data-uid="tc-25315" data-st="hold">HOLD</span>
+    <span class="opt block" data-uid="tc-25315" data-st="block">BLOCKED</span>
+    <span class="opt skip" data-uid="tc-25315" data-st="skip">SKIP</span>
+  </div></div>
+  <div class="sec jira-sec"><h4>🐞 Jira / Bug (ใส่ได้หลายลิงก์)</h4>
+    <div class="jira-list" data-uid="tc-25315"></div>
+    <div class="jira-add"><input type="text" class="jira-input" data-uid="tc-25315" placeholder="วางลิงก์ Jira หรือพิมพ์ TKH-123 แล้ว Enter"><button class="btn jira-btn" data-uid="tc-25315">+ เพิ่มลิงก์</button></div>
+  </div>
+
+</div></td></tr>
+
+<tr class="trow" data-feat="srs-beam" data-level="ui" data-prio="P0" data-kind="exception" data-ui="yes" onclick="tg(this)">
+  <td><span class="tog">▸</span></td><td class="cid">TC-SRS-BP-D.2</td>
+  <td class="ctitle">งานที่เหลือที่นั่งเดียวค้างจ่าย → คนอื่นสมัครไม่ได้ จนหมดเวลาแล้วสมัครได้ (ที่นั่งคืนจริง) <span class="kd kd-exc">Exception</span></td>
+  <td class="lvl"><span class="lv lvl-ui">UI</span></td>
+  <td><span class="prio p0">P0</span></td>
+  <td class="status" data-uid="tc-25316"><span class="stb pending">รอเทส</span></td>
+  <td class="jira-cell" data-uid="tc-25316"></td>
+</tr>
+<tr class="detail"><td colspan="7"><div class="card">
+  <div class="h-title">งานที่เหลือที่นั่งเดียวค้างจ่าย → คนอื่นสมัครไม่ได้ จนหมดเวลาแล้วสมัครได้ (ที่นั่งคืนจริง)</div>
+  <div class="h-prio"><a class="epic-tag" href="https://kitdi.atlassian.net/browse/SRS-279" target="_blank" rel="noopener" onclick="event.stopPropagation()" title="Epic SRS-279 ใน Jira">🧩 Epic SRS-279</a> · Priority: <b>P0</b> · UI · ประเภท: <b>Exception</b> <span class="hint">(หมดเวลา · ยกเลิก · คืนเงิน)</span> · Epic SRS-279 ชำระเงินออนไลน์ (Beam) — ครบลูปผู้ซื้อ · หลังบ้าน</div>
+  <div class="sec"><div class="hint" style="padding:6px 8px;border-left:3px solid #d97706;background:rgba(217,119,6,.07)">📌 <b>หมายเหตุ:</b> ข้อที่ Tan ฝาก (4.7) · ถ้าหลังหมดเวลาที่นั่งยังเต็ม = FAIL · เทสเสร็จให้ปิดรับสมัครงาน FULL</div></div>
+  <div class="sec"><h4>Test Steps</h4><ol><li>เปิดหลังบ้าน AffTech (UAT) แล้วเข้าสู่ระบบด้วยบัญชีแอดมิน กดเมนู "รายการอีเวนต์" สร้างงาน [QA-BEAM-FULL] ออนไลน์ บัตรราคา 10 บาท "จำกัดจำนวน" 1 ที่นั่ง ติ๊ก "QR PromptPay" กดบันทึกเปิดรับสมัคร</li><li>เปิดหน้างาน FULL บนเว็บ AffTech (UAT) กดลงทะเบียน กรอกข้อมูลด้วยอีเมลของผู้ซื้อ A เลือกช่องทาง "QR PromptPay" กด "ไปหน้าชำระเงิน" แล้วรอจนเว็บพาไปหน้า Beam แล้วปิดแท็บโดยไม่จ่าย (จดเวลา)</li><li>เปิดหน้างาน FULL ด้วยหน้าต่างไม่ระบุตัวตน ดูสถานะที่นั่งและลองลงทะเบียนด้วยผู้ซื้อ C</li><li>รอจนเลย 32 นาทีนับจากขั้นที่ 2 แล้วรีโหลดหน้างาน FULL ลองลงทะเบียนด้วยผู้ซื้อ C อีกครั้ง และกด "ไปหน้าชำระเงิน"</li></ol></div>
+  <div class="grid">
+    <div class="sec"><h4>Expected Result</h4><ul><li>ขั้นที่ 3 หน้างานบอกว่าที่นั่งเต็ม (หรือให้ลงชื่อรอคิว) ผู้ซื้อ C ซื้อไม่ได้ขณะที่ A ยังค้างจ่าย</li><li>ขั้นที่ 4 หลังหมดเวลา หน้างานกลับมามีที่ว่าง ผู้ซื้อ C สมัครได้และถูกพาไปหน้า Beam</li><li>บัตรของ A ในช่วงเวลานั้นขึ้น "หมดเวลาชำระเงิน"</li></ul><div class="hint" style="margin-top:6px">ที่มา: SRS-280 AC ข้อ 3 "ไม่จ่าย → ยกเลิกรายการ คืนที่นั่งเข้าโควตา" · ผลเทสที่ Tan ฝาก (4.7 ต้องตั้งโควตาเต็ม)</div></div>
+    <div class="sec"><h4>Actual Result</h4><textarea class="actualbox" rows="4" placeholder="— บันทึกผลตอนทดสอบ —"></textarea></div>
+  </div>
+  <div class="sec"><h4>Status</h4><div class="statusrow">
+    <span class="opt pass" data-uid="tc-25316" data-st="pass">PASS</span>
+    <span class="opt fail" data-uid="tc-25316" data-st="fail">FAIL</span>
+    <span class="opt hold" data-uid="tc-25316" data-st="hold">HOLD</span>
+    <span class="opt block" data-uid="tc-25316" data-st="block">BLOCKED</span>
+    <span class="opt skip" data-uid="tc-25316" data-st="skip">SKIP</span>
+  </div></div>
+  <div class="sec jira-sec"><h4>🐞 Jira / Bug (ใส่ได้หลายลิงก์)</h4>
+    <div class="jira-list" data-uid="tc-25316"></div>
+    <div class="jira-add"><input type="text" class="jira-input" data-uid="tc-25316" placeholder="วางลิงก์ Jira หรือพิมพ์ TKH-123 แล้ว Enter"><button class="btn jira-btn" data-uid="tc-25316">+ เพิ่มลิงก์</button></div>
+  </div>
+
+</div></td></tr>
+
+<tr class="trow" data-feat="srs-beam" data-level="ui" data-prio="P1" data-kind="boundary" data-ui="yes" onclick="tg(this)">
+  <td><span class="tog">▸</span></td><td class="cid">TC-SRS-BP-D.3</td>
+  <td class="ctitle">ช่องรอชำระบอก "ชำระภายใน HH:MM น." ตรงกับเวลากดสมัคร + 30 นาที <span class="kd kd-bnd">Boundary</span></td>
+  <td class="lvl"><span class="lv lvl-ui">UI</span></td>
+  <td><span class="prio p1">P1</span></td>
+  <td class="status" data-uid="tc-25317"><span class="stb pending">รอเทส</span></td>
+  <td class="jira-cell" data-uid="tc-25317"></td>
+</tr>
+<tr class="detail"><td colspan="7"><div class="card">
+  <div class="h-title">ช่องรอชำระบอก "ชำระภายใน HH:MM น." ตรงกับเวลากดสมัคร + 30 นาที</div>
+  <div class="h-prio"><a class="epic-tag" href="https://kitdi.atlassian.net/browse/SRS-279" target="_blank" rel="noopener" onclick="event.stopPropagation()" title="Epic SRS-279 ใน Jira">🧩 Epic SRS-279</a> · Priority: <b>P1</b> · UI · ประเภท: <b>Boundary</b> <span class="hint">(ขอบเวลา · ยอด 0)</span> · Epic SRS-279 ชำระเงินออนไลน์ (Beam) — ครบลูปผู้ซื้อ · หลังบ้าน</div>
+  <div class="sec"><h4>Test Steps</h4><ol><li>ใช้รายการค้างของผู้ซื้อ C จาก C.4 (หรือสมัครใหม่แล้วจดเวลากดสมัคร) เปิดหน้าบัตรของผู้ซื้อ C และ "บัตรของฉัน" แท็บ "รอชำระเงิน"</li><li>เทียบเวลาที่ขึ้นในสองที่กับเวลาที่กดสมัคร</li></ol></div>
+  <div class="grid">
+    <div class="sec"><h4>Expected Result</h4><ul><li>หน้าบัตรขึ้น "ชำระภายใน HH:MM น." และการ์ดใน "บัตรของฉัน" ขึ้นเวลาเดียวกัน</li><li>เวลานั้นเท่ากับเวลากดสมัครบวก 30 นาทีเป๊ะ (ไม่ใช่ 15 หรือ 60 นาที)</li></ul><div class="hint" style="margin-top:6px">ที่มา: SRS-280 AC ข้อ 4 "ช่องรอชำระบอก ชำระภายใน HH:MM น."</div></div>
+    <div class="sec"><h4>Actual Result</h4><textarea class="actualbox" rows="4" placeholder="— บันทึกผลตอนทดสอบ —"></textarea></div>
+  </div>
+  <div class="sec"><h4>Status</h4><div class="statusrow">
+    <span class="opt pass" data-uid="tc-25317" data-st="pass">PASS</span>
+    <span class="opt fail" data-uid="tc-25317" data-st="fail">FAIL</span>
+    <span class="opt hold" data-uid="tc-25317" data-st="hold">HOLD</span>
+    <span class="opt block" data-uid="tc-25317" data-st="block">BLOCKED</span>
+    <span class="opt skip" data-uid="tc-25317" data-st="skip">SKIP</span>
+  </div></div>
+  <div class="sec jira-sec"><h4>🐞 Jira / Bug (ใส่ได้หลายลิงก์)</h4>
+    <div class="jira-list" data-uid="tc-25317"></div>
+    <div class="jira-add"><input type="text" class="jira-input" data-uid="tc-25317" placeholder="วางลิงก์ Jira หรือพิมพ์ TKH-123 แล้ว Enter"><button class="btn jira-btn" data-uid="tc-25317">+ เพิ่มลิงก์</button></div>
+  </div>
+
+</div></td></tr>
+
+<tr class="trow" data-feat="srs-beam" data-level="ui" data-prio="P1" data-kind="boundary" data-ui="yes" onclick="tg(this)">
+  <td><span class="tog">▸</span></td><td class="cid">TC-SRS-BP-D.4</td>
+  <td class="ctitle">กด "ชำระเงิน" ใหม่ตอนยังเหลือเวลา → ไปหน้า Beam ด้วยเวลาที่เหลือ ไม่ต่อเวลา <span class="kd kd-bnd">Boundary</span></td>
+  <td class="lvl"><span class="lv lvl-ui">UI</span></td>
+  <td><span class="prio p1">P1</span></td>
+  <td class="status" data-uid="tc-25318"><span class="stb pending">รอเทส</span></td>
+  <td class="jira-cell" data-uid="tc-25318"></td>
+</tr>
+<tr class="detail"><td colspan="7"><div class="card">
+  <div class="h-title">กด "ชำระเงิน" ใหม่ตอนยังเหลือเวลา → ไปหน้า Beam ด้วยเวลาที่เหลือ ไม่ต่อเวลา</div>
+  <div class="h-prio"><a class="epic-tag" href="https://kitdi.atlassian.net/browse/SRS-279" target="_blank" rel="noopener" onclick="event.stopPropagation()" title="Epic SRS-279 ใน Jira">🧩 Epic SRS-279</a> · Priority: <b>P1</b> · UI · ประเภท: <b>Boundary</b> <span class="hint">(ขอบเวลา · ยอด 0)</span> · Epic SRS-279 ชำระเงินออนไลน์ (Beam) — ครบลูปผู้ซื้อ · หลังบ้าน</div>
+  <div class="sec"><h4>Test Steps</h4><ol><li>ใช้รายการค้างของผู้ซื้อ C จาก C.4 เมื่อผ่านไปประมาณ 10 นาทีนับจากกดสมัคร เปิดหน้าบัตรกดปุ่ม "ชำระเงิน"</li><li>ดูเวลาที่เหลือบนหน้า Beam แล้วเทียบกับ "ชำระภายใน HH:MM น." บนหน้าบัตร</li></ol></div>
+  <div class="grid">
+    <div class="sec"><h4>Expected Result</h4><ul><li>เวลาที่เหลือบนหน้า Beam ไม่เกิน 20 นาที (ประมาณ 30 − 10) ไม่ใช่ 30 นาทีเต็ม</li><li>เวลาหมดบนหน้า Beam ตรงกับ HH:MM บนหน้าบัตร</li></ul><div class="hint" style="margin-top:6px">ที่มา: SRS-280 AC ข้อ 5 "กด ชำระเงิน ใหม่ได้เวลาที่เหลือ"</div></div>
+    <div class="sec"><h4>Actual Result</h4><textarea class="actualbox" rows="4" placeholder="— บันทึกผลตอนทดสอบ —"></textarea></div>
+  </div>
+  <div class="sec"><h4>Status</h4><div class="statusrow">
+    <span class="opt pass" data-uid="tc-25318" data-st="pass">PASS</span>
+    <span class="opt fail" data-uid="tc-25318" data-st="fail">FAIL</span>
+    <span class="opt hold" data-uid="tc-25318" data-st="hold">HOLD</span>
+    <span class="opt block" data-uid="tc-25318" data-st="block">BLOCKED</span>
+    <span class="opt skip" data-uid="tc-25318" data-st="skip">SKIP</span>
+  </div></div>
+  <div class="sec jira-sec"><h4>🐞 Jira / Bug (ใส่ได้หลายลิงก์)</h4>
+    <div class="jira-list" data-uid="tc-25318"></div>
+    <div class="jira-add"><input type="text" class="jira-input" data-uid="tc-25318" placeholder="วางลิงก์ Jira หรือพิมพ์ TKH-123 แล้ว Enter"><button class="btn jira-btn" data-uid="tc-25318">+ เพิ่มลิงก์</button></div>
+  </div>
+
+</div></td></tr>
+
+<tr class="trow" data-feat="srs-beam" data-level="ui" data-prio="P1" data-kind="boundary" data-ui="yes" onclick="tg(this)">
+  <td><span class="tog">▸</span></td><td class="cid">TC-SRS-BP-D.5</td>
+  <td class="ctitle">กด "ชำระเงิน" ตอนเหลือไม่ถึง 2 นาที → ไม่ออก QR ใหม่ <span class="kd kd-bnd">Boundary</span></td>
+  <td class="lvl"><span class="lv lvl-ui">UI</span></td>
+  <td><span class="prio p1">P1</span></td>
+  <td class="status" data-uid="tc-25319"><span class="stb pending">รอเทส</span></td>
+  <td class="jira-cell" data-uid="tc-25319"></td>
+</tr>
+<tr class="detail"><td colspan="7"><div class="card">
+  <div class="h-title">กด "ชำระเงิน" ตอนเหลือไม่ถึง 2 นาที → ไม่ออก QR ใหม่</div>
+  <div class="h-prio"><a class="epic-tag" href="https://kitdi.atlassian.net/browse/SRS-279" target="_blank" rel="noopener" onclick="event.stopPropagation()" title="Epic SRS-279 ใน Jira">🧩 Epic SRS-279</a> · Priority: <b>P1</b> · UI · ประเภท: <b>Boundary</b> <span class="hint">(ขอบเวลา · ยอด 0)</span> · Epic SRS-279 ชำระเงินออนไลน์ (Beam) — ครบลูปผู้ซื้อ · หลังบ้าน</div>
+  <div class="sec"><div class="hint" style="padding:6px 8px;border-left:3px solid #d97706;background:rgba(217,119,6,.07)">📌 <b>หมายเหตุ:</b> ข้อความที่ขึ้นเมื่อเหลือไม่ถึง 2 นาทียังไม่เห็นในโค้ดว่าเขียนอะไร — จดข้อความจริงใน Actual · ถ้าไปถึงหน้า Beam ที่มี QR ใหม่ได้ = FAIL</div></div>
+  <div class="sec"><h4>Test Steps</h4><ol><li>สมัครงาน PAY ด้วยผู้ซื้อ C (หรือใช้ออเดอร์ใหม่) แล้วรอจนเหลือเวลาไม่ถึง 2 นาที (ผ่านไปเกิน 28 นาที) เปิดหน้าบัตรกดปุ่ม "ชำระเงิน"</li><li>ดูหน้าที่ขึ้นมา และดูว่าไปถึงหน้า Beam ได้หรือไม่</li></ol></div>
+  <div class="grid">
+    <div class="sec"><h4>Expected Result</h4><ul><li>ไม่ถูกพาไปหน้า Beam ที่มี QR ใหม่ ขึ้นหน้าบัตรพร้อมข้อความผิดพลาดหรือยังคงรอชำระ</li><li>พอเลย 30 นาทีหน้าบัตรเปลี่ยนเป็น "หมดเวลาชำระเงิน" ตามปกติ</li></ul><div class="hint" style="margin-top:6px">ที่มา: SRS-280 AC ข้อ 5 "เหลือไม่ถึง 2 นาทีไม่ออก QR ใหม่"</div></div>
+    <div class="sec"><h4>Actual Result</h4><textarea class="actualbox" rows="4" placeholder="— บันทึกผลตอนทดสอบ —"></textarea></div>
+  </div>
+  <div class="sec"><h4>Status</h4><div class="statusrow">
+    <span class="opt pass" data-uid="tc-25319" data-st="pass">PASS</span>
+    <span class="opt fail" data-uid="tc-25319" data-st="fail">FAIL</span>
+    <span class="opt hold" data-uid="tc-25319" data-st="hold">HOLD</span>
+    <span class="opt block" data-uid="tc-25319" data-st="block">BLOCKED</span>
+    <span class="opt skip" data-uid="tc-25319" data-st="skip">SKIP</span>
+  </div></div>
+  <div class="sec jira-sec"><h4>🐞 Jira / Bug (ใส่ได้หลายลิงก์)</h4>
+    <div class="jira-list" data-uid="tc-25319"></div>
+    <div class="jira-add"><input type="text" class="jira-input" data-uid="tc-25319" placeholder="วางลิงก์ Jira หรือพิมพ์ TKH-123 แล้ว Enter"><button class="btn jira-btn" data-uid="tc-25319">+ เพิ่มลิงก์</button></div>
+  </div>
+
+</div></td></tr>
+
+<tr class="trow" data-feat="srs-beam" data-level="ui" data-prio="P1" data-kind="boundary" data-ui="yes" onclick="tg(this)">
+  <td><span class="tog">▸</span></td><td class="cid">TC-SRS-BP-D.6</td>
+  <td class="ctitle">จ่ายตอนใกล้หมดเวลา (นาทีที่ 28–29) → ได้บัตร ไม่โดนยกเลิก <span class="kd kd-bnd">Boundary</span></td>
+  <td class="lvl"><span class="lv lvl-ui">UI</span></td>
+  <td><span class="prio p1">P1</span></td>
+  <td class="status" data-uid="tc-25320"><span class="stb pending">รอเทส</span></td>
+  <td class="jira-cell" data-uid="tc-25320"></td>
+</tr>
+<tr class="detail"><td colspan="7"><div class="card">
+  <div class="h-title">จ่ายตอนใกล้หมดเวลา (นาทีที่ 28–29) → ได้บัตร ไม่โดนยกเลิก</div>
+  <div class="h-prio"><a class="epic-tag" href="https://kitdi.atlassian.net/browse/SRS-279" target="_blank" rel="noopener" onclick="event.stopPropagation()" title="Epic SRS-279 ใน Jira">🧩 Epic SRS-279</a> · Priority: <b>P1</b> · UI · ประเภท: <b>Boundary</b> <span class="hint">(ขอบเวลา · ยอด 0)</span> · Epic SRS-279 ชำระเงินออนไลน์ (Beam) — ครบลูปผู้ซื้อ · หลังบ้าน</div>
+  <div class="sec"><div class="hint" style="padding:6px 8px;border-left:3px solid #d97706;background:rgba(217,119,6,.07)">📌 <b>หมายเหตุ:</b> เป็นข้อที่ต้องจับเวลาเอง · ถ้าได้ทั้งบัตรและอีเมล "หมดเวลาชำระเงิน" = FAIL ร้ายแรง</div></div>
+  <div class="sec"><h4>Test Steps</h4><ol><li>สมัครงาน PAY ด้วยผู้ซื้อ A เปิดหน้า Beam ค้างไว้ รอจนผ่านไป 28 นาที แล้วสแกน QR กด "Mark as Succeeded" ภายในนาทีที่ 28–29</li><li>รอจนเลย 35 นาทีนับจากสมัคร เปิดหน้าบัตรของ A และดูอีเมลของ A</li></ol></div>
+  <div class="grid">
+    <div class="sec"><h4>Expected Result</h4><ul><li>หน้าบัตรเป็น "พร้อมเข้าร่วมงาน" ป้าย "ชำระแล้ว" (ไม่ใช่ "หมดเวลาชำระเงิน")</li><li>ได้อีเมลบัตร ไม่ได้อีเมล "หมดเวลาชำระเงิน"</li></ul><div class="hint" style="margin-top:6px">ที่มา: SRS-280 AC ข้อ 2 "จ่ายทันวินาทีสุดท้ายต้องได้บัตร ไม่โดนยกเลิก"</div></div>
+    <div class="sec"><h4>Actual Result</h4><textarea class="actualbox" rows="4" placeholder="— บันทึกผลตอนทดสอบ —"></textarea></div>
+  </div>
+  <div class="sec"><h4>Status</h4><div class="statusrow">
+    <span class="opt pass" data-uid="tc-25320" data-st="pass">PASS</span>
+    <span class="opt fail" data-uid="tc-25320" data-st="fail">FAIL</span>
+    <span class="opt hold" data-uid="tc-25320" data-st="hold">HOLD</span>
+    <span class="opt block" data-uid="tc-25320" data-st="block">BLOCKED</span>
+    <span class="opt skip" data-uid="tc-25320" data-st="skip">SKIP</span>
+  </div></div>
+  <div class="sec jira-sec"><h4>🐞 Jira / Bug (ใส่ได้หลายลิงก์)</h4>
+    <div class="jira-list" data-uid="tc-25320"></div>
+    <div class="jira-add"><input type="text" class="jira-input" data-uid="tc-25320" placeholder="วางลิงก์ Jira หรือพิมพ์ TKH-123 แล้ว Enter"><button class="btn jira-btn" data-uid="tc-25320">+ เพิ่มลิงก์</button></div>
+  </div>
+
+</div></td></tr>
+
+<tr class="trow" data-feat="srs-beam" data-level="ui" data-prio="P1" data-kind="exception" data-ui="yes" onclick="tg(this)">
+  <td><span class="tog">▸</span></td><td class="cid">TC-SRS-BP-D.7</td>
+  <td class="ctitle">หมดเวลาแล้วไปสแกน QR เก่า → จ่ายไม่ได้ ไม่มีเงินเข้า และบัตรไม่เปลี่ยน <span class="kd kd-exc">Exception</span></td>
+  <td class="lvl"><span class="lv lvl-ui">UI</span></td>
+  <td><span class="prio p1">P1</span></td>
+  <td class="status" data-uid="tc-25321"><span class="stb pending">รอเทส</span></td>
+  <td class="jira-cell" data-uid="tc-25321"></td>
+</tr>
+<tr class="detail"><td colspan="7"><div class="card">
+  <div class="h-title">หมดเวลาแล้วไปสแกน QR เก่า → จ่ายไม่ได้ ไม่มีเงินเข้า และบัตรไม่เปลี่ยน</div>
+  <div class="h-prio"><a class="epic-tag" href="https://kitdi.atlassian.net/browse/SRS-279" target="_blank" rel="noopener" onclick="event.stopPropagation()" title="Epic SRS-279 ใน Jira">🧩 Epic SRS-279</a> · Priority: <b>P1</b> · UI · ประเภท: <b>Exception</b> <span class="hint">(หมดเวลา · ยกเลิก · คืนเงิน)</span> · Epic SRS-279 ชำระเงินออนไลน์ (Beam) — ครบลูปผู้ซื้อ · หลังบ้าน</div>
+  <div class="sec"><div class="hint" style="padding:6px 8px;border-left:3px solid #d97706;background:rgba(217,119,6,.07)">📌 <b>หมายเหตุ:</b> ถ้า Playground ยอมให้จ่ายได้แล้วบัตรกลับมาเป็นชำระแล้ว = FAIL (ลิงก์ต้องถูกปิดก่อนคืนที่นั่ง)</div></div>
+  <div class="sec"><h4>Test Steps</h4><ol><li>ใช้หน้า Beam ของรายการที่หมดเวลาแล้วใน D.1 (เปิดจากประวัติ Chrome หรือเปิดแท็บค้างไว้) แล้วลองสแกน QR เดิมกด "Mark as Succeeded"</li><li>เปิดหน้าบัตรของรายการนั้น และดูรายละเอียดผู้ลงทะเบียนในหลังบ้าน</li></ol></div>
+  <div class="grid">
+    <div class="sec"><h4>Expected Result</h4><ul><li>หน้า Beam แจ้งว่าลิงก์หมดอายุหรือใช้ไม่ได้ (จ่ายไม่ได้)</li><li>หน้าบัตรยังเป็น "หมดเวลาชำระเงิน" ไม่กลับมาเป็นชำระแล้ว</li><li>หลังบ้านรายการเป็นยกเลิก ไม่มีเลขอ้างอิงการจ่ายเกิดขึ้นใหม่</li></ul><div class="hint" style="margin-top:6px">ที่มา: SRS-280 AC ข้อ 2 "ระบบปิดลิงก์จ่ายใน Beam ก่อน"</div></div>
+    <div class="sec"><h4>Actual Result</h4><textarea class="actualbox" rows="4" placeholder="— บันทึกผลตอนทดสอบ —"></textarea></div>
+  </div>
+  <div class="sec"><h4>Status</h4><div class="statusrow">
+    <span class="opt pass" data-uid="tc-25321" data-st="pass">PASS</span>
+    <span class="opt fail" data-uid="tc-25321" data-st="fail">FAIL</span>
+    <span class="opt hold" data-uid="tc-25321" data-st="hold">HOLD</span>
+    <span class="opt block" data-uid="tc-25321" data-st="block">BLOCKED</span>
+    <span class="opt skip" data-uid="tc-25321" data-st="skip">SKIP</span>
+  </div></div>
+  <div class="sec jira-sec"><h4>🐞 Jira / Bug (ใส่ได้หลายลิงก์)</h4>
+    <div class="jira-list" data-uid="tc-25321"></div>
+    <div class="jira-add"><input type="text" class="jira-input" data-uid="tc-25321" placeholder="วางลิงก์ Jira หรือพิมพ์ TKH-123 แล้ว Enter"><button class="btn jira-btn" data-uid="tc-25321">+ เพิ่มลิงก์</button></div>
+  </div>
+
+</div></td></tr>
+
+<tr class="featrow" data-featkey="bp-my"><td colspan="7">📁 E · บัตรของฉัน: ตัวกรอง 6 สถานะ · ส่งบัตรให้เพื่อน (SRS-279) <span class="rp"><span class="lv lvl-ui">🌐 4</span></span> <span class="epic-owner-wrap">👤 <select class="feat-owner" data-featkey="bp-my"><option value="">— ผู้รับผิดชอบ —</option><option>Wanlee T (Ice)</option><option>Kachain B (Moss)</option></select></span></td></tr>
+<tr class="trow" data-feat="srs-beam" data-level="ui" data-prio="P0" data-kind="happy" data-ui="yes" onclick="tg(this)">
+  <td><span class="tog">▸</span></td><td class="cid">TC-SRS-BP-E.1</td>
+  <td class="ctitle">ตัวกรองบนหน้า "บัตรของฉัน" มี 6 สถานะ และการ์ดแต่ละใบอยู่ถูกแท็บ <span class="kd kd-happy">Happy Path</span></td>
+  <td class="lvl"><span class="lv lvl-ui">UI</span></td>
+  <td><span class="prio p0">P0</span></td>
+  <td class="status" data-uid="tc-25322"><span class="stb pending">รอเทส</span></td>
+  <td class="jira-cell" data-uid="tc-25322"></td>
+</tr>
+<tr class="detail"><td colspan="7"><div class="card">
+  <div class="h-title">ตัวกรองบนหน้า "บัตรของฉัน" มี 6 สถานะ และการ์ดแต่ละใบอยู่ถูกแท็บ</div>
+  <div class="h-prio"><a class="epic-tag" href="https://kitdi.atlassian.net/browse/SRS-279" target="_blank" rel="noopener" onclick="event.stopPropagation()" title="Epic SRS-279 ใน Jira">🧩 Epic SRS-279</a> · Priority: <b>P0</b> · UI · ประเภท: <b>Happy Path</b> <span class="hint">(flow ปกติ)</span> · Epic SRS-279 ชำระเงินออนไลน์ (Beam) — ครบลูปผู้ซื้อ · หลังบ้าน</div>
+  <div class="sec"><div class="hint" style="padding:6px 8px;border-left:3px solid #d97706;background:rgba(217,119,6,.07)">📌 <b>หมายเหตุ:</b> ทำหลังมีรายการหลายสถานะจาก A–D และ F · ถ้าเทสแรกๆ ยังไม่มีให้ตั้งเป็น HOLD แล้วกลับมาทำตอนท้าย</div></div>
+  <div class="sec"><h4>Test Steps</h4><ol><li>เปิดเว็บ AffTech (UAT) เข้าสู่ระบบด้วยอีเมลของผู้ซื้อ A แล้วเปิด "บัตรของฉัน" ดูแถบตัวกรองด้านบน</li><li>กดทีละแท็บ: "รอชำระเงิน" · "รอตรวจสอบ" · "รอคิว" · "พร้อมเข้างาน" · "ผ่านมาแล้ว" · "ยกเลิก" ดูการ์ดที่อยู่ในแต่ละแท็บและข้อความเมื่อแท็บว่าง</li></ol></div>
+  <div class="grid">
+    <div class="sec"><h4>Expected Result</h4><ul><li>มีแท็บครบ 6 อัน ชื่อตามนี้ ไม่มีแท็บ "กำลังชำระเงิน"</li><li>ค้างจ่ายอยู่แท็บ "รอชำระเงิน" · ส่งสลิปแล้วอยู่ "รอตรวจสอบ" · ชำระแล้วและงานยังไม่จบอยู่ "พร้อมเข้างาน" · ยกเลิก/หมดเวลา/คืนเงินอยู่ "ยกเลิก"</li><li>แท็บที่ว่างมีข้อความอธิบาย เช่น แท็บ "รอชำระเงิน" ว่าง ขึ้น "รายการที่ต้องชำระออนไลน์จะขึ้นที่นี่ พร้อมเวลาที่ต้องชำระให้ทัน"</li></ul><div class="hint" style="margin-top:6px">ที่มา: SRS-279 มติ "หน้าบัตรของฉันมีตัวกรอง 6 สถานะ ผูกกับสถานะหลังบ้าน"</div></div>
+    <div class="sec"><h4>Actual Result</h4><textarea class="actualbox" rows="4" placeholder="— บันทึกผลตอนทดสอบ —"></textarea></div>
+  </div>
+  <div class="sec"><h4>Status</h4><div class="statusrow">
+    <span class="opt pass" data-uid="tc-25322" data-st="pass">PASS</span>
+    <span class="opt fail" data-uid="tc-25322" data-st="fail">FAIL</span>
+    <span class="opt hold" data-uid="tc-25322" data-st="hold">HOLD</span>
+    <span class="opt block" data-uid="tc-25322" data-st="block">BLOCKED</span>
+    <span class="opt skip" data-uid="tc-25322" data-st="skip">SKIP</span>
+  </div></div>
+  <div class="sec jira-sec"><h4>🐞 Jira / Bug (ใส่ได้หลายลิงก์)</h4>
+    <div class="jira-list" data-uid="tc-25322"></div>
+    <div class="jira-add"><input type="text" class="jira-input" data-uid="tc-25322" placeholder="วางลิงก์ Jira หรือพิมพ์ TKH-123 แล้ว Enter"><button class="btn jira-btn" data-uid="tc-25322">+ เพิ่มลิงก์</button></div>
+  </div>
+
+</div></td></tr>
+
+<tr class="trow" data-feat="srs-beam" data-level="ui" data-prio="P1" data-kind="exception" data-ui="yes" onclick="tg(this)">
+  <td><span class="tog">▸</span></td><td class="cid">TC-SRS-BP-E.2</td>
+  <td class="ctitle">การ์ดยกเลิกบอกเหตุ: "หมดเวลาชำระเงิน" และ "คืนเงินแล้ว" <span class="kd kd-exc">Exception</span></td>
+  <td class="lvl"><span class="lv lvl-ui">UI</span></td>
+  <td><span class="prio p1">P1</span></td>
+  <td class="status" data-uid="tc-25323"><span class="stb pending">รอเทส</span></td>
+  <td class="jira-cell" data-uid="tc-25323"></td>
+</tr>
+<tr class="detail"><td colspan="7"><div class="card">
+  <div class="h-title">การ์ดยกเลิกบอกเหตุ: "หมดเวลาชำระเงิน" และ "คืนเงินแล้ว"</div>
+  <div class="h-prio"><a class="epic-tag" href="https://kitdi.atlassian.net/browse/SRS-279" target="_blank" rel="noopener" onclick="event.stopPropagation()" title="Epic SRS-279 ใน Jira">🧩 Epic SRS-279</a> · Priority: <b>P1</b> · UI · ประเภท: <b>Exception</b> <span class="hint">(หมดเวลา · ยกเลิก · คืนเงิน)</span> · Epic SRS-279 ชำระเงินออนไลน์ (Beam) — ครบลูปผู้ซื้อ · หลังบ้าน</div>
+  <div class="sec"><div class="hint" style="padding:6px 8px;border-left:3px solid #d97706;background:rgba(217,119,6,.07)">📌 <b>หมายเหตุ:</b> ทำหลัง D.1 และ F.3</div></div>
+  <div class="sec"><h4>Test Steps</h4><ol><li>เปิดเว็บ AffTech (UAT) เข้าสู่ระบบด้วยอีเมลของผู้ซื้อ A แล้วเปิด "บัตรของฉัน" กดแท็บ "ยกเลิก" ดูป้ายบนการ์ดทุกใบ (ต้องมีรายการหมดเวลาจาก D.1 และรายการคืนเงินจาก F.3)</li></ol></div>
+  <div class="grid">
+    <div class="sec"><h4>Expected Result</h4><ul><li>การ์ดที่ยกเลิกเพราะไม่จ่ายในเวลาขึ้นป้าย "หมดเวลาชำระเงิน"</li><li>การ์ดที่แอดมินคืนเงินแล้วขึ้นป้าย "คืนเงินแล้ว"</li><li>ทั้งสองใบไม่มีปุ่มชำระเงินหรือปุ่มเข้าห้อง</li></ul><div class="hint" style="margin-top:6px">ที่มา: SRS-279 ตัวกรองผูกกับสถานะหลังบ้าน · SRS-280 AC ข้อ 4</div></div>
+    <div class="sec"><h4>Actual Result</h4><textarea class="actualbox" rows="4" placeholder="— บันทึกผลตอนทดสอบ —"></textarea></div>
+  </div>
+  <div class="sec"><h4>Status</h4><div class="statusrow">
+    <span class="opt pass" data-uid="tc-25323" data-st="pass">PASS</span>
+    <span class="opt fail" data-uid="tc-25323" data-st="fail">FAIL</span>
+    <span class="opt hold" data-uid="tc-25323" data-st="hold">HOLD</span>
+    <span class="opt block" data-uid="tc-25323" data-st="block">BLOCKED</span>
+    <span class="opt skip" data-uid="tc-25323" data-st="skip">SKIP</span>
+  </div></div>
+  <div class="sec jira-sec"><h4>🐞 Jira / Bug (ใส่ได้หลายลิงก์)</h4>
+    <div class="jira-list" data-uid="tc-25323"></div>
+    <div class="jira-add"><input type="text" class="jira-input" data-uid="tc-25323" placeholder="วางลิงก์ Jira หรือพิมพ์ TKH-123 แล้ว Enter"><button class="btn jira-btn" data-uid="tc-25323">+ เพิ่มลิงก์</button></div>
+  </div>
+
+</div></td></tr>
+
+<tr class="trow" data-feat="srs-beam" data-level="ui" data-prio="P1" data-kind="boundary" data-ui="yes" onclick="tg(this)">
+  <td><span class="tog">▸</span></td><td class="cid">TC-SRS-BP-E.3</td>
+  <td class="ctitle">ออเดอร์หลายใบค้างจ่าย → ปุ่มจ่ายต่อมีที่ใบแรกใบเดียว <span class="kd kd-bnd">Boundary</span></td>
+  <td class="lvl"><span class="lv lvl-ui">UI</span></td>
+  <td><span class="prio p1">P1</span></td>
+  <td class="status" data-uid="tc-25324"><span class="stb pending">รอเทส</span></td>
+  <td class="jira-cell" data-uid="tc-25324"></td>
+</tr>
+<tr class="detail"><td colspan="7"><div class="card">
+  <div class="h-title">ออเดอร์หลายใบค้างจ่าย → ปุ่มจ่ายต่อมีที่ใบแรกใบเดียว</div>
+  <div class="h-prio"><a class="epic-tag" href="https://kitdi.atlassian.net/browse/SRS-279" target="_blank" rel="noopener" onclick="event.stopPropagation()" title="Epic SRS-279 ใน Jira">🧩 Epic SRS-279</a> · Priority: <b>P1</b> · UI · ประเภท: <b>Boundary</b> <span class="hint">(ขอบเวลา · ยอด 0)</span> · Epic SRS-279 ชำระเงินออนไลน์ (Beam) — ครบลูปผู้ซื้อ · หลังบ้าน</div>
+  <div class="sec"><h4>Test Steps</h4><ol><li>ลงทะเบียนงาน PAY ด้วยผู้ซื้อ B 2 ที่นั่ง เลือก QR กด "ไปหน้าชำระเงิน" แล้วปิดแท็บ เปิดเว็บ AffTech (UAT) เข้าสู่ระบบด้วยอีเมลของผู้ซื้อ B แล้วเปิด "บัตรของฉัน" ดูแท็บ "รอชำระเงิน"</li></ol></div>
+  <div class="grid">
+    <div class="sec"><h4>Expected Result</h4><ul><li>มีการ์ดของออเดอร์นี้ที่แสดงเวลา "ชำระภายใน HH:MM น." และปุ่มจ่ายต่อเพียงปุ่มเดียวต่อออเดอร์</li><li>การ์ดใบอื่นของออเดอร์เดียวกันไม่มีปุ่มจ่ายต่อซ้ำ (1 ออเดอร์ 1 ลิงก์จ่าย)</li></ul><div class="hint" style="margin-top:6px">ที่มา: SRS-278 "1 ออเดอร์ 1 ลิงก์จ่าย" (โค้ด my-tickets แสดงปุ่มเฉพาะใบแรก)</div></div>
+    <div class="sec"><h4>Actual Result</h4><textarea class="actualbox" rows="4" placeholder="— บันทึกผลตอนทดสอบ —"></textarea></div>
+  </div>
+  <div class="sec"><h4>Status</h4><div class="statusrow">
+    <span class="opt pass" data-uid="tc-25324" data-st="pass">PASS</span>
+    <span class="opt fail" data-uid="tc-25324" data-st="fail">FAIL</span>
+    <span class="opt hold" data-uid="tc-25324" data-st="hold">HOLD</span>
+    <span class="opt block" data-uid="tc-25324" data-st="block">BLOCKED</span>
+    <span class="opt skip" data-uid="tc-25324" data-st="skip">SKIP</span>
+  </div></div>
+  <div class="sec jira-sec"><h4>🐞 Jira / Bug (ใส่ได้หลายลิงก์)</h4>
+    <div class="jira-list" data-uid="tc-25324"></div>
+    <div class="jira-add"><input type="text" class="jira-input" data-uid="tc-25324" placeholder="วางลิงก์ Jira หรือพิมพ์ TKH-123 แล้ว Enter"><button class="btn jira-btn" data-uid="tc-25324">+ เพิ่มลิงก์</button></div>
+  </div>
+
+</div></td></tr>
+
+<tr class="trow" data-feat="srs-beam" data-level="ui" data-prio="P1" data-kind="permission" data-ui="yes" onclick="tg(this)">
+  <td><span class="tog">▸</span></td><td class="cid">TC-SRS-BP-E.4</td>
+  <td class="ctitle">ส่งบัตรให้เพื่อน: ออเดอร์ที่ยังรอชำระไม่มีลิงก์ส่งบัตร ชำระแล้วจึงมี <span class="kd kd-perm">Permission</span></td>
+  <td class="lvl"><span class="lv lvl-ui">UI</span></td>
+  <td><span class="prio p1">P1</span></td>
+  <td class="status" data-uid="tc-25325"><span class="stb pending">รอเทส</span></td>
+  <td class="jira-cell" data-uid="tc-25325"></td>
+</tr>
+<tr class="detail"><td colspan="7"><div class="card">
+  <div class="h-title">ส่งบัตรให้เพื่อน: ออเดอร์ที่ยังรอชำระไม่มีลิงก์ส่งบัตร ชำระแล้วจึงมี</div>
+  <div class="h-prio"><a class="epic-tag" href="https://kitdi.atlassian.net/browse/SRS-279" target="_blank" rel="noopener" onclick="event.stopPropagation()" title="Epic SRS-279 ใน Jira">🧩 Epic SRS-279</a> · Priority: <b>P1</b> · UI · ประเภท: <b>Permission</b> <span class="hint">(ใครเห็นปุ่ม/ทำได้)</span> · Epic SRS-279 ชำระเงินออนไลน์ (Beam) — ครบลูปผู้ซื้อ · หลังบ้าน</div>
+  <div class="sec"><div class="hint" style="padding:6px 8px;border-left:3px solid #d97706;background:rgba(217,119,6,.07)">📌 <b>หมายเหตุ:</b> ข้อที่ Tan ฝาก (5.11) · ต้องเป็นออเดอร์ใหม่ที่ยังไม่เคยจ่าย ห้ามใช้ออเดอร์เก่า</div></div>
+  <div class="sec"><h4>Test Steps</h4><ol><li>ใช้ออเดอร์หลายใบของผู้ซื้อ B ที่ค้างจ่ายจาก E.3 เปิดหน้าบัตรของ B ดูส่วนด้านล่างหาข้อความ/ลิงก์ "ส่งบัตรให้เพื่อน"</li><li>จ่ายออเดอร์นั้นให้สำเร็จ (กด "ชำระเงิน" → ที่หน้า Beam สแกน QR ด้วยกล้องมือถือ แล้วกด "Mark as Succeeded") แล้วกลับมาหน้าบัตรของ B ดูอีกครั้ง</li></ol></div>
+  <div class="grid">
+    <div class="sec"><h4>Expected Result</h4><ul><li>ขั้นที่ 1 (ยังรอชำระ) ไม่มีลิงก์หรือปุ่ม "ส่งบัตรให้เพื่อน" ทุกใบของออเดอร์</li><li>ขั้นที่ 2 (ชำระแล้ว) ลิงก์ส่งบัตรให้เพื่อนโผล่ที่ใบที่ชำระแล้ว</li></ul><div class="hint" style="margin-top:6px">ที่มา: ผลเทสของ Tan ข้อ 5.11 (แก้แล้ว: แสดงเฉพาะใบที่ชำระแล้ว) — ฝากเทสซ้ำด้วยออเดอร์หลายใบใหม่</div></div>
+    <div class="sec"><h4>Actual Result</h4><textarea class="actualbox" rows="4" placeholder="— บันทึกผลตอนทดสอบ —"></textarea></div>
+  </div>
+  <div class="sec"><h4>Status</h4><div class="statusrow">
+    <span class="opt pass" data-uid="tc-25325" data-st="pass">PASS</span>
+    <span class="opt fail" data-uid="tc-25325" data-st="fail">FAIL</span>
+    <span class="opt hold" data-uid="tc-25325" data-st="hold">HOLD</span>
+    <span class="opt block" data-uid="tc-25325" data-st="block">BLOCKED</span>
+    <span class="opt skip" data-uid="tc-25325" data-st="skip">SKIP</span>
+  </div></div>
+  <div class="sec jira-sec"><h4>🐞 Jira / Bug (ใส่ได้หลายลิงก์)</h4>
+    <div class="jira-list" data-uid="tc-25325"></div>
+    <div class="jira-add"><input type="text" class="jira-input" data-uid="tc-25325" placeholder="วางลิงก์ Jira หรือพิมพ์ TKH-123 แล้ว Enter"><button class="btn jira-btn" data-uid="tc-25325">+ เพิ่มลิงก์</button></div>
+  </div>
+
+</div></td></tr>
+
+<tr class="featrow" data-featkey="bp-admin"><td colspan="7">📁 F · หลังบ้าน: รายการสมัคร · ยกเลิก · คืนเงิน (SRS-278 · SRS-286) <span class="rp"><span class="lv lvl-ui">🌐 9</span></span> <span class="epic-owner-wrap">👤 <select class="feat-owner" data-featkey="bp-admin"><option value="">— ผู้รับผิดชอบ —</option><option>Wanlee T (Ice)</option><option>Kachain B (Moss)</option></select></span></td></tr>
+<tr class="trow" data-feat="srs-beam" data-level="ui" data-prio="P0" data-kind="happy" data-ui="yes" onclick="tg(this)">
+  <td><span class="tog">▸</span></td><td class="cid">TC-SRS-BP-F.1</td>
+  <td class="ctitle">รายการที่จ่ายผ่าน Beam มีป้าย "Beam" เป็น "ชำระแล้ว" เอง และหน้ารายละเอียดมีเลขอ้างอิง <span class="kd kd-happy">Happy Path</span></td>
+  <td class="lvl"><span class="lv lvl-ui">UI</span></td>
+  <td><span class="prio p0">P0</span></td>
+  <td class="status" data-uid="tc-25326"><span class="stb pending">รอเทส</span></td>
+  <td class="jira-cell" data-uid="tc-25326"></td>
+</tr>
+<tr class="detail"><td colspan="7"><div class="card">
+  <div class="h-title">รายการที่จ่ายผ่าน Beam มีป้าย "Beam" เป็น "ชำระแล้ว" เอง และหน้ารายละเอียดมีเลขอ้างอิง</div>
+  <div class="h-prio"><a class="epic-tag" href="https://kitdi.atlassian.net/browse/SRS-279" target="_blank" rel="noopener" onclick="event.stopPropagation()" title="Epic SRS-279 ใน Jira">🧩 Epic SRS-279</a> · Priority: <b>P0</b> · UI · ประเภท: <b>Happy Path</b> <span class="hint">(flow ปกติ)</span> · Epic SRS-279 ชำระเงินออนไลน์ (Beam) — ครบลูปผู้ซื้อ · หลังบ้าน</div>
+  <div class="sec"><h4>Test Steps</h4><ol><li>เปิดหลังบ้าน AffTech (UAT) แล้วเข้าสู่ระบบด้วยบัญชีแอดมิน กดเมนู "รายการอีเวนต์" เลือกงาน PAY เปิดรายชื่อผู้ลงทะเบียน หาแถวของผู้ซื้อ A (จ่ายแล้วจาก C.1) ดูป้ายท้ายแถว</li><li>กดชื่อผู้ซื้อ A เพื่อเปิดหน้ารายละเอียด ดูช่องข้อมูลการชำระเงิน และปุ่มด้านบน</li></ol></div>
+  <div class="grid">
+    <div class="sec"><h4>Expected Result</h4><ul><li>แถวของ A มีป้าย "Beam" และสถานะ "ชำระแล้ว" โดยแอดมินไม่ได้กดอะไร</li><li>หน้ารายละเอียดมีช่อง "จ่ายจริงใน Beam" (ขึ้นว่า QR PromptPay) · "เลขอ้างอิง Beam (charge)" · "ลิงก์จ่าย Beam" ที่คัดลอกได้</li><li>ไม่มีช่องสลิปให้ดู และไม่มีปุ่ม "ยืนยันชำระ" ให้แอดมินกดซ้ำ</li></ul><div class="hint" style="margin-top:6px">ที่มา: SRS-278 Journey แอดมิน "รายการสมัคร: ป้าย Beam + เลขอ้างอิงธุรกรรม · เป็น ชำระแล้ว เอง ไม่ต้องกดยืนยัน"</div></div>
+    <div class="sec"><h4>Actual Result</h4><textarea class="actualbox" rows="4" placeholder="— บันทึกผลตอนทดสอบ —"></textarea></div>
+  </div>
+  <div class="sec"><h4>Status</h4><div class="statusrow">
+    <span class="opt pass" data-uid="tc-25326" data-st="pass">PASS</span>
+    <span class="opt fail" data-uid="tc-25326" data-st="fail">FAIL</span>
+    <span class="opt hold" data-uid="tc-25326" data-st="hold">HOLD</span>
+    <span class="opt block" data-uid="tc-25326" data-st="block">BLOCKED</span>
+    <span class="opt skip" data-uid="tc-25326" data-st="skip">SKIP</span>
+  </div></div>
+  <div class="sec jira-sec"><h4>🐞 Jira / Bug (ใส่ได้หลายลิงก์)</h4>
+    <div class="jira-list" data-uid="tc-25326"></div>
+    <div class="jira-add"><input type="text" class="jira-input" data-uid="tc-25326" placeholder="วางลิงก์ Jira หรือพิมพ์ TKH-123 แล้ว Enter"><button class="btn jira-btn" data-uid="tc-25326">+ เพิ่มลิงก์</button></div>
+  </div>
+
+</div></td></tr>
+
+<tr class="trow" data-feat="srs-beam" data-level="ui" data-prio="P1" data-kind="exception" data-ui="yes" onclick="tg(this)">
+  <td><span class="tog">▸</span></td><td class="cid">TC-SRS-BP-F.2</td>
+  <td class="ctitle">รายการที่ยังรอจ่าย → หลังบ้านมีแต่ "ยกเลิกรายการ" และยกเลิกแล้วจ่ายต่อไม่ได้ <span class="kd kd-exc">Exception</span></td>
+  <td class="lvl"><span class="lv lvl-ui">UI</span></td>
+  <td><span class="prio p1">P1</span></td>
+  <td class="status" data-uid="tc-25327"><span class="stb pending">รอเทส</span></td>
+  <td class="jira-cell" data-uid="tc-25327"></td>
+</tr>
+<tr class="detail"><td colspan="7"><div class="card">
+  <div class="h-title">รายการที่ยังรอจ่าย → หลังบ้านมีแต่ "ยกเลิกรายการ" และยกเลิกแล้วจ่ายต่อไม่ได้</div>
+  <div class="h-prio"><a class="epic-tag" href="https://kitdi.atlassian.net/browse/SRS-279" target="_blank" rel="noopener" onclick="event.stopPropagation()" title="Epic SRS-279 ใน Jira">🧩 Epic SRS-279</a> · Priority: <b>P1</b> · UI · ประเภท: <b>Exception</b> <span class="hint">(หมดเวลา · ยกเลิก · คืนเงิน)</span> · Epic SRS-279 ชำระเงินออนไลน์ (Beam) — ครบลูปผู้ซื้อ · หลังบ้าน</div>
+  <div class="sec"><div class="hint" style="padding:6px 8px;border-left:3px solid #d97706;background:rgba(217,119,6,.07)">📌 <b>หมายเหตุ:</b> ถ้าจ่ายสำเร็จหลังยกเลิกและบัตรกลับมา = FAIL ร้ายแรง</div></div>
+  <div class="sec"><h4>Test Steps</h4><ol><li>เปิดหน้างาน PAY บนเว็บ AffTech (UAT) กดลงทะเบียน กรอกข้อมูลด้วยอีเมลของผู้ซื้อ C เลือกช่องทาง "QR PromptPay" กด "ไปหน้าชำระเงิน" แล้วรอจนเว็บพาไปหน้า Beam แล้วจดหน้า Beam ค้างไว้ในแท็บหนึ่ง เปิดหลังบ้าน AffTech (UAT) แล้วเข้าสู่ระบบด้วยบัญชีแอดมิน กดเมนู "รายการอีเวนต์" เลือกงาน PAY เปิดรายชื่อผู้ลงทะเบียน แล้วกดชื่อผู้ซื้อ C เพื่อเปิดหน้ารายละเอียดผู้ลงทะเบียน</li><li>ดูกล่องสถานะการชำระเงินและปุ่มทั้งหมดของหน้านี้ แล้วกด "ยกเลิกรายการ" ดูหน้าต่างยืนยัน และกด "ยกเลิกรายการ" ในหน้าต่าง</li><li>กลับไปแท็บหน้า Beam ลองสแกน QR กด "Mark as Succeeded" แล้วดูหน้าบัตรของผู้ซื้อ C</li></ol></div>
+  <div class="grid">
+    <div class="sec"><h4>Expected Result</h4><ul><li>ขั้นที่ 2 ขึ้น "รอผู้ซื้อชำระผ่าน Beam — จ่ายแล้วระบบยืนยันเอง" และมีเฉพาะปุ่ม "ยกเลิกรายการ" (ไม่มี "ยืนยันชำระ" / "ปฏิเสธ")</li><li>หน้าต่างถาม "ยกเลิกรายการนี้?" บอกว่าระบบจะปิดลิงก์จ่ายใน Beam ผู้ซื้อจ่ายไม่ได้อีก คืนที่นั่ง และแจ้งผู้ลงทะเบียนทางอีเมล</li><li>หลังยืนยันขึ้น "ยกเลิกรายการแล้ว · ปิดลิงก์จ่ายใน Beam แล้ว"</li><li>ขั้นที่ 3 หน้า Beam จ่ายไม่ได้ (ลิงก์ถูกปิด) และหน้าบัตรของ C เป็นยกเลิก ไม่กลับมาเป็นชำระแล้ว</li></ul><div class="hint" style="margin-top:6px">ที่มา: SRS-286 (หลังบ้านรอจ่ายออนไลน์: ยกเลิก = ปิดลิงก์ + คืนที่นั่ง)</div></div>
+    <div class="sec"><h4>Actual Result</h4><textarea class="actualbox" rows="4" placeholder="— บันทึกผลตอนทดสอบ —"></textarea></div>
+  </div>
+  <div class="sec"><h4>Status</h4><div class="statusrow">
+    <span class="opt pass" data-uid="tc-25327" data-st="pass">PASS</span>
+    <span class="opt fail" data-uid="tc-25327" data-st="fail">FAIL</span>
+    <span class="opt hold" data-uid="tc-25327" data-st="hold">HOLD</span>
+    <span class="opt block" data-uid="tc-25327" data-st="block">BLOCKED</span>
+    <span class="opt skip" data-uid="tc-25327" data-st="skip">SKIP</span>
+  </div></div>
+  <div class="sec jira-sec"><h4>🐞 Jira / Bug (ใส่ได้หลายลิงก์)</h4>
+    <div class="jira-list" data-uid="tc-25327"></div>
+    <div class="jira-add"><input type="text" class="jira-input" data-uid="tc-25327" placeholder="วางลิงก์ Jira หรือพิมพ์ TKH-123 แล้ว Enter"><button class="btn jira-btn" data-uid="tc-25327">+ เพิ่มลิงก์</button></div>
+  </div>
+
+</div></td></tr>
+
+<tr class="trow" data-feat="srs-beam" data-level="ui" data-prio="P0" data-kind="exception" data-ui="yes" onclick="tg(this)">
+  <td><span class="tog">▸</span></td><td class="cid">TC-SRS-BP-F.3</td>
+  <td class="ctitle">แอดมินกด "ยกเลิก + คืนเงิน" รายการที่จ่ายด้วย QR → คืนผ่าน Beam เต็มจำนวน บัตรเป็น "คืนเงินแล้ว" <span class="kd kd-exc">Exception</span></td>
+  <td class="lvl"><span class="lv lvl-ui">UI</span></td>
+  <td><span class="prio p0">P0</span></td>
+  <td class="status" data-uid="tc-25328"><span class="stb pending">รอเทส</span></td>
+  <td class="jira-cell" data-uid="tc-25328"></td>
+</tr>
+<tr class="detail"><td colspan="7"><div class="card">
+  <div class="h-title">แอดมินกด "ยกเลิก + คืนเงิน" รายการที่จ่ายด้วย QR → คืนผ่าน Beam เต็มจำนวน บัตรเป็น "คืนเงินแล้ว"</div>
+  <div class="h-prio"><a class="epic-tag" href="https://kitdi.atlassian.net/browse/SRS-279" target="_blank" rel="noopener" onclick="event.stopPropagation()" title="Epic SRS-279 ใน Jira">🧩 Epic SRS-279</a> · Priority: <b>P0</b> · UI · ประเภท: <b>Exception</b> <span class="hint">(หมดเวลา · ยกเลิก · คืนเงิน)</span> · Epic SRS-279 ชำระเงินออนไลน์ (Beam) — ครบลูปผู้ซื้อ · หลังบ้าน</div>
+  <div class="sec"><div class="hint" style="padding:6px 8px;border-left:3px solid #d97706;background:rgba(217,119,6,.07)">📌 <b>หมายเหตุ:</b> เป็นเงินทดลองของ Playground จึงกดได้ · ใช้รายการของ A จาก C.1 (ถ้ายังต้องใช้ A ต่อให้ใช้ C จาก C.6 แทน)</div></div>
+  <div class="sec"><h4>Test Steps</h4><ol><li>เปิดหลังบ้าน AffTech (UAT) แล้วเข้าสู่ระบบด้วยบัญชีแอดมิน กดเมนู "รายการอีเวนต์" เลือกงาน PAY เปิดรายชื่อผู้ลงทะเบียน แล้วกดชื่อผู้ซื้อ A เพื่อเปิดหน้ารายละเอียดผู้ลงทะเบียน (รายการของ A ที่จ่ายแล้ว) ดูปุ่มด้านบนของหน้า</li><li>กด "ยกเลิก + คืนเงิน" อ่านหน้าต่าง "ยกเลิกและคืนเงิน?" ใส่เหตุผลในช่องเหตุผล แล้วกดปุ่มยืนยัน "คืน 10 บาท" (ปุ่มเขียนยอดจริง)</li><li>ดูข้อความที่ขึ้นหลังกด และดูกล่องสถานะของหน้านี้</li><li>เปิดเว็บ AffTech (UAT) เข้าสู่ระบบด้วยอีเมลของผู้ซื้อ A แล้วเปิด "บัตรของฉัน" ดูแท็บ "ยกเลิก"</li></ol></div>
+  <div class="grid">
+    <div class="sec"><h4>Expected Result</h4><ul><li>ขั้นที่ 1 มีปุ่ม "ยกเลิก + คืนเงิน" (รายการจ่ายแล้ว)</li><li>ขั้นที่ 2 หน้าต่างบอกว่าจะ "คืนเงิน … ผ่าน Beam เข้าช่องทางเดิมของผู้ซื้อทันที — สั่งแล้วยกเลิกไม่ได้" และบอกว่าใบเสร็จของออเดอร์จะถูกยกเลิก</li><li>ขั้นที่ 3 ขึ้น "ยกเลิกแล้ว · คืน 10 บาท ผ่าน Beam แล้ว" และกล่องสถานะบอก "ยกเลิกและคืนเงินแล้ว · ผ่าน Beam"</li><li>ขั้นที่ 4 การ์ดอยู่แท็บ "ยกเลิก" ป้าย "คืนเงินแล้ว" ไม่มีปุ่มเข้าห้อง</li></ul><div class="hint" style="margin-top:6px">ที่มา: SRS-279 มติคืนเงิน "แอดมินกดปุ่มเดียวในหลังบ้าน ระบบคืนผ่าน Beam" · SRS-286</div></div>
+    <div class="sec"><h4>Actual Result</h4><textarea class="actualbox" rows="4" placeholder="— บันทึกผลตอนทดสอบ —"></textarea></div>
+  </div>
+  <div class="sec"><h4>Status</h4><div class="statusrow">
+    <span class="opt pass" data-uid="tc-25328" data-st="pass">PASS</span>
+    <span class="opt fail" data-uid="tc-25328" data-st="fail">FAIL</span>
+    <span class="opt hold" data-uid="tc-25328" data-st="hold">HOLD</span>
+    <span class="opt block" data-uid="tc-25328" data-st="block">BLOCKED</span>
+    <span class="opt skip" data-uid="tc-25328" data-st="skip">SKIP</span>
+  </div></div>
+  <div class="sec jira-sec"><h4>🐞 Jira / Bug (ใส่ได้หลายลิงก์)</h4>
+    <div class="jira-list" data-uid="tc-25328"></div>
+    <div class="jira-add"><input type="text" class="jira-input" data-uid="tc-25328" placeholder="วางลิงก์ Jira หรือพิมพ์ TKH-123 แล้ว Enter"><button class="btn jira-btn" data-uid="tc-25328">+ เพิ่มลิงก์</button></div>
+  </div>
+
+</div></td></tr>
+
+<tr class="trow" data-feat="srs-beam" data-level="ui" data-prio="P0" data-kind="exception" data-ui="yes" onclick="tg(this)">
+  <td><span class="tog">▸</span></td><td class="cid">TC-SRS-BP-F.4</td>
+  <td class="ctitle">หลังคืนเงิน ผู้ซื้อได้อีเมล "ยกเลิกและคืนเงินแล้ว" มียอดและเหตุผล <span class="kd kd-exc">Exception</span></td>
+  <td class="lvl"><span class="lv lvl-ui">UI</span></td>
+  <td><span class="prio p0">P0</span></td>
+  <td class="status" data-uid="tc-25329"><span class="stb pending">รอเทส</span></td>
+  <td class="jira-cell" data-uid="tc-25329"></td>
+</tr>
+<tr class="detail"><td colspan="7"><div class="card">
+  <div class="h-title">หลังคืนเงิน ผู้ซื้อได้อีเมล "ยกเลิกและคืนเงินแล้ว" มียอดและเหตุผล</div>
+  <div class="h-prio"><a class="epic-tag" href="https://kitdi.atlassian.net/browse/SRS-279" target="_blank" rel="noopener" onclick="event.stopPropagation()" title="Epic SRS-279 ใน Jira">🧩 Epic SRS-279</a> · Priority: <b>P0</b> · UI · ประเภท: <b>Exception</b> <span class="hint">(หมดเวลา · ยกเลิก · คืนเงิน)</span> · Epic SRS-279 ชำระเงินออนไลน์ (Beam) — ครบลูปผู้ซื้อ · หลังบ้าน</div>
+  <div class="sec"><div class="hint" style="padding:6px 8px;border-left:3px solid #d97706;background:rgba(217,119,6,.07)">📌 <b>หมายเหตุ:</b> ข้อที่ Tan ฝาก (5.10) · ถ้าไม่ได้อีเมลภายใน 5 นาที ให้ดูโฟลเดอร์สแปมก่อน แล้วค่อย FAIL</div></div>
+  <div class="sec"><h4>Test Steps</h4><ol><li>เปิดอีเมลของผู้ซื้อที่คืนเงินใน F.3 (A) ฉบับล่าสุด อ่านหัวเรื่องและเนื้อหา</li></ol></div>
+  <div class="grid">
+    <div class="sec"><h4>Expected Result</h4><ul><li>ได้อีเมลหัวเรื่องมีคำว่า "ยกเลิกและคืนเงินแล้ว" บอกชื่องาน รหัสการสมัคร และเหตุผลที่แอดมินใส่</li><li>มีกล่อง "ยอดคืน 10 บาท" และข้อความ "คืนเข้าช่องทางเดิมที่คุณใช้ชำระ (บัตร / แอปธนาคาร) — ระยะเวลาที่เงินเข้าขึ้นกับธนาคารหรือผู้ให้บริการของคุณ"</li><li>ได้ฉบับเดียว ไม่ซ้ำ</li></ul><div class="hint" style="margin-top:6px">ที่มา: SRS-288/286 · ผลเทสของ Tan ข้อ 5.10 (ต่อกล่องอีเมลเทสไม่ได้) — ฝากเทส</div></div>
+    <div class="sec"><h4>Actual Result</h4><textarea class="actualbox" rows="4" placeholder="— บันทึกผลตอนทดสอบ —"></textarea></div>
+  </div>
+  <div class="sec"><h4>Status</h4><div class="statusrow">
+    <span class="opt pass" data-uid="tc-25329" data-st="pass">PASS</span>
+    <span class="opt fail" data-uid="tc-25329" data-st="fail">FAIL</span>
+    <span class="opt hold" data-uid="tc-25329" data-st="hold">HOLD</span>
+    <span class="opt block" data-uid="tc-25329" data-st="block">BLOCKED</span>
+    <span class="opt skip" data-uid="tc-25329" data-st="skip">SKIP</span>
+  </div></div>
+  <div class="sec jira-sec"><h4>🐞 Jira / Bug (ใส่ได้หลายลิงก์)</h4>
+    <div class="jira-list" data-uid="tc-25329"></div>
+    <div class="jira-add"><input type="text" class="jira-input" data-uid="tc-25329" placeholder="วางลิงก์ Jira หรือพิมพ์ TKH-123 แล้ว Enter"><button class="btn jira-btn" data-uid="tc-25329">+ เพิ่มลิงก์</button></div>
+  </div>
+
+</div></td></tr>
+
+<tr class="trow" data-feat="srs-beam" data-level="ui" data-prio="P1" data-kind="exception" data-ui="yes" onclick="tg(this)">
+  <td><span class="tog">▸</span></td><td class="cid">TC-SRS-BP-F.5</td>
+  <td class="ctitle">คืนเงินออเดอร์หลายใบ → ยกเลิกทั้งออเดอร์เป็นก้อนเดียว <span class="kd kd-exc">Exception</span></td>
+  <td class="lvl"><span class="lv lvl-ui">UI</span></td>
+  <td><span class="prio p1">P1</span></td>
+  <td class="status" data-uid="tc-25330"><span class="stb pending">รอเทส</span></td>
+  <td class="jira-cell" data-uid="tc-25330"></td>
+</tr>
+<tr class="detail"><td colspan="7"><div class="card">
+  <div class="h-title">คืนเงินออเดอร์หลายใบ → ยกเลิกทั้งออเดอร์เป็นก้อนเดียว</div>
+  <div class="h-prio"><a class="epic-tag" href="https://kitdi.atlassian.net/browse/SRS-279" target="_blank" rel="noopener" onclick="event.stopPropagation()" title="Epic SRS-279 ใน Jira">🧩 Epic SRS-279</a> · Priority: <b>P1</b> · UI · ประเภท: <b>Exception</b> <span class="hint">(หมดเวลา · ยกเลิก · คืนเงิน)</span> · Epic SRS-279 ชำระเงินออนไลน์ (Beam) — ครบลูปผู้ซื้อ · หลังบ้าน</div>
+  <div class="sec"><h4>Test Steps</h4><ol><li>ทำออเดอร์ 2 ที่นั่งของ B ให้จ่ายแล้ว (C.7) เปิดหลังบ้าน AffTech (UAT) แล้วเข้าสู่ระบบด้วยบัญชีแอดมิน กดเมนู "รายการอีเวนต์" เลือกงาน PAY เปิดรายชื่อผู้ลงทะเบียน แล้วกดชื่อผู้ซื้อ B เพื่อเปิดหน้ารายละเอียดผู้ลงทะเบียน แล้วกด "ยกเลิก + คืนเงิน"</li><li>อ่านหน้าต่างยืนยัน แล้วกดยืนยัน ดูข้อความและหน้าบัตรของ B และของเพื่อน</li></ol></div>
+  <div class="grid">
+    <div class="sec"><h4>Expected Result</h4><ul><li>หน้าต่างเขียนว่า "ยกเลิกทั้งออเดอร์ 2 ใบ" และยอดคืนเท่ายอดทั้งออเดอร์ 25 บาท</li><li>หลังยืนยันขึ้นข้อความคืนเงินสำเร็จครั้งเดียว ทั้งสองใบเป็นยกเลิก</li><li>ผู้ซื้อ B ได้อีเมลคืนเงินเดียวที่ยอด 25 บาท</li></ul><div class="hint" style="margin-top:6px">ที่มา: SRS-279 มติคืนเงิน · หน้าต่างในหลังบ้าน (นับใบ)</div></div>
+    <div class="sec"><h4>Actual Result</h4><textarea class="actualbox" rows="4" placeholder="— บันทึกผลตอนทดสอบ —"></textarea></div>
+  </div>
+  <div class="sec"><h4>Status</h4><div class="statusrow">
+    <span class="opt pass" data-uid="tc-25330" data-st="pass">PASS</span>
+    <span class="opt fail" data-uid="tc-25330" data-st="fail">FAIL</span>
+    <span class="opt hold" data-uid="tc-25330" data-st="hold">HOLD</span>
+    <span class="opt block" data-uid="tc-25330" data-st="block">BLOCKED</span>
+    <span class="opt skip" data-uid="tc-25330" data-st="skip">SKIP</span>
+  </div></div>
+  <div class="sec jira-sec"><h4>🐞 Jira / Bug (ใส่ได้หลายลิงก์)</h4>
+    <div class="jira-list" data-uid="tc-25330"></div>
+    <div class="jira-add"><input type="text" class="jira-input" data-uid="tc-25330" placeholder="วางลิงก์ Jira หรือพิมพ์ TKH-123 แล้ว Enter"><button class="btn jira-btn" data-uid="tc-25330">+ เพิ่มลิงก์</button></div>
+  </div>
+
+</div></td></tr>
+
+<tr class="trow" data-feat="srs-beam" data-level="ui" data-prio="P1" data-kind="permission" data-ui="yes" onclick="tg(this)">
+  <td><span class="tog">▸</span></td><td class="cid">TC-SRS-BP-F.6</td>
+  <td class="ctitle">คืนเงินทำได้เฉพาะแอดมิน บทบาทอื่นไม่เห็นปุ่ม <span class="kd kd-perm">Permission</span></td>
+  <td class="lvl"><span class="lv lvl-ui">UI</span></td>
+  <td><span class="prio p1">P1</span></td>
+  <td class="status" data-uid="tc-25331"><span class="stb pending">รอเทส</span></td>
+  <td class="jira-cell" data-uid="tc-25331"></td>
+</tr>
+<tr class="detail"><td colspan="7"><div class="card">
+  <div class="h-title">คืนเงินทำได้เฉพาะแอดมิน บทบาทอื่นไม่เห็นปุ่ม</div>
+  <div class="h-prio"><a class="epic-tag" href="https://kitdi.atlassian.net/browse/SRS-279" target="_blank" rel="noopener" onclick="event.stopPropagation()" title="Epic SRS-279 ใน Jira">🧩 Epic SRS-279</a> · Priority: <b>P1</b> · UI · ประเภท: <b>Permission</b> <span class="hint">(ใครเห็นปุ่ม/ทำได้)</span> · Epic SRS-279 ชำระเงินออนไลน์ (Beam) — ครบลูปผู้ซื้อ · หลังบ้าน</div>
+  <div class="sec"><div class="hint" style="padding:6px 8px;border-left:3px solid #d97706;background:rgba(217,119,6,.07)">📌 <b>หมายเหตุ:</b> ยังไม่มีบัญชี event_editor/accounting บน UAT (เหมือนที่ติดใน SRS-274) — ถ้าไม่มีให้ตั้ง HOLD และถามทีม dev</div></div>
+  <div class="sec"><h4>Test Steps</h4><ol><li>เข้าหลังบ้านด้วยบัญชีที่เป็นบทบาท event_editor แล้วบัญชีฝ่ายบัญชี (accounting) เปิดหน้ารายละเอียดของรายการที่จ่ายผ่าน Beam แล้ว ดูปุ่มที่หน้า</li></ol></div>
+  <div class="grid">
+    <div class="sec"><h4>Expected Result</h4><ul><li>บทบาท event_editor และ accounting ไม่มีปุ่ม "ยกเลิก + คืนเงิน" (หรือกดไม่ได้)</li><li>บัญชีแอดมินเห็นและกดได้ตามเดิม</li></ul><div class="hint" style="margin-top:6px">ที่มา: SRS-279 "คืนหรือไม่คืนอยู่ในดุลยพินิจแอดมิน" (คืนเงินเป็นของแอดมินเท่านั้นตามโค้ด)</div></div>
+    <div class="sec"><h4>Actual Result</h4><textarea class="actualbox" rows="4" placeholder="— บันทึกผลตอนทดสอบ —"></textarea></div>
+  </div>
+  <div class="sec"><h4>Status</h4><div class="statusrow">
+    <span class="opt pass" data-uid="tc-25331" data-st="pass">PASS</span>
+    <span class="opt fail" data-uid="tc-25331" data-st="fail">FAIL</span>
+    <span class="opt hold" data-uid="tc-25331" data-st="hold">HOLD</span>
+    <span class="opt block" data-uid="tc-25331" data-st="block">BLOCKED</span>
+    <span class="opt skip" data-uid="tc-25331" data-st="skip">SKIP</span>
+  </div></div>
+  <div class="sec jira-sec"><h4>🐞 Jira / Bug (ใส่ได้หลายลิงก์)</h4>
+    <div class="jira-list" data-uid="tc-25331"></div>
+    <div class="jira-add"><input type="text" class="jira-input" data-uid="tc-25331" placeholder="วางลิงก์ Jira หรือพิมพ์ TKH-123 แล้ว Enter"><button class="btn jira-btn" data-uid="tc-25331">+ เพิ่มลิงก์</button></div>
+  </div>
+
+</div></td></tr>
+
+<tr class="trow" data-feat="srs-beam" data-level="ui" data-prio="P1" data-kind="happy" data-ui="yes" onclick="tg(this)">
+  <td><span class="tog">▸</span></td><td class="cid">TC-SRS-BP-F.7</td>
+  <td class="ctitle">ฝ่ายบัญชีกด "ตรวจแล้ว" เทียบเงินเข้ากับรายการ Beam ได้เหมือนเดิม <span class="kd kd-happy">Happy Path</span></td>
+  <td class="lvl"><span class="lv lvl-ui">UI</span></td>
+  <td><span class="prio p1">P1</span></td>
+  <td class="status" data-uid="tc-25332"><span class="stb pending">รอเทส</span></td>
+  <td class="jira-cell" data-uid="tc-25332"></td>
+</tr>
+<tr class="detail"><td colspan="7"><div class="card">
+  <div class="h-title">ฝ่ายบัญชีกด "ตรวจแล้ว" เทียบเงินเข้ากับรายการ Beam ได้เหมือนเดิม</div>
+  <div class="h-prio"><a class="epic-tag" href="https://kitdi.atlassian.net/browse/SRS-279" target="_blank" rel="noopener" onclick="event.stopPropagation()" title="Epic SRS-279 ใน Jira">🧩 Epic SRS-279</a> · Priority: <b>P1</b> · UI · ประเภท: <b>Happy Path</b> <span class="hint">(flow ปกติ)</span> · Epic SRS-279 ชำระเงินออนไลน์ (Beam) — ครบลูปผู้ซื้อ · หลังบ้าน</div>
+  <div class="sec"><div class="hint" style="padding:6px 8px;border-left:3px solid #d97706;background:rgba(217,119,6,.07)">📌 <b>หมายเหตุ:</b> ชื่อหน้าตรวจสอบยังต้องยืนยันจากจอจริง</div></div>
+  <div class="sec"><h4>Test Steps</h4><ol><li>เปิดหลังบ้าน AffTech (UAT) แล้วเข้าสู่ระบบด้วยบัญชีแอดมิน กดเมนู "รายการอีเวนต์" เลือกงาน PAY เปิดหน้าตรวจสอบการรับเงิน (หน้าที่มีปุ่ม "ตรวจแล้ว") หารายการ Beam ที่จ่ายแล้ว</li><li>กด "ตรวจแล้ว" ที่รายการ Beam แล้วกดยืนยัน (ถ้ามี) จากนั้นกดยกเลิกการตรวจ</li></ol></div>
+  <div class="grid">
+    <div class="sec"><h4>Expected Result</h4><ul><li>รายการ Beam ที่จ่ายแล้วกด "ตรวจแล้ว" ได้ ขึ้นว่าตรวจแล้ว</li><li>กดยกเลิกการตรวจขึ้น "ยกเลิกการตรวจแล้ว" และรายการกลับเป็นยังไม่ตรวจ</li><li>รายการที่ยังรอจ่ายผ่าน Beam ตรวจไม่ได้และบอกเหตุผล "ผู้ซื้อยังไม่ได้ชำระผ่าน Beam"</li></ul><div class="hint" style="margin-top:6px">ที่มา: SRS-278 Journey แอดมิน "ฝ่ายบัญชีกด ตรวจแล้ว เทียบเงินเข้าเหมือนเดิม"</div></div>
+    <div class="sec"><h4>Actual Result</h4><textarea class="actualbox" rows="4" placeholder="— บันทึกผลตอนทดสอบ —"></textarea></div>
+  </div>
+  <div class="sec"><h4>Status</h4><div class="statusrow">
+    <span class="opt pass" data-uid="tc-25332" data-st="pass">PASS</span>
+    <span class="opt fail" data-uid="tc-25332" data-st="fail">FAIL</span>
+    <span class="opt hold" data-uid="tc-25332" data-st="hold">HOLD</span>
+    <span class="opt block" data-uid="tc-25332" data-st="block">BLOCKED</span>
+    <span class="opt skip" data-uid="tc-25332" data-st="skip">SKIP</span>
+  </div></div>
+  <div class="sec jira-sec"><h4>🐞 Jira / Bug (ใส่ได้หลายลิงก์)</h4>
+    <div class="jira-list" data-uid="tc-25332"></div>
+    <div class="jira-add"><input type="text" class="jira-input" data-uid="tc-25332" placeholder="วางลิงก์ Jira หรือพิมพ์ TKH-123 แล้ว Enter"><button class="btn jira-btn" data-uid="tc-25332">+ เพิ่มลิงก์</button></div>
+  </div>
+
+</div></td></tr>
+
+<tr class="trow" data-feat="srs-beam" data-level="ui" data-prio="P1" data-kind="exception" data-ui="yes" onclick="tg(this)">
+  <td><span class="tog">▸</span></td><td class="cid">TC-SRS-BP-F.8</td>
+  <td class="ctitle">จ่ายซ้ำในออเดอร์เดียว แล้วกด "ยกเลิก + คืนเงิน" → คืนทั้งใบหลักและใบที่จ่ายซ้ำ <span class="kd kd-exc">Exception</span></td>
+  <td class="lvl"><span class="lv lvl-ui">UI</span></td>
+  <td><span class="prio p1">P1</span></td>
+  <td class="status" data-uid="tc-25333"><span class="stb pending">รอเทส</span></td>
+  <td class="jira-cell" data-uid="tc-25333"></td>
+</tr>
+<tr class="detail"><td colspan="7"><div class="card">
+  <div class="h-title">จ่ายซ้ำในออเดอร์เดียว แล้วกด "ยกเลิก + คืนเงิน" → คืนทั้งใบหลักและใบที่จ่ายซ้ำ</div>
+  <div class="h-prio"><a class="epic-tag" href="https://kitdi.atlassian.net/browse/SRS-279" target="_blank" rel="noopener" onclick="event.stopPropagation()" title="Epic SRS-279 ใน Jira">🧩 Epic SRS-279</a> · Priority: <b>P1</b> · UI · ประเภท: <b>Exception</b> <span class="hint">(หมดเวลา · ยกเลิก · คืนเงิน)</span> · Epic SRS-279 ชำระเงินออนไลน์ (Beam) — ครบลูปผู้ซื้อ · หลังบ้าน</div>
+  <div class="sec"><div class="hint" style="padding:6px 8px;border-left:3px solid #d97706;background:rgba(217,119,6,.07)">📌 <b>หมายเหตุ:</b> ถ้า Playground ไม่ให้จ่ายซ้ำในลิงก์เดียว ให้ตั้ง HOLD</div></div>
+  <div class="sec"><h4>Test Steps</h4><ol><li>เปิดหน้างาน PAY บนเว็บ AffTech (UAT) กดลงทะเบียน กรอกข้อมูลด้วยอีเมลของผู้ซื้อ C เลือกช่องทาง "QR PromptPay" กด "ไปหน้าชำระเงิน" แล้วรอจนเว็บพาไปหน้า Beam จ่ายหนึ่งครั้ง (ที่หน้า Beam สแกน QR ด้วยกล้องมือถือ แล้วกด "Mark as Succeeded") แล้วย้อนกลับไปหน้า Beam เดิมจ่ายซ้ำอีกครั้งถ้า Playground ยอม เปิดหลังบ้าน AffTech (UAT) แล้วเข้าสู่ระบบด้วยบัญชีแอดมิน กดเมนู "รายการอีเวนต์" เลือกงาน PAY เปิดรายชื่อผู้ลงทะเบียน แล้วกดชื่อผู้ซื้อ C เพื่อเปิดหน้ารายละเอียดผู้ลงทะเบียน</li><li>ดูกล่องแจ้งรายการจ่ายซ้ำในหน้ารายละเอียด แล้วกด "ยกเลิก + คืนเงิน" และยืนยัน</li></ol></div>
+  <div class="grid">
+    <div class="sec"><h4>Expected Result</h4><ul><li>หน้ารายละเอียดมีรายการจ่ายซ้ำพร้อมป้าย "คืนเงินอัตโนมัติแล้ว" หรือ "ต้องคืนเองใน Lighthouse"</li><li>กดคืนแล้วทั้งใบหลักและใบที่จ่ายซ้ำถูกคืน ไม่มีใบไหนค้าง</li><li>ผู้ซื้อ C ได้อีเมลคืนเงิน</li></ul><div class="hint" style="margin-top:6px">ที่มา: ผลเทสของ Tan ข้อ 6.9 (บั๊กที่แก้แล้ว: จ่ายซ้ำแล้วกดคืน ระบบไม่คืนใบหลัก)</div></div>
+    <div class="sec"><h4>Actual Result</h4><textarea class="actualbox" rows="4" placeholder="— บันทึกผลตอนทดสอบ —"></textarea></div>
+  </div>
+  <div class="sec"><h4>Status</h4><div class="statusrow">
+    <span class="opt pass" data-uid="tc-25333" data-st="pass">PASS</span>
+    <span class="opt fail" data-uid="tc-25333" data-st="fail">FAIL</span>
+    <span class="opt hold" data-uid="tc-25333" data-st="hold">HOLD</span>
+    <span class="opt block" data-uid="tc-25333" data-st="block">BLOCKED</span>
+    <span class="opt skip" data-uid="tc-25333" data-st="skip">SKIP</span>
+  </div></div>
+  <div class="sec jira-sec"><h4>🐞 Jira / Bug (ใส่ได้หลายลิงก์)</h4>
+    <div class="jira-list" data-uid="tc-25333"></div>
+    <div class="jira-add"><input type="text" class="jira-input" data-uid="tc-25333" placeholder="วางลิงก์ Jira หรือพิมพ์ TKH-123 แล้ว Enter"><button class="btn jira-btn" data-uid="tc-25333">+ เพิ่มลิงก์</button></div>
+  </div>
+
+</div></td></tr>
+
+<tr class="trow" data-feat="srs-beam" data-level="ui" data-prio="P1" data-kind="happy" data-ui="yes" onclick="tg(this)">
+  <td><span class="tog">▸</span></td><td class="cid">TC-SRS-BP-F.9</td>
+  <td class="ctitle">จ่ายผ่าน Beam สำเร็จ → กลุ่ม Telegram เดิมได้ข้อความแจ้ง <span class="kd kd-happy">Happy Path</span></td>
+  <td class="lvl"><span class="lv lvl-ui">UI</span></td>
+  <td><span class="prio p1">P1</span></td>
+  <td class="status" data-uid="tc-25334"><span class="stb pending">รอเทส</span></td>
+  <td class="jira-cell" data-uid="tc-25334"></td>
+</tr>
+<tr class="detail"><td colspan="7"><div class="card">
+  <div class="h-title">จ่ายผ่าน Beam สำเร็จ → กลุ่ม Telegram เดิมได้ข้อความแจ้ง</div>
+  <div class="h-prio"><a class="epic-tag" href="https://kitdi.atlassian.net/browse/SRS-279" target="_blank" rel="noopener" onclick="event.stopPropagation()" title="Epic SRS-279 ใน Jira">🧩 Epic SRS-279</a> · Priority: <b>P1</b> · UI · ประเภท: <b>Happy Path</b> <span class="hint">(flow ปกติ)</span> · Epic SRS-279 ชำระเงินออนไลน์ (Beam) — ครบลูปผู้ซื้อ · หลังบ้าน</div>
+  <div class="sec"><div class="hint" style="padding:6px 8px;border-left:3px solid #d97706;background:rgba(217,119,6,.07)">📌 <b>หมายเหตุ:</b> ต้องมีคนเปิดกลุ่มให้ดู ถ้าไม่มีให้ตั้ง HOLD · ข้อความยังไม่ได้เทียบกับจอจริง</div></div>
+  <div class="sec"><h4>Test Steps</h4><ol><li>เปิดกลุ่ม Telegram ที่ทีมใช้แจ้งการสมัคร (ให้คนที่อยู่ในกลุ่มเปิดดู) เปิดหน้างาน PAY บนเว็บ AffTech (UAT) กดลงทะเบียน กรอกข้อมูลด้วยอีเมลของผู้ซื้อ C เลือกช่องทาง "QR PromptPay" กด "ไปหน้าชำระเงิน" แล้วรอจนเว็บพาไปหน้า Beam แล้ว ที่หน้า Beam สแกน QR ด้วยกล้องมือถือ แล้วกด "Mark as Succeeded"</li><li>ดูข้อความที่เข้ากลุ่มหลังจ่าย</li></ol></div>
+  <div class="grid">
+    <div class="sec"><h4>Expected Result</h4><ul><li>กลุ่ม Telegram ได้ข้อความแจ้งการจ่ายผ่าน Beam 1 ข้อความ บอกชื่อผู้ซื้อ งาน และยอด</li><li>ไม่มีข้อความซ้ำ</li></ul><div class="hint" style="margin-top:6px">ที่มา: SRS-278 Journey แอดมิน "Telegram กลุ่มเดิมแจ้งเมื่อจ่ายผ่าน Beam"</div></div>
+    <div class="sec"><h4>Actual Result</h4><textarea class="actualbox" rows="4" placeholder="— บันทึกผลตอนทดสอบ —"></textarea></div>
+  </div>
+  <div class="sec"><h4>Status</h4><div class="statusrow">
+    <span class="opt pass" data-uid="tc-25334" data-st="pass">PASS</span>
+    <span class="opt fail" data-uid="tc-25334" data-st="fail">FAIL</span>
+    <span class="opt hold" data-uid="tc-25334" data-st="hold">HOLD</span>
+    <span class="opt block" data-uid="tc-25334" data-st="block">BLOCKED</span>
+    <span class="opt skip" data-uid="tc-25334" data-st="skip">SKIP</span>
+  </div></div>
+  <div class="sec jira-sec"><h4>🐞 Jira / Bug (ใส่ได้หลายลิงก์)</h4>
+    <div class="jira-list" data-uid="tc-25334"></div>
+    <div class="jira-add"><input type="text" class="jira-input" data-uid="tc-25334" placeholder="วางลิงก์ Jira หรือพิมพ์ TKH-123 แล้ว Enter"><button class="btn jira-btn" data-uid="tc-25334">+ เพิ่มลิงก์</button></div>
+  </div>
+
+</div></td></tr>
+
+<tr class="featrow" data-featkey="bp-receipt"><td colspan="7">📁 G · ใบเสร็จและใบกำกับภาษีของรายการ Beam (SRS-278 · SRS-279) <span class="rp"><span class="lv lvl-ui">🌐 4</span></span> <span class="epic-owner-wrap">👤 <select class="feat-owner" data-featkey="bp-receipt"><option value="">— ผู้รับผิดชอบ —</option><option>Wanlee T (Ice)</option><option>Kachain B (Moss)</option></select></span></td></tr>
+<tr class="trow" data-feat="srs-beam" data-level="ui" data-prio="P0" data-kind="happy" data-ui="yes" onclick="tg(this)">
+  <td><span class="tog">▸</span></td><td class="cid">TC-SRS-BP-G.1</td>
+  <td class="ctitle">หลังจ่ายผ่าน Beam เปิดใบเสร็จจากหน้าบัตร → ยอดและรายการตรงกับที่จ่ายจริง <span class="kd kd-happy">Happy Path</span></td>
+  <td class="lvl"><span class="lv lvl-ui">UI</span></td>
+  <td><span class="prio p0">P0</span></td>
+  <td class="status" data-uid="tc-25335"><span class="stb pending">รอเทส</span></td>
+  <td class="jira-cell" data-uid="tc-25335"></td>
+</tr>
+<tr class="detail"><td colspan="7"><div class="card">
+  <div class="h-title">หลังจ่ายผ่าน Beam เปิดใบเสร็จจากหน้าบัตร → ยอดและรายการตรงกับที่จ่ายจริง</div>
+  <div class="h-prio"><a class="epic-tag" href="https://kitdi.atlassian.net/browse/SRS-279" target="_blank" rel="noopener" onclick="event.stopPropagation()" title="Epic SRS-279 ใน Jira">🧩 Epic SRS-279</a> · Priority: <b>P0</b> · UI · ประเภท: <b>Happy Path</b> <span class="hint">(flow ปกติ)</span> · Epic SRS-279 ชำระเงินออนไลน์ (Beam) — ครบลูปผู้ซื้อ · หลังบ้าน</div>
+  <div class="sec"><h4>Test Steps</h4><ol><li>เปิดอีเมลใบเสร็จของผู้ซื้อ A ที่จ่ายแล้วใน C.1 กดปุ่มเปิด (หรือที่หน้าบัตรกด "ดาวน์โหลดใบเสร็จรับเงิน") ดูทั้งใบ</li></ol></div>
+  <div class="grid">
+    <div class="sec"><h4>Expected Result</h4><ul><li>ใบเสร็จขึ้นชื่องาน ชื่อผู้ซื้อ รายการบัตร 1 ใบ และเลขที่ใบเสร็จ</li><li>ยอดรวมเท่ากับยอดที่จ่ายจริง 10 บาท ไม่มีค่าธรรมเนียมบวกเพิ่ม</li><li>วิธีชำระเงินที่ขึ้นเป็นการชำระออนไลน์ (ไม่ใช่โอนสลิป) และไม่มีข้อความ "อยู่ระหว่างตรวจสอบ"</li></ul><div class="hint" style="margin-top:6px">ที่มา: SRS-278 "ใบเสร็จออกตามยอดที่ผู้ซื้อจ่าย" · AC ข้อ 4</div></div>
+    <div class="sec"><h4>Actual Result</h4><textarea class="actualbox" rows="4" placeholder="— บันทึกผลตอนทดสอบ —"></textarea></div>
+  </div>
+  <div class="sec"><h4>Status</h4><div class="statusrow">
+    <span class="opt pass" data-uid="tc-25335" data-st="pass">PASS</span>
+    <span class="opt fail" data-uid="tc-25335" data-st="fail">FAIL</span>
+    <span class="opt hold" data-uid="tc-25335" data-st="hold">HOLD</span>
+    <span class="opt block" data-uid="tc-25335" data-st="block">BLOCKED</span>
+    <span class="opt skip" data-uid="tc-25335" data-st="skip">SKIP</span>
+  </div></div>
+  <div class="sec jira-sec"><h4>🐞 Jira / Bug (ใส่ได้หลายลิงก์)</h4>
+    <div class="jira-list" data-uid="tc-25335"></div>
+    <div class="jira-add"><input type="text" class="jira-input" data-uid="tc-25335" placeholder="วางลิงก์ Jira หรือพิมพ์ TKH-123 แล้ว Enter"><button class="btn jira-btn" data-uid="tc-25335">+ เพิ่มลิงก์</button></div>
+  </div>
+
+</div></td></tr>
+
+<tr class="trow" data-feat="srs-beam" data-level="ui" data-prio="P1" data-kind="happy" data-ui="yes" onclick="tg(this)">
+  <td><span class="tog">▸</span></td><td class="cid">TC-SRS-BP-G.2</td>
+  <td class="ctitle">พิมพ์และดาวน์โหลดใบเสร็จเป็น PDF จริง → ได้ไฟล์เปิดอ่านได้ ตัวหนังสือไทยครบ <span class="kd kd-happy">Happy Path</span></td>
+  <td class="lvl"><span class="lv lvl-ui">UI</span></td>
+  <td><span class="prio p1">P1</span></td>
+  <td class="status" data-uid="tc-25336"><span class="stb pending">รอเทส</span></td>
+  <td class="jira-cell" data-uid="tc-25336"></td>
+</tr>
+<tr class="detail"><td colspan="7"><div class="card">
+  <div class="h-title">พิมพ์และดาวน์โหลดใบเสร็จเป็น PDF จริง → ได้ไฟล์เปิดอ่านได้ ตัวหนังสือไทยครบ</div>
+  <div class="h-prio"><a class="epic-tag" href="https://kitdi.atlassian.net/browse/SRS-279" target="_blank" rel="noopener" onclick="event.stopPropagation()" title="Epic SRS-279 ใน Jira">🧩 Epic SRS-279</a> · Priority: <b>P1</b> · UI · ประเภท: <b>Happy Path</b> <span class="hint">(flow ปกติ)</span> · Epic SRS-279 ชำระเงินออนไลน์ (Beam) — ครบลูปผู้ซื้อ · หลังบ้าน</div>
+  <div class="sec"><div class="hint" style="padding:6px 8px;border-left:3px solid #d97706;background:rgba(217,119,6,.07)">📌 <b>หมายเหตุ:</b> ข้อที่ Tan ฝาก (7.3) · เปิด PDF ด้วยโปรแกรมที่ติดตั้งในเครื่อง ไม่ใช่ผ่านเว็บ</div></div>
+  <div class="sec"><h4>Test Steps</h4><ol><li>เปิดใบเสร็จของผู้ซื้อ A (จาก G.1) กดปุ่ม "ดาวน์โหลดใบเสร็จรับเงิน" แล้วเปิดไฟล์ที่ได้</li><li>กลับไปที่ใบเสร็จ กดพิมพ์ของ Chrome (Cmd+P) เลือก "บันทึกเป็น PDF" ดูตัวอย่างก่อนพิมพ์</li></ol></div>
+  <div class="grid">
+    <div class="sec"><h4>Expected Result</h4><ul><li>ได้ไฟล์ PDF ที่เปิดได้ ภาษาไทยไม่เพี้ยน ยอดตรงกับหน้าจอ</li><li>ตัวอย่างพิมพ์ครบหน้าเดียวหรือตัดหน้าอย่างสมเหตุผล ไม่ตัดยอดรวมหายไป ไม่มีปุ่มหรือเมนูของเว็บติดมา</li></ul><div class="hint" style="margin-top:6px">ที่มา: ผลเทสของ Tan ข้อ 7.3 (ข้ามไว้ เพราะต้องพิมพ์/โหลดจริง) — ฝากเทส</div></div>
+    <div class="sec"><h4>Actual Result</h4><textarea class="actualbox" rows="4" placeholder="— บันทึกผลตอนทดสอบ —"></textarea></div>
+  </div>
+  <div class="sec"><h4>Status</h4><div class="statusrow">
+    <span class="opt pass" data-uid="tc-25336" data-st="pass">PASS</span>
+    <span class="opt fail" data-uid="tc-25336" data-st="fail">FAIL</span>
+    <span class="opt hold" data-uid="tc-25336" data-st="hold">HOLD</span>
+    <span class="opt block" data-uid="tc-25336" data-st="block">BLOCKED</span>
+    <span class="opt skip" data-uid="tc-25336" data-st="skip">SKIP</span>
+  </div></div>
+  <div class="sec jira-sec"><h4>🐞 Jira / Bug (ใส่ได้หลายลิงก์)</h4>
+    <div class="jira-list" data-uid="tc-25336"></div>
+    <div class="jira-add"><input type="text" class="jira-input" data-uid="tc-25336" placeholder="วางลิงก์ Jira หรือพิมพ์ TKH-123 แล้ว Enter"><button class="btn jira-btn" data-uid="tc-25336">+ เพิ่มลิงก์</button></div>
+  </div>
+
+</div></td></tr>
+
+<tr class="trow" data-feat="srs-beam" data-level="ui" data-prio="P1" data-kind="exception" data-ui="yes" onclick="tg(this)">
+  <td><span class="tog">▸</span></td><td class="cid">TC-SRS-BP-G.3</td>
+  <td class="ctitle">ใบเสร็จของออเดอร์ที่คืนเงินแล้ว → บอกว่าถูกยกเลิก ไม่ใช่ "อยู่ระหว่างตรวจสอบ" และจัดวาง 2 คอลัมน์ไม่ทับ <span class="kd kd-exc">Exception</span></td>
+  <td class="lvl"><span class="lv lvl-ui">UI</span></td>
+  <td><span class="prio p1">P1</span></td>
+  <td class="status" data-uid="tc-25337"><span class="stb pending">รอเทส</span></td>
+  <td class="jira-cell" data-uid="tc-25337"></td>
+</tr>
+<tr class="detail"><td colspan="7"><div class="card">
+  <div class="h-title">ใบเสร็จของออเดอร์ที่คืนเงินแล้ว → บอกว่าถูกยกเลิก ไม่ใช่ "อยู่ระหว่างตรวจสอบ" และจัดวาง 2 คอลัมน์ไม่ทับ</div>
+  <div class="h-prio"><a class="epic-tag" href="https://kitdi.atlassian.net/browse/SRS-279" target="_blank" rel="noopener" onclick="event.stopPropagation()" title="Epic SRS-279 ใน Jira">🧩 Epic SRS-279</a> · Priority: <b>P1</b> · UI · ประเภท: <b>Exception</b> <span class="hint">(หมดเวลา · ยกเลิก · คืนเงิน)</span> · Epic SRS-279 ชำระเงินออนไลน์ (Beam) — ครบลูปผู้ซื้อ · หลังบ้าน</div>
+  <div class="sec"><div class="hint" style="padding:6px 8px;border-left:3px solid #d97706;background:rgba(217,119,6,.07)">📌 <b>หมายเหตุ:</b> ทำหลัง F.3 · ถ้ายังขึ้น "อยู่ระหว่างตรวจสอบ" = FAIL</div></div>
+  <div class="sec"><h4>Test Steps</h4><ol><li>เปิดใบเสร็จของผู้ซื้อ A ที่คืนเงินใน F.3 (จากลิงก์เดิมในอีเมลใบเสร็จ หรือหน้าบัตร)</li><li>ดูหัวใบเสร็จ สถานะ และการจัดวาง ลองย่อหน้าต่างให้แคบเท่ามือถือ</li></ol></div>
+  <div class="grid">
+    <div class="sec"><h4>Expected Result</h4><ul><li>ใบเสร็จแสดงว่าถูกยกเลิก (เลขที่ไม่หาย กลายเป็นประวัติ) ไม่มีคำว่า "อยู่ระหว่างตรวจสอบ"</li><li>จัดวาง 2 คอลัมน์อ่านออก ตัวหนังสือไม่ซ้อนกัน และบนมือถือเรียงลงเป็นคอลัมน์เดียว</li></ul><div class="hint" style="margin-top:6px">ที่มา: ผลเทสของ Tan ข้อ 7.7 (แก้แล้ว PR #153: ใบเสร็จหลังคืนเงินขึ้น "อยู่ระหว่างตรวจสอบ" ผิด + เลย์เอาต์ 2 คอลัมน์) — เทสซ้ำ</div></div>
+    <div class="sec"><h4>Actual Result</h4><textarea class="actualbox" rows="4" placeholder="— บันทึกผลตอนทดสอบ —"></textarea></div>
+  </div>
+  <div class="sec"><h4>Status</h4><div class="statusrow">
+    <span class="opt pass" data-uid="tc-25337" data-st="pass">PASS</span>
+    <span class="opt fail" data-uid="tc-25337" data-st="fail">FAIL</span>
+    <span class="opt hold" data-uid="tc-25337" data-st="hold">HOLD</span>
+    <span class="opt block" data-uid="tc-25337" data-st="block">BLOCKED</span>
+    <span class="opt skip" data-uid="tc-25337" data-st="skip">SKIP</span>
+  </div></div>
+  <div class="sec jira-sec"><h4>🐞 Jira / Bug (ใส่ได้หลายลิงก์)</h4>
+    <div class="jira-list" data-uid="tc-25337"></div>
+    <div class="jira-add"><input type="text" class="jira-input" data-uid="tc-25337" placeholder="วางลิงก์ Jira หรือพิมพ์ TKH-123 แล้ว Enter"><button class="btn jira-btn" data-uid="tc-25337">+ เพิ่มลิงก์</button></div>
+  </div>
+
+</div></td></tr>
+
+<tr class="trow" data-feat="srs-beam" data-level="ui" data-prio="P1" data-kind="boundary" data-ui="yes" onclick="tg(this)">
+  <td><span class="tog">▸</span></td><td class="cid">TC-SRS-BP-G.4</td>
+  <td class="ctitle">งานเปิดออกใบกำกับภาษีหลังจบงาน → ถึง 09:00 วันถัดไปมีใบกำกับภาษีในหลังบ้านและส่งอีเมลให้ผู้ซื้อ <span class="kd kd-bnd">Boundary</span></td>
+  <td class="lvl"><span class="lv lvl-ui">UI</span></td>
+  <td><span class="prio p1">P1</span></td>
+  <td class="status" data-uid="tc-25338"><span class="stb pending">รอเทส</span></td>
+  <td class="jira-cell" data-uid="tc-25338"></td>
+</tr>
+<tr class="detail"><td colspan="7"><div class="card">
+  <div class="h-title">งานเปิดออกใบกำกับภาษีหลังจบงาน → ถึง 09:00 วันถัดไปมีใบกำกับภาษีในหลังบ้านและส่งอีเมลให้ผู้ซื้อ</div>
+  <div class="h-prio"><a class="epic-tag" href="https://kitdi.atlassian.net/browse/SRS-279" target="_blank" rel="noopener" onclick="event.stopPropagation()" title="Epic SRS-279 ใน Jira">🧩 Epic SRS-279</a> · Priority: <b>P1</b> · UI · ประเภท: <b>Boundary</b> <span class="hint">(ขอบเวลา · ยอด 0)</span> · Epic SRS-279 ชำระเงินออนไลน์ (Beam) — ครบลูปผู้ซื้อ · หลังบ้าน</div>
+  <div class="sec"><div class="hint" style="padding:6px 8px;border-left:3px solid #d97706;background:rgba(217,119,6,.07)">📌 <b>หมายเหตุ:</b> ข้อที่ Tan ฝาก (7.5) · ต้องรอข้ามคืน ตั้งสถานะ HOLD ระหว่างรอ · ชื่อตัวเลือกใน "ติ๊ก ออกใบกำกับภาษีหลังงานจบ" ยังไม่ได้เทียบจอจริง</div></div>
+  <div class="sec"><h4>Test Steps</h4><ol><li>เปิดหลังบ้าน AffTech (UAT) แล้วเข้าสู่ระบบด้วยบัญชีแอดมิน กดเมนู "รายการอีเวนต์" เปิดงาน PAY ติ๊ก "ออกใบกำกับภาษีหลังงานจบ" (ถ้าไม่มีตัวเลือกนี้ให้บอกในผล) ตั้งเวลาจบงานเป็นวันนี้ แล้วบันทึกการแก้ไข</li><li>วันถัดไปหลัง 09:30 เปิดงาน PAY เมนูเอกสาร แท็บ "ใบกำกับภาษี" และดูอีเมลของผู้ซื้อ A</li></ol></div>
+  <div class="grid">
+    <div class="sec"><h4>Expected Result</h4><ul><li>แท็บ "ใบกำกับภาษี" ในหน้าเอกสารของงานมีใบกำกับภาษีของผู้ซื้อที่จ่ายผ่าน Beam แล้ว</li><li>ผู้ซื้อ A ได้อีเมลใบกำกับภาษี 1 ฉบับ ยอดตรงกับที่จ่าย 10 บาท</li></ul><div class="hint" style="margin-top:6px">ที่มา: ผลเทสของ Tan ข้อ 7.5 (ออก 09:00 วันถัดจากงานจบ) — ฝากเทส · SRS-250</div></div>
+    <div class="sec"><h4>Actual Result</h4><textarea class="actualbox" rows="4" placeholder="— บันทึกผลตอนทดสอบ —"></textarea></div>
+  </div>
+  <div class="sec"><h4>Status</h4><div class="statusrow">
+    <span class="opt pass" data-uid="tc-25338" data-st="pass">PASS</span>
+    <span class="opt fail" data-uid="tc-25338" data-st="fail">FAIL</span>
+    <span class="opt hold" data-uid="tc-25338" data-st="hold">HOLD</span>
+    <span class="opt block" data-uid="tc-25338" data-st="block">BLOCKED</span>
+    <span class="opt skip" data-uid="tc-25338" data-st="skip">SKIP</span>
+  </div></div>
+  <div class="sec jira-sec"><h4>🐞 Jira / Bug (ใส่ได้หลายลิงก์)</h4>
+    <div class="jira-list" data-uid="tc-25338"></div>
+    <div class="jira-add"><input type="text" class="jira-input" data-uid="tc-25338" placeholder="วางลิงก์ Jira หรือพิมพ์ TKH-123 แล้ว Enter"><button class="btn jira-btn" data-uid="tc-25338">+ เพิ่มลิงก์</button></div>
+  </div>
+
+</div></td></tr>
+
+<tr class="featrow" data-featkey="bp-secure"><td colspan="7">📁 H · สถานะชำระแล้วมาจากการจ่ายจริงเท่านั้น (SRS-278 · ที่เห็นบนจอ) <span class="rp"><span class="lv lvl-ui">🌐 3</span></span> <span class="epic-owner-wrap">👤 <select class="feat-owner" data-featkey="bp-secure"><option value="">— ผู้รับผิดชอบ —</option><option>Wanlee T (Ice)</option><option>Kachain B (Moss)</option></select></span></td></tr>
+<tr class="trow" data-feat="srs-beam" data-level="ui" data-prio="P0" data-kind="negative" data-ui="yes" onclick="tg(this)">
+  <td><span class="tog">▸</span></td><td class="cid">TC-SRS-BP-H.1</td>
+  <td class="ctitle">พิมพ์ ?pay=done ต่อท้ายหน้าบัตรที่ยังไม่จ่าย → ไม่กลายเป็นชำระแล้ว <span class="kd kd-neg">Negative</span></td>
+  <td class="lvl"><span class="lv lvl-ui">UI</span></td>
+  <td><span class="prio p0">P0</span></td>
+  <td class="status" data-uid="tc-25339"><span class="stb pending">รอเทส</span></td>
+  <td class="jira-cell" data-uid="tc-25339"></td>
+</tr>
+<tr class="detail"><td colspan="7"><div class="card">
+  <div class="h-title">พิมพ์ ?pay=done ต่อท้ายหน้าบัตรที่ยังไม่จ่าย → ไม่กลายเป็นชำระแล้ว</div>
+  <div class="h-prio"><a class="epic-tag" href="https://kitdi.atlassian.net/browse/SRS-279" target="_blank" rel="noopener" onclick="event.stopPropagation()" title="Epic SRS-279 ใน Jira">🧩 Epic SRS-279</a> · Priority: <b>P0</b> · UI · ประเภท: <b>Negative</b> <span class="hint">(จ่ายไม่สำเร็จ / ทำผิดขั้น)</span> · Epic SRS-279 ชำระเงินออนไลน์ (Beam) — ครบลูปผู้ซื้อ · หลังบ้าน</div>
+  <div class="sec"><div class="hint" style="padding:6px 8px;border-left:3px solid #d97706;background:rgba(217,119,6,.07)">📌 <b>หมายเหตุ:</b> ถ้าหน้าเปลี่ยนเป็นชำระแล้วเองทั้งที่ไม่ได้จ่าย = FAIL ร้ายแรง (ได้ตั๋วฟรี)</div></div>
+  <div class="sec"><h4>Test Steps</h4><ol><li>ใช้รายการค้างจ่ายของผู้ซื้อ C (หรือสมัครใหม่แล้วปิดแท็บ Beam) เปิดหน้าบัตรจากอีเมล คลิกแถบที่อยู่ของ Chrome พิมพ์ต่อท้ายที่อยู่ว่า &amp;pay=done (ถ้าที่อยู่มี ? อยู่แล้ว) หรือ ?pay=done แล้วกด Enter</li><li>รอ 30 วินาทีดูหน้า แล้วรอครบ 2 นาที</li></ol></div>
+  <div class="grid">
+    <div class="sec"><h4>Expected Result</h4><ul><li>ช่วงแรกขึ้น "กำลังยืนยันการชำระเงิน… หน้านี้จะอัปเดตเองเมื่อได้รับยืนยัน" ได้ แต่&lt;b&gt;ไม่&lt;/b&gt;ขึ้น "ชำระเงินเรียบร้อยแล้ว" และไม่มี QR เข้างาน/ปุ่มเข้าห้อง</li><li>ครบ 2 นาทีหน้าหยุดตรวจ และกลับเป็น "รอชำระเงิน" ที่ยังมีปุ่ม "ชำระเงิน"</li><li>หลังบ้านรายการนี้ยังเป็นรอชำระ</li></ul><div class="hint" style="margin-top:6px">ที่มา: SRS-278 AC ข้อ 3 "สถานะเป็น paid จาก webhook ที่ลายเซ็นถูกต้องเท่านั้น ไม่เชื่อ redirect หรือค่าจากหน้าเว็บ"</div></div>
+    <div class="sec"><h4>Actual Result</h4><textarea class="actualbox" rows="4" placeholder="— บันทึกผลตอนทดสอบ —"></textarea></div>
+  </div>
+  <div class="sec"><h4>Status</h4><div class="statusrow">
+    <span class="opt pass" data-uid="tc-25339" data-st="pass">PASS</span>
+    <span class="opt fail" data-uid="tc-25339" data-st="fail">FAIL</span>
+    <span class="opt hold" data-uid="tc-25339" data-st="hold">HOLD</span>
+    <span class="opt block" data-uid="tc-25339" data-st="block">BLOCKED</span>
+    <span class="opt skip" data-uid="tc-25339" data-st="skip">SKIP</span>
+  </div></div>
+  <div class="sec jira-sec"><h4>🐞 Jira / Bug (ใส่ได้หลายลิงก์)</h4>
+    <div class="jira-list" data-uid="tc-25339"></div>
+    <div class="jira-add"><input type="text" class="jira-input" data-uid="tc-25339" placeholder="วางลิงก์ Jira หรือพิมพ์ TKH-123 แล้ว Enter"><button class="btn jira-btn" data-uid="tc-25339">+ เพิ่มลิงก์</button></div>
+  </div>
+
+</div></td></tr>
+
+<tr class="trow" data-feat="srs-beam" data-level="ui" data-prio="P1" data-kind="permission" data-ui="yes" onclick="tg(this)">
+  <td><span class="tog">▸</span></td><td class="cid">TC-SRS-BP-H.2</td>
+  <td class="ctitle">คนอื่นเปิดลิงก์หน้าบัตรที่ยังรอชำระ → ไม่เห็นปุ่ม "ชำระเงิน" <span class="kd kd-perm">Permission</span></td>
+  <td class="lvl"><span class="lv lvl-ui">UI</span></td>
+  <td><span class="prio p1">P1</span></td>
+  <td class="status" data-uid="tc-25340"><span class="stb pending">รอเทส</span></td>
+  <td class="jira-cell" data-uid="tc-25340"></td>
+</tr>
+<tr class="detail"><td colspan="7"><div class="card">
+  <div class="h-title">คนอื่นเปิดลิงก์หน้าบัตรที่ยังรอชำระ → ไม่เห็นปุ่ม "ชำระเงิน"</div>
+  <div class="h-prio"><a class="epic-tag" href="https://kitdi.atlassian.net/browse/SRS-279" target="_blank" rel="noopener" onclick="event.stopPropagation()" title="Epic SRS-279 ใน Jira">🧩 Epic SRS-279</a> · Priority: <b>P1</b> · UI · ประเภท: <b>Permission</b> <span class="hint">(ใครเห็นปุ่ม/ทำได้)</span> · Epic SRS-279 ชำระเงินออนไลน์ (Beam) — ครบลูปผู้ซื้อ · หลังบ้าน</div>
+  <div class="sec"><h4>Test Steps</h4><ol><li>ก๊อปปี้ที่อยู่หน้าบัตรของผู้ซื้อ C ที่ยังรอชำระ (ใช้ที่อยู่ที่ต่อท้ายด้วยรหัสในอีเมล) เปิดในหน้าต่างไม่ระบุตัวตนที่ไม่ได้ล็อกอิน</li><li>ดูหัวหน้าบัตรและส่วนที่ปกติเป็นปุ่ม "ชำระเงิน"</li></ol></div>
+  <div class="grid">
+    <div class="sec"><h4>Expected Result</h4><ul><li>ขึ้นข้อความ "เปิดลิงก์จากอีเมลยืนยัน หรือเข้าสู่ระบบด้วยอีเมลที่ใช้สมัคร เพื่อชำระเงิน" แทนปุ่ม "ชำระเงิน"</li><li>ไม่เห็นลิงก์หรือปุ่มที่พาไปหน้า Beam</li></ul><div class="hint" style="margin-top:6px">ที่มา: SRS-278 (ปุ่มจ่ายต่อเห็นเฉพาะเจ้าของ)</div></div>
+    <div class="sec"><h4>Actual Result</h4><textarea class="actualbox" rows="4" placeholder="— บันทึกผลตอนทดสอบ —"></textarea></div>
+  </div>
+  <div class="sec"><h4>Status</h4><div class="statusrow">
+    <span class="opt pass" data-uid="tc-25340" data-st="pass">PASS</span>
+    <span class="opt fail" data-uid="tc-25340" data-st="fail">FAIL</span>
+    <span class="opt hold" data-uid="tc-25340" data-st="hold">HOLD</span>
+    <span class="opt block" data-uid="tc-25340" data-st="block">BLOCKED</span>
+    <span class="opt skip" data-uid="tc-25340" data-st="skip">SKIP</span>
+  </div></div>
+  <div class="sec jira-sec"><h4>🐞 Jira / Bug (ใส่ได้หลายลิงก์)</h4>
+    <div class="jira-list" data-uid="tc-25340"></div>
+    <div class="jira-add"><input type="text" class="jira-input" data-uid="tc-25340" placeholder="วางลิงก์ Jira หรือพิมพ์ TKH-123 แล้ว Enter"><button class="btn jira-btn" data-uid="tc-25340">+ เพิ่มลิงก์</button></div>
+  </div>
+
+</div></td></tr>
+
+<tr class="trow" data-feat="srs-beam" data-level="ui" data-prio="P1" data-kind="negative" data-ui="yes" onclick="tg(this)">
+  <td><span class="tog">▸</span></td><td class="cid">TC-SRS-BP-H.3</td>
+  <td class="ctitle">จ่ายแล้วเปิดลิงก์ชำระเงินเดิมซ้ำ → ไม่ได้หน้า Beam ใหม่ ไม่จ่ายซ้ำ <span class="kd kd-neg">Negative</span></td>
+  <td class="lvl"><span class="lv lvl-ui">UI</span></td>
+  <td><span class="prio p1">P1</span></td>
+  <td class="status" data-uid="tc-25341"><span class="stb pending">รอเทส</span></td>
+  <td class="jira-cell" data-uid="tc-25341"></td>
+</tr>
+<tr class="detail"><td colspan="7"><div class="card">
+  <div class="h-title">จ่ายแล้วเปิดลิงก์ชำระเงินเดิมซ้ำ → ไม่ได้หน้า Beam ใหม่ ไม่จ่ายซ้ำ</div>
+  <div class="h-prio"><a class="epic-tag" href="https://kitdi.atlassian.net/browse/SRS-279" target="_blank" rel="noopener" onclick="event.stopPropagation()" title="Epic SRS-279 ใน Jira">🧩 Epic SRS-279</a> · Priority: <b>P1</b> · UI · ประเภท: <b>Negative</b> <span class="hint">(จ่ายไม่สำเร็จ / ทำผิดขั้น)</span> · Epic SRS-279 ชำระเงินออนไลน์ (Beam) — ครบลูปผู้ซื้อ · หลังบ้าน</div>
+  <div class="sec"><h4>Test Steps</h4><ol><li>ใช้ผู้ซื้อ A ที่จ่ายแล้ว เปิดหน้าบัตรของ A ดูว่ามีปุ่ม "ชำระเงิน" หรือไม่</li><li>ย้อนกลับของ Chrome ไปหน้า Beam เดิมที่จ่ายไปแล้ว (หรือเปิดลิงก์ชำระเงินเก่าจากอีเมลลงทะเบียน) แล้วดูว่าไปหน้าไหน</li></ol></div>
+  <div class="grid">
+    <div class="sec"><h4>Expected Result</h4><ul><li>หน้าบัตรของ A ไม่มีปุ่ม "ชำระเงิน"</li><li>ลิงก์ชำระเงินเก่าพากลับหน้าบัตรที่เป็นชำระแล้ว (ไม่เปิดหน้า Beam ใหม่ให้จ่ายซ้ำ)</li></ul><div class="hint" style="margin-top:6px">ที่มา: SRS-278 "จ่ายแล้ว = กลับหน้าบัตร" (route ชำระเงินใช้ลิงก์เดิม/หมดเวลา = ลิงก์ใหม่/จ่ายแล้ว = หน้าบัตร)</div></div>
+    <div class="sec"><h4>Actual Result</h4><textarea class="actualbox" rows="4" placeholder="— บันทึกผลตอนทดสอบ —"></textarea></div>
+  </div>
+  <div class="sec"><h4>Status</h4><div class="statusrow">
+    <span class="opt pass" data-uid="tc-25341" data-st="pass">PASS</span>
+    <span class="opt fail" data-uid="tc-25341" data-st="fail">FAIL</span>
+    <span class="opt hold" data-uid="tc-25341" data-st="hold">HOLD</span>
+    <span class="opt block" data-uid="tc-25341" data-st="block">BLOCKED</span>
+    <span class="opt skip" data-uid="tc-25341" data-st="skip">SKIP</span>
+  </div></div>
+  <div class="sec jira-sec"><h4>🐞 Jira / Bug (ใส่ได้หลายลิงก์)</h4>
+    <div class="jira-list" data-uid="tc-25341"></div>
+    <div class="jira-add"><input type="text" class="jira-input" data-uid="tc-25341" placeholder="วางลิงก์ Jira หรือพิมพ์ TKH-123 แล้ว Enter"><button class="btn jira-btn" data-uid="tc-25341">+ เพิ่มลิงก์</button></div>
+  </div>
+
+</div></td></tr>
+
+<tr class="featrow" data-featkey="bp-journey"><td colspan="7">📁 I · ครบเส้นทางผู้ซื้อ QR (ผู้ซื้อ → จ่าย → แอดมิน → คืนเงิน) <span class="rp"> <span class="lv lvl-e2e">🔄 1</span></span> <span class="epic-owner-wrap">👤 <select class="feat-owner" data-featkey="bp-journey"><option value="">— ผู้รับผิดชอบ —</option><option>Wanlee T (Ice)</option><option>Kachain B (Moss)</option></select></span></td></tr>
+<tr class="trow" data-feat="srs-beam" data-level="e2e" data-prio="P0" data-kind="happy" data-ui="yes" onclick="tg(this)">
+  <td><span class="tog">▸</span></td><td class="cid">TC-SRS-BP-I.1</td>
+  <td class="ctitle">ผู้ซื้อสมัคร จ่าย QR ได้บัตรและใบเสร็จ แอดมินเห็นรายการ แล้วคืนเงิน ผู้ซื้อได้อีเมลและบัตรกลายเป็น "คืนเงินแล้ว" <span class="kd kd-happy">Happy Path</span></td>
+  <td class="lvl"><span class="lv lvl-e2e">E2E</span></td>
+  <td><span class="prio p0">P0</span></td>
+  <td class="status" data-uid="tc-25342"><span class="stb pending">รอเทส</span></td>
+  <td class="jira-cell" data-uid="tc-25342"></td>
+</tr>
+<tr class="detail"><td colspan="7"><div class="card">
+  <div class="h-title">ผู้ซื้อสมัคร จ่าย QR ได้บัตรและใบเสร็จ แอดมินเห็นรายการ แล้วคืนเงิน ผู้ซื้อได้อีเมลและบัตรกลายเป็น "คืนเงินแล้ว"</div>
+  <div class="h-prio"><a class="epic-tag" href="https://kitdi.atlassian.net/browse/SRS-279" target="_blank" rel="noopener" onclick="event.stopPropagation()" title="Epic SRS-279 ใน Jira">🧩 Epic SRS-279</a> · Priority: <b>P0</b> · E2E · ประเภท: <b>Happy Path</b> <span class="hint">(flow ปกติ)</span> · Epic SRS-279 ชำระเงินออนไลน์ (Beam) — ครบลูปผู้ซื้อ · หลังบ้าน</div>
+  <div class="sec"><div class="hint" style="padding:6px 8px;border-left:3px solid #d97706;background:rgba(217,119,6,.07)">📌 <b>หมายเหตุ:</b> เป็นเส้นทางสั้นรวมเคสหลัก ใช้ผู้ซื้อ D (+beamd) · ส่วนที่เทสละเอียดอยู่ใน C · F · G</div></div>
+  <div class="sec"><h4>Test Steps</h4><ol><li>ผู้ซื้อ: เปิดหน้างาน PAY บนเว็บ AffTech (UAT) กดลงทะเบียน กรอกข้อมูลด้วยอีเมลของผู้ซื้อ D เลือกช่องทาง "QR PromptPay" กด "ไปหน้าชำระเงิน" แล้วรอจนเว็บพาไปหน้า Beam แล้ว ที่หน้า Beam สแกน QR ด้วยกล้องมือถือ แล้วกด "Mark as Succeeded" รอกลับหน้าบัตร</li><li>ผู้ซื้อ: เปิดอีเมลของ D ดูบัตรและใบเสร็จ แล้วเปิด "บัตรของฉัน" ดูแท็บ "พร้อมเข้างาน"</li><li>แอดมิน: เปิดหลังบ้าน AffTech (UAT) แล้วเข้าสู่ระบบด้วยบัญชีแอดมิน กดเมนู "รายการอีเวนต์" เลือกงาน PAY เปิดรายชื่อผู้ลงทะเบียน แล้วกดชื่อผู้ซื้อ D เพื่อเปิดหน้ารายละเอียดผู้ลงทะเบียน ดูป้าย "Beam" และข้อมูลการจ่าย แล้วกด "ยกเลิก + คืนเงิน" ยืนยัน</li><li>ผู้ซื้อ: เปิดอีเมลของ D ฉบับล่าสุด แล้วเปิด "บัตรของฉัน" ดูแท็บ "ยกเลิก"</li></ol></div>
+  <div class="grid">
+    <div class="sec"><h4>Expected Result</h4><ul><li>ขั้นที่ 1–2 ได้บัตร "ชำระเงินเรียบร้อยแล้ว" อีเมลบัตรและใบเสร็จครบ การ์ดอยู่แท็บ "พร้อมเข้างาน"</li><li>ขั้นที่ 3 แอดมินเห็นรายการ "ชำระแล้ว" ป้าย "Beam" มีเลขอ้างอิง และคืนเงินสำเร็จ "คืน 10 บาท ผ่าน Beam แล้ว"</li><li>ขั้นที่ 4 ได้อีเมล "ยกเลิกและคืนเงินแล้ว" การ์ดอยู่แท็บ "ยกเลิก" ป้าย "คืนเงินแล้ว" และใบเสร็จถูกยกเลิก</li></ul><div class="hint" style="margin-top:6px">ที่มา: SRS-279 Journey ครบลูป (ผู้ซื้อ · หลังบ้าน · บัตรของฉัน) · SRS-278 · SRS-286</div></div>
+    <div class="sec"><h4>Actual Result</h4><textarea class="actualbox" rows="4" placeholder="— บันทึกผลตอนทดสอบ —"></textarea></div>
+  </div>
+  <div class="sec"><h4>Status</h4><div class="statusrow">
+    <span class="opt pass" data-uid="tc-25342" data-st="pass">PASS</span>
+    <span class="opt fail" data-uid="tc-25342" data-st="fail">FAIL</span>
+    <span class="opt hold" data-uid="tc-25342" data-st="hold">HOLD</span>
+    <span class="opt block" data-uid="tc-25342" data-st="block">BLOCKED</span>
+    <span class="opt skip" data-uid="tc-25342" data-st="skip">SKIP</span>
+  </div></div>
+  <div class="sec jira-sec"><h4>🐞 Jira / Bug (ใส่ได้หลายลิงก์)</h4>
+    <div class="jira-list" data-uid="tc-25342"></div>
+    <div class="jira-add"><input type="text" class="jira-input" data-uid="tc-25342" placeholder="วางลิงก์ Jira หรือพิมพ์ TKH-123 แล้ว Enter"><button class="btn jira-btn" data-uid="tc-25342">+ เพิ่มลิงก์</button></div>
+  </div>
+
+</div></td></tr>
+
+</tbody>
+  </table>
+  </div>
+
+</div>
+<footer>ระบบลงทะเบียนสัมมนา AffTech — ชำระเงินออนไลน์ผ่าน Beam: ตั้งค่างาน · สมัคร · จ่าย · หมดเวลา · บัตรของฉัน · คืนเงิน · ใบเสร็จ · Manual Test Cases · 41 UI + 1 E2E = 42 TCs · UI only (manual) · AffTech UAT · uat 32e5e71 (23 ธ.ค. 2569) · SRS-278 · SRS-279 · SRS-280</footer>
+
+<script>
+// ── Load store from embedded JSON ──
+var storeEl = document.getElementById('store-data');
+var store = {};
+try { store = JSON.parse(storeEl.textContent || '{}'); } catch(_) {}
+
+var SMAP = {
+  pass:  ['pass',  'PASS'],
+  fail:  ['fail',  'FAIL'],
+  hold:  ['hold',  'HOLD'],
+  block: ['block', 'BLOCKED'],
+  skip:  ['skip',  'SKIP'],
+};
+
+// Restore saved statuses
+Object.keys(store).forEach(function(uid) {
+  var st = store[uid] && store[uid].st;
+  if (!st || !SMAP[st]) return;
+  // badge
+  var rowStatus = document.querySelector('tr.trow td.status[data-uid="' + uid + '"]');
+  if (rowStatus) {
+    var stb = rowStatus.querySelector('.stb');
+    if (stb) { stb.className = 'stb ' + SMAP[st][0]; stb.textContent = SMAP[st][1]; }
+  }
+  // opt button
+  var opt = document.querySelector('.opt[data-uid="' + uid + '"][data-st="' + st + '"]');
+  if (opt) opt.classList.add('sel');
+  // also restore actual result text
+  if (store[uid].actual || store[uid].actualw) {
+    var boxes = document.querySelectorAll('tr.detail');
+    boxes.forEach(function(d) {
+      var badge = d.querySelector('.opt[data-uid="' + uid + '"]');
+      if (!badge) return;
+      d.querySelectorAll('.actualbox').forEach(function(box) {
+        var field = box.dataset.os === 'win' ? 'actualw' : 'actual';
+        if (store[uid][field]) { box.value = store[uid][field]; box.classList.add('filled'); }
+      });
+    });
+  }
+});
+
+// ── Toggle row expand ──
+function tg(row) {
+  var detail = row.nextElementSibling;
+  var isOpen = row.classList.contains('open');
+  row.classList.toggle('open', !isOpen);
+  if (detail && detail.classList.contains('detail')) {
+    detail.classList.toggle('show', !isOpen);
+  }
+}
+function toggleAll(open) {
+  document.querySelectorAll('tr.trow').forEach(function(r) {
+    if (r.classList.contains('hide')) return;
+    r.classList.toggle('open', open);
+    var d = r.nextElementSibling;
+    if (d && d.classList.contains('detail')) d.classList.toggle('show', open);
+  });
+}
+
+// ── Save store back into the embedded script tag ──
+function save() {
+  storeEl.textContent = '\n' + JSON.stringify(store, null, 2).replace(/</g, '\\u003c') + '\n';
+}
+
+// ── Status opt buttons ──
+document.querySelectorAll('.opt').forEach(function(o) {
+  o.addEventListener('click', function(e) {
+    e.stopPropagation();
+    var uid = o.dataset.uid, st = o.dataset.st;
+    var allOpts = document.querySelectorAll('.opt[data-uid="' + uid + '"]');
+    var alreadySel = o.classList.contains('sel');
+    allOpts.forEach(function(x) { x.classList.remove('sel'); });
+    store[uid] = store[uid] || {};
+    if (alreadySel) {
+      delete store[uid].st;
+    } else {
+      o.classList.add('sel');
+      store[uid].st = st;
+    }
+    var rowStatus = document.querySelector('tr.trow td.status[data-uid="' + uid + '"]');
+    if (rowStatus) {
+      var stb = rowStatus.querySelector('.stb');
+      if (stb) {
+        if (!alreadySel && SMAP[st]) { stb.className = 'stb ' + SMAP[st][0]; stb.textContent = SMAP[st][1]; }
+        else { stb.className = 'stb pending'; stb.textContent = 'รอเทส'; }
+      }
+    }
+    save();
+    applyFilters();   // re-filter (recounts too) so an active สถานะ filter updates live
+    markDirty();
+  });
+});
+
+// ── Actual result editable on blur ──
+document.querySelectorAll('.actualbox').forEach(function(box) {
+  // a <textarea> — clicking/typing must not bubble up to the row toggle
+  box.addEventListener('click', function(ev) { ev.stopPropagation(); });
+  box.addEventListener('input', function() { box.classList.toggle('filled', box.value.trim() !== ''); });
+  box.addEventListener('blur', function() {
+    // find uid from nearest .opt
+    var opts = box.closest('tr.detail').querySelectorAll('.opt');
+    if (!opts.length) return;
+    var uid = opts[0].dataset.uid;
+    var field = box.dataset.os === 'win' ? 'actualw' : 'actual';
+    var txt = box.value.trim();
+    var prev = (store[uid] && store[uid][field]) || '';
+    if (txt === prev) return;   // nothing typed → don't dirty the file
+    store[uid] = store[uid] || {};
+    if (txt) { store[uid][field] = txt; }
+    else { delete store[uid][field]; if (!Object.keys(store[uid]).length) delete store[uid]; }
+    save();
+    markDirty();
+  });
+});
+
+// ── Filters ──
+var filters = { feat: new Set(), level: new Set(), prio: new Set(), status: new Set(), kind: new Set(), ui: new Set() };
+document.querySelectorAll('.fchip').forEach(function(c) {
+  c.addEventListener('click', function() {
+    var f = c.dataset.f, v = c.dataset.v;
+    if (filters[f].has(v)) { filters[f].delete(v); c.classList.remove('active'); }
+    else { filters[f].add(v); c.classList.add('active'); }
+    applyFilters();
+  });
+});
+document.querySelectorAll('.clearbtn').forEach(function(b) {
+  b.addEventListener('click', function() {
+    var key = b.dataset.clear;
+    filters[key].clear();
+    document.querySelectorAll('.fchip[data-f="' + key + '"]').forEach(function(c) { c.classList.remove('active'); });
+    applyFilters();
+  });
+});
+function applyFilters() {
+  document.querySelectorAll('tr.trow').forEach(function(row) {
+    var ok = true;
+    if (filters.feat.size  && !filters.feat.has(row.dataset.feat))   ok = false;
+    if (filters.level.size && !filters.level.has(row.dataset.level)) ok = false;
+    if (filters.prio.size  && !filters.prio.has(row.dataset.prio))   ok = false;
+    if (filters.kind.size  && !filters.kind.has(row.dataset.kind))   ok = false;
+    if (filters.ui.size    && !filters.ui.has(row.dataset.ui))       ok = false;
+    if (filters.status.size) {
+      var stb = row.querySelector('td.status .stb');
+      var scls = stb ? stb.className.replace('stb', '').trim().split(' ')[0] : 'pending';
+      if (!filters.status.has(scls)) ok = false;
+    }
+    row.classList.toggle('hide', !ok);
+    var d = row.nextElementSibling;
+    if (d && d.classList.contains('detail')) d.classList.toggle('hide', !ok);
+  });
+  document.querySelectorAll('tr.featrow').forEach(function(fr) {
+    var n = fr.nextElementSibling, any = false;
+    while (n && !n.classList.contains('featrow') && !n.classList.contains('epicrow')) {
+      if (n.classList.contains('trow') && !n.classList.contains('hide')) { any = true; break; }
+      n = n.nextElementSibling;
+    }
+    fr.classList.toggle('hide', !any);
+  });
+  document.querySelectorAll('tr.epicrow').forEach(function(er) {
+    var n = er.nextElementSibling, any = false;
+    while (n && !n.classList.contains('epicrow')) {
+      if (n.classList.contains('trow') && !n.classList.contains('hide')) { any = true; break; }
+      n = n.nextElementSibling;
+    }
+    er.classList.toggle('hide', !any);
+  });
+  recount();
+}
+
+function recount() {
+  var c = { pass:0, fail:0, hold:0, block:0, skip:0, pending:0 };
+  document.querySelectorAll('tr.trow').forEach(function(row) {
+    var stb = row.querySelector('td.status .stb');
+    if (!stb) return;
+    var cls = stb.className.replace('stb','').trim().split(' ')[0];
+    if (c.hasOwnProperty(cls)) c[cls]++; else c.pending++;
+  });
+  var total    = c.pass + c.fail + c.hold + c.block + c.skip + c.pending;
+  var done     = c.pass + c.fail + c.hold + c.block;
+  var testable = total - c.skip;               // SKIP = ตั้งใจข้าม ไม่นับเป็นเป้าที่ต้องทดสอบ
+  var pct      = testable ? Math.round(done / testable * 100) : 0;
+  ['pass','fail','hold','block','skip'].forEach(function(k) {
+    var e = document.getElementById('sum-'+k); if (e) e.textContent = c[k];
+    var h = document.getElementById('hdr-'+k); if (h) h.textContent = c[k];
+  });
+  var ep = document.getElementById('sum-pending'); if (ep) ep.textContent = c.pending;
+  var hp = document.getElementById('hdr-pending'); if (hp) hp.textContent = c.pending;
+  var bar = document.getElementById('sumbar'); if (bar) bar.style.width = pct + '%';
+  var pctEl = document.getElementById('sumpct');
+  if (pctEl) pctEl.textContent = pct + '% ทดสอบแล้ว (' + done + '/' + testable + ')' + (c.skip ? ' · ข้าม ' + c.skip : '');
+}
+
+// ── GitHub publish config ──
+var GH_OWNER  = 'wanlee-tankunnatam';
+var GH_REPO   = 'qa-test-reports';
+var GH_PATH   = 'projects/seminar-registration/2026/12/reports/srs-beam-payment-test-cases-table.html';
+var GH_BRANCH = 'master';
+var GH_API    = 'https://api.github.com/repos/' + GH_OWNER + '/' + GH_REPO + '/contents/' + GH_PATH;
+
+// ── Save state (dirty tracking + auto-publish) ──
+var dirty = false;
+var autoTimer = null;
+var publishing = false;
+
+function ghToken() {
+  var t = localStorage.getItem('gh_pat');
+  if (!t) {
+    t = prompt(
+      'ใส่ GitHub Personal Access Token (ใส่ครั้งเดียว จำไว้ในเบราว์เซอร์นี้)\n\n' +
+      'สร้าง token:\n' +
+      'github.com → Settings → Developer settings →\n' +
+      'Personal access tokens → Tokens (classic) → Generate new token (classic)\n' +
+      '→ ติ๊ก scope: repo  (หรือ public_repo เพราะ repo นี้ public)\n\n' +
+      'หรือ Fine-grained token: เลือก repo "qa-test-reports" →\n' +
+      'Permissions → Contents = Read and write'
+    );
+    if (t) localStorage.setItem('gh_pat', t.trim());
+  }
+  return t ? t.trim() : null;
+}
+function clearToken() { localStorage.removeItem('gh_pat'); }
+
+async function publishToGH(auto) {
+  if (publishing) return;
+  var btn = document.getElementById('btn-publish');
+  var token = auto ? localStorage.getItem('gh_pat') : ghToken();
+  if (!token) return;          // auto-save stays quiet until a token exists
+  publishing = true;
+  if (autoTimer) { clearTimeout(autoTimer); autoTimer = null; }
+
+  btn.disabled = true;
+  btn.textContent = '⏳ กำลังบันทึก…';
+  save();
+
+  var API = 'https://api.github.com/repos/' + GH_OWNER + '/' + GH_REPO + '/contents/' + GH_PATH;
+
+  // Serialize the page with the button forced to its idle/enabled state, so the
+  // committed file is never frozen mid-save (otherwise reopening it shows a
+  // permanently-disabled "⏳ กำลังบันทึก…" button).
+  function buildEncoded() {
+    var dis = btn.disabled, txt = btn.textContent;
+    btn.disabled = false;
+    btn.textContent = '☁️ บันทึกขึ้น GitHub';
+    var html = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+    btn.disabled = dis;
+    btn.textContent = txt;
+    return btoa(unescape(encodeURIComponent(html)));
+  }
+
+  // Fetch current remote file (sha + content), bypassing any cache.
+  async function fetchRemote() {
+    var r = await fetch(
+      API + '?ref=' + GH_BRANCH + '&t=' + Date.now(),
+      { cache: 'no-store', headers: { Authorization: 'token ' + token, Accept: 'application/vnd.github+json' } }
+    );
+    if (!r.ok) {
+      if (r.status === 401) { localStorage.removeItem('gh_pat'); }
+      throw new Error('ดึงไฟล์ไม่ได้ (HTTP ' + r.status + ') — ตรวจ token หรือ branch');
+    }
+    var j = await r.json();
+    if (!j.content && j.sha) {
+      var rr = await fetch(
+        API + '?ref=' + GH_BRANCH + '&t=' + Date.now(),
+        { cache: 'no-store', headers: { Authorization: 'token ' + token, Accept: 'application/vnd.github.raw' } }
+      );
+      if (!rr.ok) throw new Error('ดึงไฟล์ไม่ได้ (HTTP ' + rr.status + ') — ลองบันทึกใหม่อีกครั้ง');
+      var raw = await rr.text();
+      if (!/<script id="store-data"/.test(raw)) throw new Error('ไฟล์บน GitHub อ่านไม่ครบ — ยังไม่บันทึก ลองใหม่อีกครั้ง');
+      j.content = btoa(unescape(encodeURIComponent(raw)));
+    }
+    return j;
+  }
+
+  // Merge statuses that exist on the remote copy but NOT locally, so a
+  // teammate's concurrent edit is not silently overwritten (local always wins
+  // for keys we changed; we only add keys we don't have).
+  function mergeRemote(remote) {
+    try {
+      var remoteHtml = decodeURIComponent(escape(atob((remote.content || '').replace(/\s/g, ''))));
+      var m = remoteHtml.match(/<script id="store-data"[^>]*>([\s\S]*?)<\/script>/);
+      if (!m) return;
+      var rs = JSON.parse((m[1] || '{}').trim() || '{}');
+      var added = 0;
+      Object.keys(rs).forEach(function(uid) {
+        if (uid in store) return;
+        store[uid] = rs[uid];
+        added++;
+        var st = rs[uid] && rs[uid].st;
+        if (st && SMAP[st]) {
+          var cell = document.querySelector('tr.trow td.status[data-uid="' + uid + '"] .stb');
+          if (cell) { cell.className = 'stb ' + SMAP[st][0]; cell.textContent = SMAP[st][1]; }
+          var opt = document.querySelector('.opt[data-uid="' + uid + '"][data-st="' + st + '"]');
+          if (opt) opt.classList.add('sel');
+        }
+      });
+      if (added) { save(); recount(); }
+    } catch (_) {}
+  }
+
+  // Commit content = the LATEST remote file with ONLY its store-data block
+  // swapped for our (merged) results. This makes auto-save a results-only
+  // overlay: a stale tab can never overwrite the repo's structure/layout —
+  // it always publishes on top of whatever structure is currently on GitHub.
+  function buildFromRemote(remote) {
+    try {
+      var remoteHtml = decodeURIComponent(escape(atob((remote.content || '').replace(/\s/g, ''))));
+      if (!/<script id="store-data"[^>]*>[\s\S]*?<\/script>/.test(remoteHtml)) return buildEncoded();
+      var json = '\n' + JSON.stringify(store, null, 2).replace(/</g, '\\u003c') + '\n';
+      var replaced = remoteHtml.replace(
+        /(<script id="store-data"[^>]*>)[\s\S]*?(<\/script>)/,
+        function(_m, o, c) { return o + json + c; }
+      );
+      return btoa(unescape(encodeURIComponent(replaced)));
+    } catch (_) {
+      return buildEncoded();   // fallback: serialize local DOM
+    }
+  }
+
+  async function commit(remote) {
+    var ts = new Date().toISOString().slice(0, 16).replace('T', ' ');
+    return fetch(API, {
+      method: 'PUT',
+      headers: { Authorization: 'token ' + token, Accept: 'application/vnd.github+json', 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        message: 'chore(qa): update test results ' + ts,
+        content: buildFromRemote(remote),
+        sha: remote.sha,
+        branch: GH_BRANCH
+      })
+    });
+  }
+
+  try {
+    var r2, lastErr;
+    // Up to 4 attempts. Re-fetch the SHA and merge remote statuses each time;
+    // a stale SHA returns 409/422 ("does not match …") which we retry.
+    for (var attempt = 0; attempt < 4; attempt++) {
+      var remote = await fetchRemote();
+      mergeRemote(remote);
+      r2 = await commit(remote);
+      if (r2.ok) break;
+      if (r2.status === 409 || r2.status === 422) {
+        lastErr = 'SHA ชนกัน (HTTP ' + r2.status + ')';
+        await new Promise(function(res) { setTimeout(res, 400 * (attempt + 1)); });
+        continue;
+      }
+      // Bad/expired token or insufficient scope — drop it so the next attempt re-prompts.
+      if (r2.status === 401 || r2.status === 403) {
+        clearToken();
+        var pe = await r2.json().catch(function() { return {}; });
+        throw new Error(
+          (pe.message || 'HTTP ' + r2.status) +
+          '\n\n→ Token สิทธิ์ไม่พอ/หมดอายุ ลบให้แล้ว ครั้งหน้าจะถามใหม่\n' +
+          '   ใช้ classic token scope "repo" (หรือ public_repo) หรือ fine-grained ที่ให้ Contents = Read and write กับ repo นี้'
+        );
+      }
+      var e = await r2.json();
+      throw new Error(e.message || 'HTTP ' + r2.status);
+    }
+    if (!r2.ok) {
+      throw new Error((lastErr || 'conflict') + ' — มีการแก้ไฟล์พร้อมกัน ลองกดบันทึกอีกครั้ง หรือ refresh หน้าก่อนบันทึก');
+    }
+
+    dirty = false;
+    publishing = false;
+    btn.textContent = '✅ บันทึกแล้ว!';
+    btn.style.background = 'var(--pass)';
+    setTimeout(function() {
+      btn.style.background = '';
+      btn.disabled = false;
+      updateIndicator();
+    }, 3000);
+  } catch (err) {
+    publishing = false;
+    if (!auto) alert('❌ บันทึกไม่สำเร็จ: ' + err.message);
+    btn.disabled = false;
+    updateIndicator();
+  }
+}
+
+document.getElementById('btn-publish').addEventListener('click', function() { publishToGH(false); });
+
+// ── Dirty tracking / unsaved indicator ──
+function autoOn() {
+  var c = document.getElementById('chk-autosave');
+  return c ? c.checked : false;
+}
+function updateIndicator() {
+  var s = document.getElementById('save-status');
+  var b = document.getElementById('btn-publish');
+  if (dirty) {
+    if (s) { s.textContent = '● ยังไม่ได้บันทึก'; s.style.color = 'var(--hold)'; }
+    if (b && !b.disabled && b.textContent.indexOf('✅') < 0) b.textContent = '☁️ บันทึกขึ้น GitHub *';
+  } else {
+    if (s) { s.textContent = '✓ ตรงกับ GitHub'; s.style.color = 'var(--muted)'; }
+    if (b && !b.disabled && b.textContent.indexOf('✅') < 0) b.textContent = '☁️ บันทึกขึ้น GitHub';
+  }
+}
+function markDirty() {
+  dirty = true;
+  updateIndicator();
+  // Auto-publish after the user stops editing — only once a token exists,
+  // so we never interrupt with a token prompt mid-edit.
+  if (autoOn() && localStorage.getItem('gh_pat')) {
+    if (autoTimer) clearTimeout(autoTimer);
+    autoTimer = setTimeout(function() { autoTimer = null; publishToGH(true); }, 5000);
+  }
+}
+window.addEventListener('beforeunload', function(e) {
+  if (dirty) { e.preventDefault(); e.returnValue = 'มีงานที่ยังไม่ได้บันทึกขึ้น GitHub'; return e.returnValue; }
+});
+
+// ── Re-render every badge from the store (used after pulling remote) ──
+function applyAllStatuses() {
+  document.querySelectorAll('.opt.sel').forEach(function(o) { o.classList.remove('sel'); });
+  document.querySelectorAll('tr.trow td.status .stb').forEach(function(s) {
+    s.className = 'stb pending'; s.textContent = 'รอเทส';
+  });
+  Object.keys(store).forEach(function(uid) {
+    var st = store[uid] && store[uid].st;
+    if (st && SMAP[st]) {
+      var cell = document.querySelector('tr.trow td.status[data-uid="' + uid + '"] .stb');
+      if (cell) { cell.className = 'stb ' + SMAP[st][0]; cell.textContent = SMAP[st][1]; }
+      var opt = document.querySelector('.opt[data-uid="' + uid + '"][data-st="' + st + '"]');
+      if (opt) opt.classList.add('sel');
+    }
+    if (store[uid] && store[uid].actual) {
+      document.querySelectorAll('tr.detail').forEach(function(d) {
+        if (!d.querySelector('.opt[data-uid="' + uid + '"]')) return;
+        var box = d.querySelector('.actualbox');
+        if (box) { box.value = store[uid].actual; box.classList.toggle('filled', !!store[uid].actual); }
+      });
+    }
+  });
+}
+
+// ── Pull latest results from GitHub (remote wins on overlap; keeps local-only) ──
+async function pullLatest() {
+  var rbtn = document.getElementById('btn-refresh');
+  if (dirty && !confirm('มีงานที่ยังไม่ได้บันทึก — การดึงล่าสุดจะใช้สถานะจาก GitHub ทับเฉพาะรายการที่ซ้ำกัน ต้องการต่อ?')) return;
+  if (rbtn) { rbtn.disabled = true; rbtn.textContent = '⏳ กำลังดึง…'; }
+  try {
+    var token = localStorage.getItem('gh_pat');
+    var html;
+    if (token) {
+      var r = await fetch(GH_API + '?ref=' + GH_BRANCH + '&t=' + Date.now(),
+        { cache: 'no-store', headers: { Authorization: 'token ' + token, Accept: 'application/vnd.github+json' } });
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      html = decodeURIComponent(escape(atob(((await r.json()).content || '').replace(/\s/g, ''))));
+    } else {
+      var rr = await fetch('https://raw.githubusercontent.com/' + GH_OWNER + '/' + GH_REPO + '/' + GH_BRANCH + '/' + GH_PATH + '?t=' + Date.now(),
+        { cache: 'no-store' });
+      if (!rr.ok) throw new Error('HTTP ' + rr.status);
+      html = await rr.text();
+    }
+    var m = html.match(/<script id="store-data"[^>]*>([\s\S]*?)<\/script>/);
+    var rs = m ? JSON.parse((m[1] || '{}').trim() || '{}') : {};
+    Object.keys(rs).forEach(function(uid) { store[uid] = rs[uid]; });
+    save();
+    applyAllStatuses();
+    recount();
+    dirty = false;
+    updateIndicator();
+    if (rbtn) { rbtn.textContent = '✅ ดึงแล้ว'; setTimeout(function() { rbtn.textContent = '🔄 ดึงล่าสุด'; rbtn.disabled = false; }, 2000); }
+  } catch (err) {
+    alert('❌ ดึงล่าสุดไม่สำเร็จ: ' + err.message);
+    if (rbtn) { rbtn.textContent = '🔄 ดึงล่าสุด'; rbtn.disabled = false; }
+  }
+}
+document.getElementById('btn-refresh').addEventListener('click', pullLatest);
+
+// ── Set / change GitHub token (one click to escape a bad/expired token) ──
+document.getElementById('btn-token').addEventListener('click', function() {
+  clearToken();
+  var t = ghToken();   // prompts for a fresh token
+  if (t) {
+    alert('บันทึก token แล้ว ✅\nลองกดเปลี่ยนสถานะ TC สัก 1 อัน — ปุ่มควรเด้ง "✅ บันทึกแล้ว!" ใน ~5 วิ');
+    updateIndicator();
+  }
+});
+
+// ── Download file (offline backup) ──
+document.getElementById('btn-save-file').addEventListener('click', function() {
+  save();
+  var html = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+  var blob = new Blob([html], { type: 'text/html; charset=utf-8' });
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'srs-beam-payment-test-cases.html';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(a.href);
+});
+
+document.getElementById('btn-reset').addEventListener('click', function() {
+  if (!confirm('ล้างผลทดสอบทั้งหมด?')) return;
+  store = {};
+  save();
+  dirty = false;
+  location.reload();
+});
+
+// Set TC-AD.1 default to BLOCKED
+(function() {
+  if (!store['tc-29'] || !store['tc-29'].st) {
+    store['tc-29'] = { st: 'block' };
+    save();
+  }
+})();
+
+// Footer date
+var gd = document.getElementById('gen-date');
+if (gd) gd.textContent = document.lastModified || '';
+
+recount();
+updateIndicator();
+
+// Jira / Bug links (per test case · multiple)
+function jiraLabel(u){var m=String(u).match(/([A-Za-z]+-\d+)/);return m?m[1].toUpperCase():u;}
+function normJira(u){u=(u||'').trim();if(!u)return'';if(!/^https?:\/\//i.test(u)){var m=u.match(/^[A-Za-z]+-\d+$/);if(m)return'https://kitdi.atlassian.net/browse/'+u.toUpperCase();}return u;}
+function renderJira(uid){var box=document.querySelector('.jira-list[data-uid="'+uid+'"]');if(!box)return;var arr=(store[uid]&&store[uid].jira)||[];box.innerHTML='';arr.forEach(function(url,i){var row=document.createElement('div');row.className='jira-item';var a=document.createElement('a');a.href=url;a.target='_blank';a.rel='noopener';a.textContent=jiraLabel(url);var del=document.createElement('span');del.className='jira-del';del.textContent='✕';del.title='ลบลิงก์';del.addEventListener('click',function(){store[uid].jira.splice(i,1);if(!store[uid].jira.length)delete store[uid].jira;save();markDirty();renderJira(uid);});row.appendChild(a);row.appendChild(del);box.appendChild(row);});var cell=document.querySelector('td.jira-cell[data-uid="'+uid+'"]');if(cell){cell.innerHTML='';arr.forEach(function(url){var a2=document.createElement('a');a2.href=url;a2.target='_blank';a2.rel='noopener';a2.className='jira-chip';a2.textContent=jiraLabel(url);a2.addEventListener('click',function(e){e.stopPropagation();});cell.appendChild(a2);});}}
+function addJira(uid,val){var url=normJira(val);if(!url)return;store[uid]=store[uid]||{};store[uid].jira=store[uid].jira||[];store[uid].jira.push(url);save();markDirty();renderJira(uid);}
+document.querySelectorAll('.jira-btn').forEach(function(b){b.addEventListener('click',function(e){e.stopPropagation();var u=b.dataset.uid;var inp=document.querySelector('.jira-input[data-uid="'+u+'"]');addJira(u,inp.value);inp.value='';});});
+document.querySelectorAll('.jira-input').forEach(function(inp){inp.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();addJira(inp.dataset.uid,inp.value);inp.value='';}});inp.addEventListener('click',function(e){e.stopPropagation();});});
+document.querySelectorAll('.jira-list').forEach(function(box){renderJira(box.dataset.uid);});
+function applyFeatColor(e,owner){var cls=owner==='Wanlee T (Ice)'?'owner-ice':(owner==='Kachain B (Moss)'?'owner-moss':'');var er=document.querySelector('tr.featrow[data-featkey="'+e+'"]');if(!er)return;er.classList.remove('owner-ice','owner-moss');if(cls)er.classList.add(cls);var s=er.querySelector('.feat-owner');if(s){s.classList.remove('owner-ice','owner-moss');if(cls)s.classList.add(cls);}var n=er.nextElementSibling;while(n&&!n.classList.contains('featrow')&&!n.classList.contains('epicrow')){n.classList.remove('sec-ice','sec-moss');if(cls)n.classList.add(cls==='owner-ice'?'sec-ice':'sec-moss');n=n.nextElementSibling;}}
+document.querySelectorAll('.feat-owner').forEach(function(sel){var e=sel.dataset.featkey,k='feat-'+e;var cur=(store[k]&&store[k].owner)||'';sel.value=cur;applyFeatColor(e,cur);sel.addEventListener('click',function(ev){ev.stopPropagation();});sel.addEventListener('change',function(){var v=sel.value;if(v){store[k]=store[k]||{};store[k].owner=v;}else if(store[k]){delete store[k].owner;if(!Object.keys(store[k]).length)delete store[k];}save();markDirty();applyFeatColor(e,v);});});
+</script>
+
+
+</body></html>
