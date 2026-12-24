@@ -124,7 +124,7 @@ footer{margin-top:40px;padding-top:14px;border-top:1px solid var(--line);color:v
 <body>
 <div class="wrap">
   <h1>บั๊กค้างรอบส่งงาน</h1>
-  <p class="sub">บั๊กที่ยังไม่ปิดจากทุกโปรเจกต์ใน Jira แยกตามรอบส่ง แล้วแยกตามผู้รับผิดชอบ · ในแต่ละคนเรียงตามขั้นที่ลูกค้าเจอใน user journey · ข้อมูล ณ 24 ธ.ค. 2026 09:00 น. (อัปเดตอัตโนมัติ 09:00 / 13:00 หรือกดปุ่มดึงข้อมูลจาก Jira)</p>
+  <p class="sub">บั๊กที่ยังไม่ปิดจากทุกโปรเจกต์ใน Jira แยกตามรอบส่ง แล้วแยกตามผู้รับผิดชอบ · ในแต่ละคนเรียงตามขั้นที่ลูกค้าเจอใน user journey · ข้อมูล ณ 24 ธ.ค. 2026 13:00 น. (อัปเดตอัตโนมัติ 09:00 / 13:00 หรือกดปุ่มดึงข้อมูลจาก Jira)</p>
   <div class="sync"><button type="button" class="f" id="sync">ดึงข้อมูลจาก Jira</button><span id="syncat"></span><span id="syncmsg" role="status"></span></div>
   <div class="proj" id="fj" role="group" aria-label="โปรเจกต์"></div>
   <div class="tot" id="tot"></div>
@@ -518,6 +518,7 @@ const ROWS = [
 ["30-OCT", "No", "TAKRA-2059", "Low", "[Defect][FE] เปลี่ยนบัญชีไลฟ์ตอนข้อมูลยังโหลดไม่เสร็จ สคริปต์ที่ไม่มีสินค้าถูกถอดออกจากฉากด้วย", "To Do"],
 ["ยังไม่มีรอบ", "Berm", "TKRD-990", "Medium", "[Bug][DevOps] es-toolkit 1.50.0 มี CVE-2026-144776 (HIGH) — dependency scan แดงทุก PR", "To Do"],
 ["ยังไม่มีรอบ", "Berm", "TKRD-994", "Low", "[Defect][FE] แถบบนบนมือถือ: ปุ่มสลับโหมดสว่าง/มืดหลุดขอบขวาของจอที่กว้างน้อยกว่า 440px มองไม่เห็นและกดไม่ได้", "To Do"],
+["ยังไม่มีรอบ", "Berm", "TKRD-995", "High", "[Bug][FE] บัญชีช้อปปี้ของฉัน: วางคุกกี้ที่ถูกต้องแล้วขึ้น \"คุกกี้นี้ใช้ไม่ได้\" เมื่อบรรทัดยาวเกิน 4,096 ตัวอักษรหรือมีอักษรที่ไม่ใช่อังกฤษ", "To Do"],
 ];
 // Projects: the Jira key prefix decides the project, so rows from another project
 // show up here as soon as they are added to ROWS. Add a line to PROJECTS to give it a name.
@@ -596,7 +597,7 @@ ROWS.forEach(r=>{const s=JOURNEY[r[2]]; r[7]=s?s:(r[2].startsWith("TAKRA-")?99:0
 const scCls=v=>v===SCOPE_LABEL.ui?"c-ui":v===SCOPE_LABEL.sys?"c-sys":"c-tool";
 
 // เวลาที่ดึงจาก Jira ล่าสุดรายโปรเจกต์ — ตัวซิงก์ (update_open_bugs.py) เขียนบรรทัดนี้เอง ต้องอยู่บรรทัดเดียว
-const SYNCED = {"TAKRA": "24 ธ.ค. 2026 09:00", "TI": "24 ธ.ค. 2026 09:00", "TAK": "24 ธ.ค. 2026 09:00", "TKRD": "24 ธ.ค. 2026 09:00", "TF": "24 ธ.ค. 2026 09:00", "TKH": "24 ธ.ค. 2026 09:00"};
+const SYNCED = {"TAKRA": "24 ธ.ค. 2026 13:00", "TI": "24 ธ.ค. 2026 13:00", "TAK": "24 ธ.ค. 2026 13:00", "TKRD": "24 ธ.ค. 2026 13:00", "TF": "24 ธ.ค. 2026 13:00", "TKH": "24 ธ.ค. 2026 13:00"};
 const PROJECTS={
   TAKRA:{name:"Takra AI", jira:"https://kitdi.atlassian.net"},
   TI:{name:"Takra Insight", jira:"https://kitdi.atlassian.net"},
